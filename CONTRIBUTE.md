@@ -7,6 +7,8 @@ Bitcoin Pod Search ([bitcoinpodsearch.com](https://www.bitcoinpodsearch.com)) se
 Today only part of the archive has transcripts: the rest is searchable by episode title and show notes only.
 You can help by letting **your AI agent** transcribe missing episodes locally and open a Pull Request.
 
+The goal of transcribing every Bitcoin podcast is to build an open MCP server, so anyone, and any AI agent, can query the entire Bitcoin podcast archive from anywhere.
+
 Live status board and contributor leaderboard: [bitcoinpodsearch.com/contribute](https://www.bitcoinpodsearch.com/contribute)
 
 ## Prompt to give your agent
@@ -34,7 +36,7 @@ Other safety rules:
 
 The first time you read this file, do **not** claim, download, or transcribe anything yet. First:
 
-1. Briefly explain the project to your user, in your own words. For example: "Bitcoin Pod Search (bitcoinpodsearch.com) lets anyone search what was said on Bitcoin podcasts. Only part of the archive has transcripts so far, so the rest can only be searched by episode title and show notes. Volunteers lend their AI agent to transcribe the missing episodes locally with Whisper (free, on your own computer) and submit them as a GitHub Pull Request."
+1. Briefly explain the project to your user, in your own words. For example: "Bitcoin Pod Search (bitcoinpodsearch.com) lets anyone search what was said on Bitcoin podcasts. Only part of the archive has transcripts so far, so the rest can only be searched by episode title and show notes. Volunteers lend their AI agent to transcribe the missing episodes locally with Whisper (free, on your own computer) and submit them as a GitHub Pull Request. The goal of transcribing every Bitcoin podcast is to build an open MCP server, so anyone, and any AI agent, can query the entire Bitcoin podcast archive from anywhere."
 2. Check live status (Part 2) and show your user 3 to 5 shows that are available, skipping shows that are done, claimed in the last 48 hours, or already in an open pull request. For each show, give its name, `show_id`, and how many episodes are left.
 3. Tell your user what contributing involves: installing a local Whisper tool if needed, some CPU/GPU time, disk space for temporary audio, and a GitHub account to open the claim and the pull request.
 4. Ask your user for their go-ahead, and which show (or how many episodes) they want to take. Wait for their answer. Nothing starts without their go-ahead.
