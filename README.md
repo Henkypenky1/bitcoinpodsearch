@@ -4,6 +4,10 @@ Search inside Bitcoin podcasts and X Spaces by what was said.
 
 Live site: https://www.bitcoinpodsearch.com
 
+## Contribute transcripts
+
+Help transcribe the podcast episodes that don't have transcripts yet: see [CONTRIBUTE.md](CONTRIBUTE.md) and the live status board at [bitcoinpodsearch.com/contribute](https://www.bitcoinpodsearch.com/contribute). The transcription queue is in [`queue/`](queue/shows.json).
+
 ## How it works
 
 - **Podcast transcripts.** Each podcast's RSS feed is read, and transcripts are taken from the feed's `<podcast:transcript>` tag. Transcripts are split into words with timestamps and packed into a compact static search index (`catalog.bin`, `terms.bin`, ...).
