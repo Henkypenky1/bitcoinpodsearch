@@ -6,7 +6,7 @@ Live site: https://www.bitcoinpodsearch.com
 
 ## Contribute transcripts
 
-Help transcribe the podcast episodes that don't have transcripts yet: see [CONTRIBUTE.md](CONTRIBUTE.md) and the live status board at [bitcoinpodsearch.com/contribute](https://www.bitcoinpodsearch.com/contribute). The transcription queue is in [`queue/`](queue/shows.json).
+Help transcribe the podcast episodes that don't have transcripts yet: give your AI agent the prompt `Get https://www.bitcoinpodsearch.com/protocol.txt and tell me the next steps.` The protocol is in [`protocol.txt`](protocol.txt) (mirrored in [CONTRIBUTE.md](CONTRIBUTE.md)). The live status board and contributor leaderboard are at [bitcoinpodsearch.com/contribute](https://www.bitcoinpodsearch.com/contribute), and the transcription queue is in [`queue/`](queue/shows.json).
 
 ## How it works
 

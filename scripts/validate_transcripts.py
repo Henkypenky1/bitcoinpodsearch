@@ -13,9 +13,14 @@ Checks (errors fail the run, warnings do not):
   * start times never go backwards; end >= start (a tiny end-before-start rounding slip is a warning)
   * enough content: at least 3 cues and 10 words (error); fewer than 20 cues or 100 words is a warning only,
     because some real episodes on the site are short or mostly music/silence
+  * no Whisper hallucination loops:
+      - 5+ consecutive cues that are the same classic hallucination phrase ("Thank you.",
+        "Thanks for watching.", "Subscribe.", ...), identical or near-identical after normalisation
+      - 30+ consecutive identical or near-identical cues of any text (real episodes peak at 24)
+      - low diversity: one normalised cue makes up more than 50% of all cues (files with >= 20 cues)
 Exit code 0 = all files valid, 1 = at least one error.
 """
-import argparse, json, os, re, subprocess, sys
+import argparse, difflib, json, os, re, subprocess, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH_RE = re.compile(r'^transcripts/([^/]+)/([^/]+)\.txt$')
@@ -25,6 +30,72 @@ MIN_CUES, MIN_WORDS = 20, 100   # below this: warning (site has sparse episodes)
 HARD_MIN_CUES, HARD_MIN_WORDS = 3, 10
 MAX_BYTES = 5_000_000
 ROUNDING_SLACK = 1.0  # seconds; feed SRTs occasionally end a fraction of a second before they start
+
+# Whisper hallucination-loop detection (thresholds tuned on 1,664 real site transcripts: 0 false positives)
+HALLUCINATION_PHRASES = {
+    'thank you', 'thank you very much', 'thank you so much', 'thanks for watching', 'thank you for watching',
+    'thanks for watching please subscribe', 'please subscribe', 'subscribe', 'like and subscribe',
+    'please like and subscribe', 'thanks for listening', 'thank you for listening', 'subtitles by the amara org community',
+    'transcription by castingwords', 'see you next time', 'thank you for watching please subscribe',
+}
+PHRASE_RUN = 5        # consecutive identical/near-identical classic hallucination phrases
+ANY_RUN = 30          # consecutive identical/near-identical cues of any text (real max: 24)
+DIVERSITY_MIN_CUES = 20
+DIVERSITY_SHARE = 0.5
+NEAR = 0.85
+
+
+def norm_cue(s):
+    s = unicodedata.normalize('NFKC', s).lower()
+    s = re.sub(r'[^\w\s]', ' ', s)
+    return ' '.join(s.split())
+
+
+def near_same(a, b):
+    if a == b:
+        return True
+    if not a or not b or min(len(a), len(b)) < 4:
+        return False
+    return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio() >= NEAR
+
+
+def hallucination_checks(texts):
+    errors = []
+    cues = [norm_cue(t) for t in texts]
+    n = len(cues)
+    # consecutive identical / near-identical runs
+    i = 0
+    while i < n:
+        j = i + 1
+        while j < n and cues[i] and near_same(cues[i], cues[j]):
+            j += 1
+        run = j - i
+        if cues[i] in HALLUCINATION_PHRASES and run >= PHRASE_RUN:
+            errors.append(f'hallucination loop: "{cues[i]}" repeated {run} times in a row (cues {i + 1}-{j})')
+        elif run >= ANY_RUN:
+            errors.append(f'hallucination loop: "{cues[i][:40]}" repeated {run} times in a row (cues {i + 1}-{j})')
+        i = j if j > i + 1 else i + 1
+    # alternating classic hallucination phrases, e.g. "Thank you." / "Thanks for watching."
+    i = 0
+    while i < n:
+        j = i
+        while j < n and cues[j] in HALLUCINATION_PHRASES:
+            j += 1
+        if j - i >= PHRASE_RUN and len(set(cues[i:j])) > 1:
+            errors.append(f'hallucination loop: {j - i} classic hallucination phrases in a row ({sorted(set(cues[i:j]))}, cues {i + 1}-{j})')
+        i = max(j, i + 1)
+    # low diversity
+    if n >= DIVERSITY_MIN_CUES:
+        counts = {}
+        for c in cues:
+            if c:
+                counts[c] = counts.get(c, 0) + 1
+        if counts:
+            top = max(counts, key=counts.get)
+            share = counts[top] / n
+            if share > DIVERSITY_SHARE:
+                errors.append(f'low diversity: "{top[:40]}" is {counts[top]} of {n} cues ({share:.0%})')
+    return errors
 
 _queue_cache = {}
 
@@ -93,6 +164,7 @@ def validate(rel):
     blocks = [b.strip('\n') for b in re.split(r'\n(?:[ \t]*\n)+', text.strip()) if b.strip()]
     cues = 0
     words = 0
+    cue_texts = []
     prev_start = -1.0
     last_end = 0.0
     for i, b in enumerate(blocks, 1):
@@ -120,6 +192,7 @@ def validate(rel):
         prev_start = max(prev_start, start)
         last_end = max(last_end, end)
         cues += 1
+        cue_texts.append(body)
         words += len(body.split())
 
     if cues == 0:
@@ -128,6 +201,8 @@ def validate(rel):
         errors.append(f'too little content ({cues} cues, {words} words; need at least {HARD_MIN_CUES} cues and {HARD_MIN_WORDS} words)')
     elif cues < MIN_CUES or words < MIN_WORDS:
         warnings.append(f'little content ({cues} cues, {words} words); fine for a short or sparse episode, check it is complete')
+    if cue_texts:
+        errors.extend(hallucination_checks(cue_texts))
     return errors, warnings
 
 
