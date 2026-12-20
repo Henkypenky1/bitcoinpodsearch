@@ -1,0 +1,40 @@
+name: Validate transcripts
+
+on:
+  pull_request:
+    paths:
+      - 'transcripts/**'
+      - 'scripts/validate_transcripts.py'
+      - '.github/workflows/validate-transcripts.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'transcripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate changed transcripts
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+            HEAD="${{ github.sha }}"
+          fi
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            python3 scripts/validate_transcripts.py --all
+          else
+            python3 scripts/validate_transcripts.py --changed "$BASE" "$HEAD"
+          fi
