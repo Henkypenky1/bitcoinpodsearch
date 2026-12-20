@@ -1,0 +1,497 @@
+0:00:00.2 --> 0:00:18.9
+STEPHAN: We, we simply need to make some self custody solutions that people can use and that they can restore easily, and this is the first step.
+
+0:00:18.9 --> 0:00:56.7
+STEPHAN: Hi, you're listening to Stephan Livera podcast, a show about Bitcoin and Austrian economics brought to you by swan dot com. Today we're talking about metal seed backups for our Bitcoin private keys. Now, for those of you who are Bitcoin hodlers, you're probably used to this idea that you need to write down your twelve or twenty-four words, but there are ways to back that up into metal. Now, what we're talking about today is taking that to another level of being able to back up the multi-signature related information, the descriptor. So that's what we're going to get into for this episode with Dax and E from the Seed Hammer project. Here's my chat with Dax and E. Dax and E Thank you so much.
+
+0:00:56.7 --> 0:00:58.1
+GUEST: Thank you very much.
+
+0:00:58.1 --> 0:01:32.7
+STEPHAN: So today we're gonna be talking about a range of things, mostly obviously this seed hammer concept. What are we trying to achieve here? And I think as part of this, we'll, we'll try and help explain for newer listeners a little bit about- Some of the ways to think about backing up our keys, especially when we're talking about the more secure setups. So I, I guess it's normally a good place to start, why? Why are you doing this stuff? what was the driving impetus, for you guys? Obviously under, I know you're under a pseudonym, but just as much as you're willing to, you're comfortable to share without doxing your personal life,
+
+0:01:32.7 --> 0:01:58.5
+STEPHAN: yeah? Yes, if I should go first, like actually it was E who introduced me to, to the whole thing. he, earned me some, some money once, and, and then he insisted on, on, on paying them back in, in Bitcoin, and I went down the rabbit hole, and, you know, the, the usual way, you know, and then- You will start to dig deeper into what is money and how is money created and why is hard money good, yada yada yada.
+
+0:01:58.5 --> 0:02:35.4
+STEPHAN: yeah, and then at one point, And I think this, especially now when we might enter a new bull run, it becomes obvious to many people that have been stacking, said maybe a lot of, of people or plebs came on in, in seventeen and so on, now you're looking at your stash and you're thinking, okay, this is actually a significant amount now in dollar value, and if Bitcoin is going to be, hopefully, what we all hope for, then I think it's very important that you take your custody of these coins very seriously, already now, no matter if- The dollar value is life changing or not for you.
+
+0:02:35.4 --> 0:02:44.2
+STEPHAN: And, the same goes for all of us, right? And that kind of moved us in this direction. I don't know if you want to, to add something to that.
+
+0:02:44.2 --> 0:03:03.5
+GUEST: Yeah, well, I would, I would say that, once you go the down rabbit hole of, of what is money, then you end up at Bitcoin and what Bitcoin is, and I could-- I think you can say the same thing about self-sovereignty. Once you realize that the only real way to, real way to store your real
+
+0:03:03.5 --> 0:03:30.5
+GUEST: I've heard of how can it be done in a way, what is the most perfect, not not necessarily perfect, but what is the, what is the end goal, what is the, end solution of storing Bitcoin in a way that you can, where you can sleep well at night? And I think we both ended up at steel plates. And steel plates have this, they are very durable and they're hard to lose and so on, but they're very difficult to inscribe on by hand.
+
+0:03:30.5 --> 0:03:54.4
+GUEST: And especially if you do want, if you want some kind of, a, a kind of setup where you can lose some of the plates, the, the usual two or three or three or five or something like that. Yeah. At this time, and at, and the time when we began Seed Hammer and- I, I think still, there's not really that much support for Shamir, Shamir schemes, so we went for the multi-sig route.
+
+0:03:54.4 --> 0:04:04.7
+GUEST: And as you know, multi-sig has the problem that you need to also, Keep, keep your descriptor very, yeah, almost as good, well kept as the seed. And we'll explain
+
+0:04:04.7 --> 0:04:06.6
+STEPHAN: some of these terms, but go on, yeah?
+
+0:04:06.6 --> 0:04:30.2
+GUEST: Yeah. Yeah, yeah. Okay, so, so the problem was really, the, the descriptor for multisig, and also to, just to have, have, have the descriptor for having a self-contained backup, so you don't have to have a USB drive or something printed, that you put on each, each share and so on. Yeah, yeah. So that led us down on how
+
+0:04:30.2 --> 0:04:48.7
+STEPHAN: Yeah, yeah, yeah. So look, so, so, yeah, before we get too into the technicals, let's just-- I just wanna make sure we can get everyone to follow along. So let me just try to set the scene. Obviously some listeners are advanced, you know, you don't really need this, but for the beginners and intermediates maybe this will be helpful.
+
+0:04:48.7 --> 0:05:10.5
+STEPHAN: So when we start with Bitcoin self-custody, typically you might start with a wallet, and it tells you to write down twelve or twenty-four words. You can think of that like, that's your master private key Version of your master private key. If somebody gets that, they get all your coins. Now people are normally taught to write down these twelve or twenty-four words and potentially back it up.
+
+0:05:10.5 --> 0:05:21.3
+STEPHAN: And here I'm holding up just as an example, here's the seed plate from CoinKite, that's an example, and people would go through and sort of hole punch, with a puncher, okay, these are the words.
+
+0:05:21.3 --> 0:05:37.2
+STEPHAN: But there are trade-offs with this also, because in this example, if I didn't have a passphrase, then if somebody gets this twelve, this plate, obviously this is an empty one, but I'm just showing as an example, if somebody gets this, they can steal my coins or take my coins basically.
+
+0:05:37.2 --> 0:05:55.3
+STEPHAN: And so that's where some of the conversation goes into more advanced techniques, and so typically people are talking about things like One is using a passphrase, so they would have their single signature Bitcoin wallet with twelve or twenty-four words and an additional passphrase. That's one way that they might approach that.
+
+0:05:55.3 --> 0:06:07.2
+STEPHAN: Now there's trade-offs to that because now you're creating another potential single point of failure depending on, you know, your setup. And the other approach many people are doing is what's called multi-signature.
+
+0:06:07.2 --> 0:06:32.1
+STEPHAN: So this approach, for people who aren't familiar, you can imagine you can have, let's say, three Bitcoin hardware devices, and you need to spend out-- you need to, in order to spend, you might set it up where you need any two of those three to be able to spend coins. And so this is one way that you can, help reduce some of that, Single point of failure and give yourself some more security potentially, but there's a little bit of added complexity.
+
+0:06:32.1 --> 0:06:49.0
+STEPHAN: And so that's where maybe a lot of people debate in the community, oh, what's better, passphrase or multi-sig and things like this. and I guess we'll get into some of that. So maybe let's start with that question for, for you guys, Dax and E, do you have any views on the passphrase or multi-sig question?
+
+0:06:49.0 --> 0:07:03.5
+STEPHAN: if I should go first, I would say, the passphrase, I, I don't use it personally, because there is a risk that I forget the passphrase or that I will have, a critical impact on my brain, so I cannot, simply cannot remember it.
+
+0:07:03.5 --> 0:07:29.1
+STEPHAN: and then the coins would be gone unless I have written it down somewhere, and I know you can do that in a password manager or so, but- The, the whole meth-- the whole thinking, the whole way we are thinking is we want a self-contained backup, but that's also how we are personally, we want it to be self-contained with nothing that we need to remember and nothing that our heirs need to remember.
+
+0:07:29.1 --> 0:07:57.6
+STEPHAN: That's very important because if you have a passphrase and you do-- you don't give it, away to your heirs in a way that they can remember it, the money are also lost. where in multisig without passphrase, you can combine those two, but without, you have a much more physical setup. You can tell and instruct your heirs to where the, the actual steel plates are hidden? And that's it, especially with our system, we can get back to that later.
+
+0:07:57.6 --> 0:08:04.3
+STEPHAN: It usually isn't, you will also need the descriptor, which I am sure you will explain about later. Yeah,
+
+0:08:04.3 --> 0:08:08.4
+STEPHAN: of course. And, do you anything to, to add there on passphrase or multisig?
+
+0:08:08.4 --> 0:08:40.8
+GUEST: I'm pretty much on the same page. If you have two parts of your seed, the, the PIP39 mnemonic, the seed words, and you have a passphrase, that's, that's to me, that's a two of two, setup. And if you have a two of two setup, you might as well go to two or three or something so you can have a little bit of redundancy, and also, I think it's good to treat this, this, the parts the same. A passphrase is one thing and the bit thirty-nine mnemonic seed phrase is another thing, and I like the symmet-symmetry of, of just having seed phrases.
+
+0:08:40.8 --> 0:08:58.6
+STEPHAN: Right. And I, I am personally in the multi-sig camp as well, but I understand this, it's a common thing in the community where there are some people who-- And maybe there's not like one size fits all, you know, for everybody, because it, it sort of does depend on practically how you use Bitcoin and what you're doing with that. Which wallet? Which one you're talking about? Is it your
+
+0:08:58.6 --> 0:09:01.3
+STEPHAN: luke bomb? Is it your deep cold storage? What is it?
+
+0:09:01.3 --> 0:09:10.5
+STEPHAN: Correct, right. And so I think for the sake of your deep cold multisig, so this is coins that you rarely ever access, you're planning to sort of pass it on, yeah?
+
+0:09:10.5 --> 0:09:33.2
+STEPHAN: Yeah, pass them on, or even if you do spend, you very rarely would use this, like in terms of spending, like it might be like once a year, once every few years that you actually plan to spend out of this setup, that's where I think multisig is a superior solution, but you do need to be careful about how you back this up. So let's get into that and explain this This concept known as a descriptor.
+
+0:09:33.2 --> 0:09:58.6
+STEPHAN: And so, just let me kind of set the background here, and then you guys can elaborate a little bit. So coming back to that twelve or twenty-four words that you wrote down, that is like your master private key for that particular wallet. So let's say you've got, you know, a cold card, and you might have another one that's, you know, another device, let's say you've got a Jade or something else, you can have a master private key for each device.
+
+0:09:58.6 --> 0:10:18.1
+STEPHAN: Like you can have one for the cold card, one for the You can take what's called the master public key for each of those devices, and you can think of it like multisig is kind of like we're com- we're sort of combining or we're, we're creating a script that requires, you know, two of three or three of five or some Quorum that you've set up.
+
+0:10:18.1 --> 0:10:39.2
+STEPHAN: And what we can do is we can represent sort of like a map for those, let's say you've got a two of three setup, you can have those three master public keys, and they are represented in the descriptor. And there's, it's, there's a little bit more than that. It's, there's things like script type and, you know, derivation path and a few other, you know, technical details.
+
+0:10:39.2 --> 0:11:01.7
+STEPHAN: But the short version of it is the descriptor, your output descriptor, or, you know, some people call it like your account map. That's your way of being able to find your coins, because this is one of the other things which is a little bit of increased complexity to do multi-sig. But I would argue that complexity is worth it, but we just need to have a, a, a way of backing up that descriptor.
+
+0:11:01.7 --> 0:11:06.4
+STEPHAN: And so, do you guys wanna elaborate a little bit on that or add anything to that?
+
+0:11:06.4 --> 0:11:30.7
+STEPHAN: I think it's a great way to explain it. if I should add anything, I would say we are trying to take out that added, complexity, especially from the point of view of those who need to use the backup. If, if I can show the, a product from the seed, yeah, sure. here we have the, in this example, twenty-four words. I don't know if it's mirrored, it's mirrored on my screen. Anyways, yeah, I can see it.
+
+0:11:30.7 --> 0:11:56.7
+STEPHAN: Here we have, yeah, here we have an example of twenty-four words. It would be, it would be twelve also, and a QR representation. And that could be the twelve words in one of your device you just showed, I think a cold card or a Trezor or something like that. Let's imagine they came from that one. and then another plate would, would contain twenty-four words from one of the other devices, and a third plate would do the same.
+
+0:11:56.7 --> 0:12:09.2
+STEPHAN: But the problem is, it's correct, and we were of that misunderstanding in the beginning that two out of three is enough, and it is enough to sign a transaction, but it's not enough to recover your wallet.
+
+0:12:09.2 --> 0:12:34.8
+STEPHAN: So if you lose your, your Sparrow or Nunchuk or whatever, got your phone stolen or something, and you haven't backed it up, and many people would back it up Up on paper, for instance, like I have done here, if you don't do that or if you lose that part, then your coins are gone. You can't spend them because you can't recover your wallet, so you can't make a transaction that you can then sign with two of, of the three.
+
+0:12:34.8 --> 0:13:01.5
+STEPHAN: And that's where we are quite unique, because on the flip side, on the back side of these plates, we have the descriptor, split out in a clever way, because there's not enough room for the full descriptor, it's quite big. And that makes so that just like with the private side, that any two out of three is enough to sign a transaction, any two out of three of the back sides is, is enough to recreate the full map or the full descriptor.
+
+0:13:01.5 --> 0:13:27.9
+STEPHAN: technically how it's done, that's kind of unstable, but that, that is like How we want to make something complex more simple. I just need to save three metal plates, and to spend, I need to scan two of them. And also to recover, I need to scan only two of them, and it works with Nunchucks, Vera, and many Blue Wallet, and so on, and you actually just point. Point on these QR codes and in less than two seconds you see your balance.
+
+0:13:27.9 --> 0:13:48.3
+STEPHAN: And that's quite unique because these will go through water, fire, whatsoever, and you still have it, and you can also actually, bear to lose one, and it also works for three out of five, for instance, and other setups. But, but that just kind of underpins what you just said. We have a technology here that is quite complex, actually.
+
+0:13:48.3 --> 0:14:20.3
+STEPHAN: One thing is how to set it up, you can get help from Unchained Casa and guys like you, but then when you have the backup and you know, okay, and that was maybe also our issue, our children will be the one who gonna maybe use this backup one day, and it needs to be bulletproof, and I can instruct my daughter to, where those plates are, and I can tell her, "Take this software or whatever will be popular at that time, and scan two of the three on the backside, then you will see the balance, and if you want to move them..."
+
+0:14:20.3 --> 0:14:29.5
+STEPHAN: Scan the other side, and that's it. And that's the kind of simplicity we need as an industry to add to, to these technologies in order for this to work.
+
+0:14:29.5 --> 0:14:50.9
+STEPHAN: Back to the show in a moment. This show is brought to you by Swan dot com. Swan dot com makes it easy for you to buy Bitcoin and also learn about Bitcoin, and you can do this on the website over at Swan dot com or using Swan Bitcoin applications, which are available on the Apple or Android smartphone. Swan makes it easy to set up a recurring automatic purchase plan.
+
+0:14:50.9 --> 0:15:09.6
+STEPHAN: So you can regularly purchase Bitcoin and tune the volatility of Bitcoin to your advantage, because it does go up and down a lot, but those people who've been stacking and hodling over the long term have done very well with that. Now, Swan makes it easy for you, because you can automatically purchase and withdraw for free.
+
+0:15:09.6 --> 0:15:35.3
+STEPHAN: So free withdrawals with swan dot com, and Swan makes a range of learning resources available for you, whether that's free books, whether that's the Welcome to Bitcoin course, whether that's the range of content that's available available from the Swan team such as Swan Signal or Cafe Bitcoin or various YouTube material and videos. You can find all of that over at swan dot com Mempool.space is the leading Bitcoin and blockchain visualizer.
+
+0:15:35.3 --> 0:15:56.9
+STEPHAN: You can use this tool to search your Bitcoin transactions. You can also use it to see The mempool state and see what the block space and fee dynamics are. You can see what kind of fee you need to attach to a transaction to get that transaction confirmed into the next block. So I use mempool dot space regularly when I-- whenever I'm about to send an on-chain transaction.
+
+0:15:56.9 --> 0:16:22.3
+STEPHAN: Mempool dot space is free and open-source software that you can host and run for yourself, and they have a range of different views and things that you can see when you are using the visualizer. So you can view transactions, you can see things like the replacement Buy fee history, you can view the mining dashboard as well as their lightning dashboard. You can find out more info over at mempool dot space. And now back to the show. Great.
+
+0:16:22.3 --> 0:16:37.1
+STEPHAN: So, so that's, yeah, a little bit of a walkthrough of the, let's call it the multi-sig backup approach with Steel Play. So that's really what Seed Hammer is making it easy for people to do, though, I guess, in practice, I mean, you don't have to use that.
+
+0:16:37.1 --> 0:17:01.0
+STEPHAN: Like, if you are just using single signature, you could theoretically just do the one thing with the seed punching, w-in an automated machine, but that's kind of high-level for people to understand what's going on here. So we can think of this, A little bit about who might use this or who might need this, right? It's not just your son or daughter or your children. It could be co-useful in a business context.
+
+0:17:01.0 --> 0:17:17.9
+STEPHAN: It could be useful in the context of maybe you need to write instructions for your lawyer in relation to your will and your estate, your estate planning. I, i-there are different contexts of what, you know, you would use these steel plates for, and they will be stored in different locations.
+
+0:17:17.9 --> 0:17:33.1
+STEPHAN: So as an example, maybe you might have one at your home, one in a private vault Another in, you know, another hidden location, maybe a family member or another private vault. So this way you are distributing, the location of these keys and the backup information.
+
+0:17:33.1 --> 0:17:47.9
+STEPHAN: Yes, and you could even, if you don't care about KYC and AML, which this can be KYC and AML free our solution, but if you want, you can have one part stored with the on-chain or KSA or some other, custodial service.
+
+0:17:47.9 --> 0:18:00.5
+STEPHAN: Gotcha. And so just to spell that out, could you just like walk us through as an example? So let me just kind of spell out how I'm seeing it, and then you just elaborate a little bit on that process.
+
+0:18:00.5 --> 0:18:20.3
+STEPHAN: So as I'm understanding, this user, let's say this person is a little more tech savvy, they know what they're doing, they wanna set up, you know, two of three multisig, and they go to Sparrow or Specter or Nunchuk, one of these coordinating, you know, client softwares. That can create a multi-signature wallet.
+
+0:18:20.3 --> 0:18:36.0
+STEPHAN: We generate the master public keys and then they are able to use the seed hammer software and connect that with a automatic, metal-punching device. Yeah. Yep. And then that is what creates those three metal plates that you just demonstrated for us.
+
+0:18:36.0 --> 0:19:00.9
+STEPHAN: And then that in turn is what the user is sort of-- He has to write some instructions for his heirs or the lawyer, the estate planning people, whoever it is, they have to leave those instructions there, but at least it's, it's sort of gonna be in a standardized format that's, let's say Ideally, easy to recover ten years from now, twenty years from now, thirty years from now, whatever it is.
+
+0:19:00.9 --> 0:19:12.2
+STEPHAN: Yeah, that, that is correct, assuming that the standards we are using aren't deprecated, which they are, but we'll get into that later. Right, we'll get into that later, but yeah, just go, go on.
+
+0:19:12.2 --> 0:19:35.7
+STEPHAN: so, so, so anyone today that, not anyone, but I would, I would argue a lot would ask, persons like you and companies and Bitcoin consultants, I'm uncomfortable with having this much value hidden in the, those twelve 'Cause what if I lose those or someone sees them? You just need to see them, like in a-- or maybe they are made with a bad entropy so someone is overlooking, actually surveilling that address.
+
+0:19:35.7 --> 0:20:00.0
+STEPHAN: And then you move to multisig, and right now, as it is today, it might be your goal in the future, but today's seed hammer doesn't help people create their, their, their multisig wallets. You can get help from companies and so on, or you can do it yourself. but you would always end up with someone telling you, or some, procedure telling you, you need to save your descriptor. It is so important you save this descriptor.
+
+0:20:00.0 --> 0:20:20.1
+STEPHAN: Save, save it with each share, even though if you punch it on metal and you have like three different metal plates, then have a paper like this stored with each of those. what if, they all are into a fire, then you should also have it digitally stored in the cloud and so on and so forth. for us that's just not good enough. We want to be paranoid.
+
+0:20:20.1 --> 0:20:38.9
+STEPHAN: We want to be, let's say that we are locked out of our cloud service and all the three places, it wouldn't ever happen probably, but if they were, into a fire, then the paper would be gone and so on. But it's correct. We then go in and, and we are a tool, a pick, a pick machine. I ha- I have it right here. It's quite heavy.
+
+0:20:38.9 --> 0:21:09.8
+STEPHAN: This, this seed hammer machine is like a needler that hammers into the plate, and you feed it With a Raspberry Pi zero, yeah, get Raspberry Pi zero, where you actually start by scanning the descriptor, so our, open source software knows, okay, this is the wallet, this is how it constructed, as you said, we have all the information about the three shares, script type, and so on and so forth, and then you just feed it with one of your twelve or twenty-four words, and then it knows, oh That's the share that is in this multisig setup.
+
+0:21:09.8 --> 0:21:30.7
+STEPHAN: I will now start the checkout process, as we call it, where it guides you how to set up the machine and hammer the first plate, so on and so forth. And you talked a little bit about businesses too, and that's-- we-- that's, I would like to elaborate a bit about that. If you have a seed hammer physically, now I know that you and I are very much apart physically.
+
+0:21:30.7 --> 0:22:10.9
+STEPHAN: But you could have a seed hammer at your place, I could have a seed hammer at my place, and he could have a seed hammer, at his place somewhere, in the world, and we could jointly agree on that we create, each of us creates with as much entropy as possible, randomness, a seed that only we know ourselves But we could give each other or share with each other the public key from that seed, that wouldn't, do any harm, and then, for instance, we would agree that you would be the coordinator, so you would feed those three public keys into Sparrow, for instance, or Nonchuck, and then you would send back The descriptor to us, because the descriptor doesn't know anything about the secret about the
+
+0:22:10.9 --> 0:22:25.5
+STEPHAN: private keys, and now I could hammer because I could load this with the software and load my twelve words into the software and I could hammer my plate. You could load your twelve words with the descriptor and hammer your plate, and he could do the same.
+
+0:22:25.5 --> 0:22:41.8
+STEPHAN: So now we were shared a two out of three multisig where no plates has crossed any borders, no information has crossed any borders physically, because it's also-- that's a, that's a downside ba- with steel, it's hard to travel with, if you don't want the- Right. Because you might be
+
+0:22:41.8 --> 0:22:53.6
+STEPHAN: paranoid about going through an X-ray machine in the airport or this kind of thing. And actually, one other point I do wanna make here, for the paranoid, I guess it
+
+0:22:53.6 --> 0:23:07.9
+STEPHAN: Right? It is, but how is it? correct me if I'm wrong. W-we, we have a version, so you, you, it will always start with the public part. So when it asks you to flip the plate and hammer the private part, you, you just disregard that part of the process.
+
+0:23:07.9 --> 0:23:08.2
+STEPHAN: Gotcha.
+
+0:23:08.2 --> 0:23:19.6
+STEPHAN: But you would need the-- You would need to initiate the hammering of each plate. You would need the twelve words for each plate. But you could just produce this. the back sites.
+
+0:23:19.6 --> 0:23:40.6
+STEPHAN: Yeah. Right. That's what I'm getting at, because I, I guess for the paranoid, they may not want to ingest the private key into the SeedHamer device, and they might wanna think of it like, "Oh, I just wanna have my separate twelve or twenty-four word backup for the private key, and use the SeedHamer component only for the descriptor backup, only for the multi-sig component of that. Is that possible?
+
+0:23:40.6 --> 0:23:43.6
+STEPHAN: I, I don't think it's possible today, is it? No, no.
+
+0:23:43.6 --> 0:23:43.8
+STEPHAN: Okay.
+
+0:23:43.8 --> 0:23:48.2
+STEPHAN: Gotcha. Because of the work, because of the workflow. Gotcha. I guess we should,
+
+0:23:48.2 --> 0:24:10.3
+GUEST: I guess we should add that this descriptor, what, what's the reason we could put that descriptor at each plate? What is the re- reason that descriptor is less dangerous than the seed is that you need the descriptor to, to see your wallet balance, but crucially to sign your transactions. But if anyone gets hold of your descriptor, they can only-- it's only a privacy leak, they can
+
+0:24:10.3 --> 0:24:33.5
+STEPHAN: And knowing only the descriptor. So that might be another tool that some more paranoid hodlers or security setup consultants might want to take. They may want to take that step of having, you know, distinct- Backup formats for each, thing. But of course, you know, there's, there's complexity with all this, and I'm sure a lot of the user experience and things have to be sort of ironed out over time because it is very early. It is very early, and I want
+
+0:24:33.5 --> 0:25:01.1
+STEPHAN: to add a just a quick note on this. We are working on, which you might saw on Twitter today or X, we are working on a version where you can fit the whole descriptor on each plate, so you wouldn't-- so any plate, any one plate would be enough to describe the wallet, and Played and disregard hammering the other side, and then we have the solution you're asking for. So I believe it will come in the future, but we are still so goddamn early.
+
+0:25:01.1 --> 0:25:21.1
+STEPHAN: This is the only multi-sig backup on steel that exists in the world at the moment, and, and we are also learning from our Loved, like I, I call them our, ambassadors, those who bought the machine now, because obviously it's six hundred dollar unit, you, it's not something you do as a flip with, one million sets, right?
+
+0:25:21.1 --> 0:25:31.5
+STEPHAN: So, so we know who's the target group at the moment, but I'm just saying, and we can get into that later, there is something in the future, very interesting coming up.
+
+0:25:31.5 --> 0:25:40.5
+STEPHAN: Yeah. Gotcha. And actually, just for listeners who are curious, what is the cost? You mentioned it, I, I, I missed that earlier. What's the cost for that broader, the bigger machine? the,
+
+0:25:40.5 --> 0:25:44.6
+STEPHAN: the one I just showed, the, the seed plate machine? Yeah, six hundred dollars.
+
+0:25:44.6 --> 0:25:52.9
+STEPHAN: In terms of the cost, one other question around the cost of the seed plate backup material. Can you give us a, a guide there?
+
+0:25:52.9 --> 0:26:34.9
+STEPHAN: Where we also sell the controller actually for US customers, but, this is, the most used plate. And there we have like a, a either a nine pack or a 18 pack bundle for fifty nine or ninety nine US dollars. and we have the bigger plates. We also have a minor, credit card size plate which we are phasing out, but we also have even bigger plates. They are like almost five times size because we need more space, even though it's, partly descriptor, we need more space. that is for three or five and other setups.
+
+0:26:34.9 --> 0:26:55.0
+STEPHAN: Just to elaborate on the material, it's stainless steel 316, yeah, and we are actually right now, those plates are undergoing at an external, company, accelerated, corrosion test. We wanted to see how they behave. Compared to normal stainless steel and compared to, to regular steel. Oh,
+
+0:26:55.0 --> 0:27:18.0
+STEPHAN: great, yeah, that's good to see. normally things like, people do things like heating them up to sort of do advanced aging processes, to sort of help simulate what happens over ten, fifteen, twenty years, et cetera. Yeah. exactly. And, yeah, so I guess, these are all things that, have to sort of be built out. So bringing it back to the actual controller software and the controller unit.
+
+0:27:18.0 --> 0:27:41.4
+STEPHAN: So I guess we're calling Controller, can you, yeah, tell us a little bit about some of the security considerations there, like as one example, there may be users who are paranoid about that Little device holding private key material, and so maybe the more paranoid users would want to maybe do the process and then literally light that on fire or destroy that unit as, as an example. Yes, yes.
+
+0:27:41.4 --> 0:27:57.3
+STEPHAN: and maybe less paranoid people might- be in a, might be in a position where they're using that same one for multiple people, which I don't know, personally I wouldn't be comfortable with that. Not a good, not a good idea. Yeah, can you explain a little bit about that?
+
+0:27:57.3 --> 0:28:19.8
+STEPHAN: Yeah, every time you work with your seed, you need to treat it, even though it's a multisig, I would still treat the seed as the biggest secret of my life. so Also consider where it came from, because if it was generated online through some, app like where you could buy some coins and then, oh, save those twelve words, those twelve words have already been online.
+
+0:28:19.8 --> 0:28:43.9
+STEPHAN: You can't be sure that they are generated with enough entropy and that they're always offline, right? That's the important thing. Yeah. Create it offline, and that's a whole other story with Daisway or whatever you want to do, but let's wait with that. When you have your secure twelve words made with enough entropy totally offline, it can feel very odd to put them into something digital.
+
+0:28:43.9 --> 0:29:09.7
+STEPHAN: Why we chose the Raspberry Pi 0 is because it has no WiFi module, it has no Bluetooth module. And if you don't use the middle port, then actually, the left side is only for power and the middle is for data. Of course, we need the data part, but only connect it to the big blue machine, nothing else. When you boot it up and you actually want to do something, we ask people to remove the SD card, so you take that out.
+
+0:29:09.7 --> 0:29:27.8
+STEPHAN: Then at least one point of storage is removed from this device Now you can put in your, your twelve or twenty-four words and your descriptor and stuff like that, and you can hammer things out, and we can talk about what can be stored in the machine later. But let's talk about this device now.
+
+0:29:27.8 --> 0:29:50.8
+STEPHAN: Then If you are ultra paranoid and you haven't read through the code, because our code isn't even open source, it's public domain, no one, no one can ever own it. And of course, that's what also makes it, trustless, that a lot of people hopefully have reviewed the code and seen that, okay, this isn't actually writing to any element, because as E pointed out to me lately.
+
+0:29:50.8 --> 0:29:58.9
+STEPHAN: What makes this stateless, that it can't save anything, is by design from the code, and maybe you could elaborate a bit about that.
+
+0:29:58.9 --> 0:30:02.6
+GUEST: Yeah, continue your presentation, we can come back. But it's
+
+0:30:02.6 --> 0:30:30.0
+STEPHAN: something about that if you really want to, and you were evil, you could actually try to store the seed words on some kind of chip on the board of the Raspberry Pi zero, nothing Prevents you from doing that. I was of this stupid, idea that, oh, it's a stateless unit, just like the, let's say when you have a, a blockchain jade in stateless mode, then it can't save anything when you take the power, it's totally empty of data.
+
+0:30:30.0 --> 0:30:56.2
+STEPHAN: Only if the software is designed so. evil maid attack could maybe make a malicious part of your software or a version of your software, which is why you should check our signature and stuff when you download it. But anyways, when you're done with it, and you're really paranoid, and I know that, and I think I did myself actually when I made my plate, I'd run it over with the car, burned it, and threw it out.
+
+0:30:56.2 --> 0:31:17.6
+STEPHAN: And I made each plate with three different Raspberry Pis. And it sounds stupid to go to this extent, but if you are storing what you wanna pass on to your kids Wouldn't you regret if that little risk of something revealing your seed, you would regret it so much if that was enough to, that you looked at a balance of zero point zero?
+
+0:31:17.6 --> 0:31:57.9
+STEPHAN: So, so you're right, Stephan, destroying it afterwards is the super paranoid way to go, but in general, we are of the, of the idea that Never share your, your neither seed signer or seed hammer controller, don't share it with anyone unless like you're doing it for family, I don't know what, but You know, it is super, super important that, that you almost, look at this device when it has known you twelve to twenty-four hours, look at it as a dirty object that you need to destroy, even though it's stateless, has no WiFi capabilities, and the code is honest and stuff like that, just to be on the safe side, sleep well at night.
+
+0:31:57.9 --> 0:32:01.6
+STEPHAN: Got it. anything to elaborate on that there?
+
+0:32:01.6 --> 0:32:07.3
+GUEST: Yeah, it, it's just, the question of hardware, what's in the hardware is very difficult.
+
+0:32:07.3 --> 0:32:50.0
+GUEST: I think, I would say possible to say What is in hardware, and what can be stored and what can't be stored, and I think the only reasonable, the only realistic thing you can re-can audit is the source code and the second, some kind of def-defense in depth with respect to hardware is what SeedSigner did, and we are also doing is to buy To, to allow your Bitcoin software to run on common, common hardware, because it's much, much di-more difficult to make a backdoor specific for Bitcoin software in hardware that is sold in the hundreds of thousands or millions so with respect, there's a misunderstanding with respect to the seed signer that you can't store anything.
+
+0:32:50.0 --> 0:33:06.5
+GUEST: I, I believe, I certainly believe you can store it on the device itself, you don't even need the SD card. The security from, device such as the seed signer or our controller is that you can buy it from off-the-shelf parts. That's the added layer of security.
+
+0:33:06.5 --> 0:33:30.1
+STEPHAN: Yeah, I see. Okay, and so let's talk a little bit about some of the other security vulnerabilities of using Seed Hammer. Now, there is a blog post, so listeners, I'll put that in the show notes also, the, attack vectors. So let's talk through a little bit at a, you know, just at a high level, can you explain some of the vulnerabilities of Seed Hammer or the potential vulnerabilities that a user would have to think about?
+
+0:33:30.1 --> 0:33:50.8
+STEPHAN: yeah, we know our shortcomings. there was the sound in the beginning, the very first iteration, you could- Could actually listen to the words, you know, how they were hammered, because when you deformate metal, you make a lot of energy or you release a lot of energy, which just comes out as sound here in deformation in the metal.
+
+0:33:50.8 --> 0:34:10.4
+STEPHAN: That won't be mitigated, e figured out a way to both produce QR codes and words and letters that no matter the length or whatever you are, hammering, sounds exactly the same. And we analyzed the sound profiles and they are on the, on the millisecond the same. So in that way, for now, we have mitigated that part.
+
+0:34:10.4 --> 0:34:33.9
+STEPHAN: But still, even though it's an old industrial tech machine off the shelf and you can buy it yourself, you don't have to buy it from us, and it only has a USB, connector, in the back. How do you know, how do you as an ordinary pleb or even more than a pleb, how do you know, even though you can take off the top plate and look down, how do you know that nothing is stored in it?
+
+0:34:33.9 --> 0:34:51.3
+STEPHAN: Because it has to hammer you with, so it will at some point, in some stupid way, have, have the instructions, even though it's just instructions how to move x, y on a plate? Things are sent to the machine and there's no really good answer at the moment other than destroying it.
+
+0:34:51.3 --> 0:35:12.3
+STEPHAN: I, I think that's the best, we are trying to mitigate it, we are trying to find a solution where you can totally trustlessly, Have a, a seed hammer, solution where you-- where we mitigate this, but it's still work in progress, and we know that's one of the shortcomings. Where I know now we are in the very, very, very paranoid part of the scale.
+
+0:35:12.3 --> 0:35:43.3
+STEPHAN: A lot of people make their seeds on hardware specific, Bitcoin specific hardware that I would argue is even more dangerous, maybe, for, that would be, an attack point where an old industrial machine made for making name plates, for cars and forklifts, And the la-- the very non-Bitcoin specific product isn't the biggest threat, but it's still, if you are super paranoid, to the extent that we want to go, we know that is a risk, and we right now are annoyed with the fact that when people ask us, "How do I know?
+
+0:35:43.3 --> 0:36:05.8
+STEPHAN: How do I audit the inside of the machine?" We are like, "It's pretty damn hard." What I can say is you can find the manufacturer online, you can try, try to write them and say you want the version with Bluetooth or WiFi and you want the version with memory, and they would say we cannot deliver that because it doesn't exist. But that's kind of the best answer right now.
+
+0:36:05.8 --> 0:36:19.4
+STEPHAN: I see. any other vulnerabilities to discuss? I, I see from the blog post you've got a few others here. Radio waves, electromagnetic noise, and data exfiltration. So do you wanna just elaborate on any, any of those? Yeah, so, so I'm gonna let E
+
+0:36:19.4 --> 0:36:47.5
+GUEST: do that. Electric, the electromagnetic noise is the same thing, that with the noise of the machine itself. It's, it's pretty noisy when it's encrypting. And as Dex said, we had to, or I, I created, well, we engraved the private part, the, the words and the QR code in a way that it engravings for exactly the same amount of time in exactly the same pattern for any seed. So you can't just from the sound extract what is being written on the plate.
+
+0:36:47.5 --> 0:37:06.0
+GUEST: You can do that for the script side, but that's less of a problem because it's, it's public. It's, well, it's not public, but it's, it, it-- you can't really run away with your, with someone who's listening to your device, then you can only see what the, the balance is, which is, a lesser risk.
+
+0:37:06.0 --> 0:37:24.2
+GUEST: But w-with respect to electronic magnetic, electromagnetic, radiation, there is a possibility, we haven't tried it, but there's a pos-possibility that the motors, the stepper motors that control the The position of the, of the, of the engraving needle head and of course the needle itself.
+
+0:37:24.2 --> 0:37:38.9
+GUEST: they're, they're pretty noisy, but they also emit electromagnetic, radiation That at least in theory, if you were able to capture that nearby, then you, you could in theory deduce what the movements of the, of the stepper motors were.
+
+0:37:38.9 --> 0:37:50.3
+STEPHAN: I see, yeah. Back to the show in a moment. When it comes to securing our Bitcoin, we need hardware that can help us hold our private keys, and CoinKite dot com make a range of hardware that we can use.
+
+0:37:50.3 --> 0:38:12.8
+STEPHAN: They make the devices like the Coldcard, the TapSigner, and various other devices and accessories such as metal Metal seed backup plates, which we're talking about in this episode, so you can get a hole punch and you can punch in to that metal seed plate, which is your twelve or twenty-four word backup. Over at CoinKite, they take a real focus on security and they are, are often feature leading.
+
+0:38:12.8 --> 0:38:35.9
+STEPHAN: They were the first to implement PSBT, partially signed Bitcoin transactions. They have a range of features and support on their devices. So with the Coldcard, you have a range of security features. You have things like a Duress PIN, you have a brick Brick me pin, a pin that bricks the device. You can have, standard single signature setup, you can use it with passphrases, you can use it as part of multisig.
+
+0:38:35.9 --> 0:38:48.1
+STEPHAN: It's just a very versatile device that you can use in a range of configurations. So if you wanna get your coldcard, go to coinkite dot com, use code Livera for a discount on your coldcards. And now back to the show.
+
+0:38:48.1 --> 0:39:03.5
+STEPHAN: Yeah, so certainly there are some trade-offs here, there are some aspects to be considered about, you know, how much extra risk is that person taking on by using a seed hammer as opposed to just keeping it all paper, but in a harder to manipulate or use format, let's say.
+
+0:39:03.5 --> 0:39:25.0
+STEPHAN: And, yeah, maybe for some users, it's, it's just beyond the pale or it's too far for them, or, or maybe it's, maybe it's more like they would be interested in seed hammer for the output descriptor part only and not for the private key backup part. And maybe it would be sort of like using it only for the public key parts. So I guess that's how I'm seeing it, that, yeah, so- Yeah.
+
+0:39:25.0 --> 0:39:42.9
+STEPHAN: I, I, I would like to point out one thing though. no matter if you are a hardware wallet, like advocate or not. If you produce, no matter if it's with the Seed Hammer or it's the Stegler QR, that's another product, we aren't affiliated with it, but when you have your QR on steel.
+
+0:39:42.9 --> 0:40:09.0
+STEPHAN: It, it gives this added benefit of having stateless signers, so you don't actually not need, at least for your lukewarm and cold storage, you don't really need a hardware wallet. You can just produce your seeds. produce your plates directly, everything offline, and then fund them. And every time you want to spend, you load via the QR, because that's very easy, you load via the QR into a stateless signer.
+
+0:40:09.0 --> 0:40:20.3
+STEPHAN: In that way, and me personally also, I can manage my coins, totally without a hardware wallet. I could just use a Raspberry Pi 3 running the Seed Signer software, for instance.
+
+0:40:20.3 --> 0:40:40.0
+STEPHAN: Again, no, one solution fits all, but that's an important point to make, and it especially became clear to us, and we also got it from our ambassadors, customers, and, and partners, that when we had this, was it a, was it Ledger who came out with some kind of backup of your private key, so that was the ledger
+
+0:40:40.0 --> 0:41:00.1
+STEPHAN: recovery, which is-- There was a lot of discussion in the industry about that particular thing, there was a lot of, let's say, backlash amongst more hardcore, users. I think Ledger's response is more like, "Oh, this isn't for the hardcore people," but then there was still a, a question about, "Is that the right thing to push people into that pathway, et cetera?" Yeah, but it
+
+0:41:00.1 --> 0:41:18.3
+STEPHAN: may-- it, it makes you question, "Oh my God, my Trezor, whatever something, something I won't mention a lot of names here because they are probably doing their best, or they are doing their best, but..." Just know that when you have those twelve words inside some electronic device, it might be able to exfiltrate it somehow.
+
+0:41:18.3 --> 0:41:30.7
+STEPHAN: And by making a product as Ledger did, that is a recovery product, the, the, the public will say that we can take this, and of course they can take it. It is, even though it's in a secure chip, of course they can take it.
+
+0:41:30.7 --> 0:41:51.1
+STEPHAN: And they can promise as much as they want, and even though- Any company, wallet producer, is honest if they have a backup service like that, and you have a single seed, and it's stored somewhere in the cloud, and you feel happy, now it's not my own responsibility anymore. What if a government wants to access those data and put pressure on that particular company?
+
+0:41:51.1 --> 0:42:03.8
+STEPHAN: So the company doesn't even have to be evil, external sources can be evil to the company that forces them to leak your data to them. So I think it's a very important point, and that's why I'm a big proponent of stateless signers.
+
+0:42:03.8 --> 0:42:29.0
+STEPHAN: Okay. Yeah. So, yeah, I think, that's a, that's an area where people have to think about exactly what are they comfortable with, and again, for the different setups, right? Like maybe for your ultra cold, you know, ultra paranoid setup, there are just certain things that you just-- there's certain Or some lukewarm setups, or maybe for like a business sort of day-to-day use multisig, maybe for that setup you're comfortable with other risks.
+
+0:42:29.0 --> 0:42:50.7
+STEPHAN: So I think that's really where listeners have to Sort of think about their own trade-offs, what's, what's appropriate for them, and even, you know, many listeners are bu-builders, developers, educators themselves, so they have to sort of think for their own users or for their own, customers or students who they're teaching, w-what's the appropriate, response or approach for them.
+
+0:42:50.7 --> 0:43:13.3
+STEPHAN: one other question people will probably have is around Different standards and changing standards, right? And I know you did a, you did a thread about this, so let's just talk a little bit about that. So I guess I'll set some of the context and then you can give your answer. So one of the, I guess, responses that was seen online was this idea that, "Well, hang on, what about changing standards?"
+
+0:43:13.3 --> 0:43:28.8
+STEPHAN: So the underlying QR standard, Blockchain QR, as an example, what if that updates or changes? What if the industry shifts to a new standard that in ten or twenty years, you know, people are using that standard instead To engrave. Do you have any thoughts or response on that?
+
+0:43:28.8 --> 0:43:56.1
+GUEST: Yeah, so the, the, the, the common response to that is that there will be a l- even with a very sudden shift, let's say every wallet software suddenly doesn't support the standard that we are engraving with Today, you will always be able to, not always, but for quite some time, years, be able to download that and, and older version that can restore your descriptor or read your seed. So, so that's the calming, calming re-uh, response.
+
+0:43:56.1 --> 0:44:19.1
+GUEST: That, but there is a risk that, well, not risk, but there is an annoyance or a inconvenience in the sense that you-- the plates may last for many, many years, but the standards, because the Bitcoin software community is still very young, the standards that we use to engrave The descriptors to all the data with, go out of fashion or, at some point becomes unsupported.
+
+0:44:19.1 --> 0:44:32.5
+GUEST: So that's, that's, that's, I would say it's an inconvenience because there's, I don't see any point Unless you're cryogenically frozen for a hundred years and wake up and you have to restore your place or something.
+
+0:44:32.5 --> 0:44:58.9
+GUEST: So, so that's, that's the, that's the first response to that, and the second is that from threat, threat we're trying to avoid these, we're trying to mitigate these problems by moving, moving away from some of the less supported standards. and we're even trying to squeeze the whole descriptor in several ways, the whole descriptor down on, the backside of one plate or each of, of the plates, even for the multi-sig setup.
+
+0:44:58.9 --> 0:45:06.4
+GUEST: Which makes us less reliant on particular standards for encoding or engraving or representing the, the, the description.
+
+0:45:06.4 --> 0:45:06.8
+STEPHAN: Gotcha. Yeah.
+
+0:45:06.8 --> 0:45:16.4
+GUEST: So yeah, that's, that's, that's also, I would say that in summary, there's always a risk for changing standards, but we are tr- we are moving towards more widespread standards.
+
+0:45:16.4 --> 0:45:38.4
+STEPHAN: Yeah. And, and yeah, to be honest, I think that's a, that's a fair answer. One other area is just to talk about Seed Hammer as a project. I guess let's talk a little bit about that aspect. Is this a for-profit company or is it more like an open-source project, not, not trying to be like a not-for-profit thing? Can you tell us a little bit about the structure here and what you're aiming to do just more broadly with Seed Hammer?
+
+0:45:38.4 --> 0:45:58.6
+STEPHAN: Yeah. First of all, the idea came out of, of, of, yeah, as I said in the beginning, necessity to, to do these things and help people when they look at the USD balance being like, well, bigger than I expected. and, and, and we believe that we need everyone who has the capability, need to help the industry.
+
+0:45:58.6 --> 0:46:31.9
+STEPHAN: by making the advanced stuff under the hood accessible for everyone, also multisig, if we end up having multisig as the predominant non-single point of failure technology in the future, we, we simply need to make some self-custody solutions that people can use and that the heirs can restore easily, and this is the first step seen from a business perspective, we are working full time on it, both of us, and we even have, more partners than you see here in the show, helping a great lot, helping a lot.
+
+0:46:31.9 --> 0:46:47.1
+STEPHAN: And of course, we would like to be funded, and not from external funding, we would like to be funded by bringing value in a trustless way so that people want to pay for this. and as you know, everything can be done do-it-yourself.
+
+0:46:47.1 --> 0:47:16.0
+STEPHAN: There's even a do-it-yourself guide online made by one of our, yeah, he's not a customer, but he's an ambassador, and we really, just support that, But we see that we are, from a business perspective, we reached the goal when we have a solution, when we can provide a solution where, the only thing you pay for in our pocket is to susta- that we can sustain the software, of course. But also that we provide, an easier way to get started.
+
+0:47:16.0 --> 0:47:45.7
+STEPHAN: So instead of having to buy everything on five different stores online and waiting for two months for things to be delivered from I don't know where That you have one single shop where you can buy or choose to buy the parts you want to buy from us, and you can maybe assemble some of the electronics yourself and stuff like that. Or you just want the casing from us or whatsoever. Like that's the end goal to be able to make a trustless, experience.
+
+0:47:45.7 --> 0:48:12.7
+STEPHAN: And e-every time we put something in a cardboard box and ships it to someone, then we must have added value when we would like to take a little profit for that. Yeah. Not that there's anything wrong with profit, of course. Yeah. No, no, there isn't, but we-- but so we don't know where this will go, eventually. of course, we hope that, that people, will, will buy seed hammers, seed hammers in the thousands.
+
+0:48:12.7 --> 0:48:22.2
+STEPHAN: But we also know, besides the, the security issues that we're trying to mitigate at the moment, price is also a very big, player in this game.
+
+0:48:22.2 --> 0:49:08.1
+STEPHAN: And if we want to onboard every pleb out there We need to get the price point significantly down, and we're also working to mitigate that, but again, it's all work in process, and yeah, I think there will be, ground for yet another, talk, in the future, but when and how we don't know yet, but, definitely we know that there are some things that will make this product even more accessible from a price point of view and also from, because we do get pushbacks from some of the ultra-paranoid not only ourselves but some of the ultra paranoid Twitter users, and we take it very seriously, and as we just talked about, we are well aware of these, shortcomings, and we, we-- I think we feel as, not
+
+0:49:08.1 --> 0:49:19.1
+STEPHAN: even as a company, but as persons, that we have fulfilled our duty to the Bitcoin community when we reach that end goal of full trustlessness. Verifiable and trustless.
+
+0:49:19.1 --> 0:49:26.1
+GUEST: But your question was, was it for profit or is it just open source? And to that, it's a for-profit company.
+
+0:49:26.1 --> 0:49:42.1
+STEPHAN: Great. Yeah, and that's, that's fine. As I said, nothing wrong with, setting up as a for-profit company. And I think the other aspect, of course, we've, we've spoken today about, a lot about some of the more paranoid questions, but let's remember where a lot of people are today.
+
+0:49:42.1 --> 0:50:03.7
+STEPHAN: They are custodial on exchanges or brokers or services out there, you know, so I'd Very happy for them to even just start the process on single signature, and then, you know, of course, yeah, yeah, I would like to see more people become confident, comfortable enough with advanced security techniques, and of course, using things like multi-signature once they're ready for that.
+
+0:50:03.7 --> 0:50:28.5
+STEPHAN: And so potentially, if this helps more people go to using multi-sign instead of leaving things With a custodian somewhere, then I think that's, that's a, that's a good step for people. so, you know, there's the, you have to sort of balance the paranoia aspect of it with also having something that is usable and practical for a decent percent of the population beyond just that sort of point o one percent, true, ultra-paranoid types.
+
+0:50:28.5 --> 0:50:38.6
+STEPHAN: so I think, yeah, you sort of have to find, the balance there. so yeah, I guess, any closing thoughts about where things are going, in terms of Bitcoin and Bitcoin, self-custody?
+
+0:50:38.6 --> 0:51:03.0
+STEPHAN: yeah, the price is going up forever, right? But for the self-custody part, I do believe that, honestly, for just-- if you, if you have a single seed, then we need to, to teach people something about entropy, how to make a secure twelve words or twenty-four words. That A guy losing hundred forty coins, even though he was a Bitcoin, teacher almost or something like that, a good guy by the way.
+
+0:51:03.0 --> 0:51:18.9
+STEPHAN: But having those stamps and a hammer, there are many, many great solutions out there, that is a very good beginning to get those, seeds created safely with a lot of randomness and put down on steel and never let these seeds touch the internet any, anyhow.
+
+0:51:18.9 --> 0:51:46.7
+STEPHAN: But I also see solutions like ours, maybe not in one or two years, but maybe in five or ten years range, become more, both accessible price-wise, but also more normal that you have some kind of equipment that is, because the industry will develop and evolve, will be s-more than secure enough for people to, to back up their, their, like, if, because you can, you can look at this as a gold bar basically. It's just a gold bar made of steel, right?
+
+0:51:46.7 --> 0:52:11.4
+STEPHAN: And I think there will always be two camps: those who want not to have the responsibility for their own stash and they will use services. Those who want a middle part where D hold something and a service hold one part, and then those who wants to be totally AML KYC free and be totally self-sovereign, yeah. So those two, three aspects I think will always be there, but I think it will evolve a lot.
+
+0:52:11.4 --> 0:52:27.3
+STEPHAN: Great, well, I think that's a great spot to leave it there. So, listeners, I'll put the show notes, links, but, seedhammer dot com is the main one. Dax and E, thank you for joining me today, and Thank you very much. Thank you very much. Thanks for having us on.
+
+0:52:27.3 --> 0:52:28.5
+GUEST: Yeah.
+
+0:52:28.5 --> 0:52:33.5
+STEPHAN: So if you enjoyed the show and you learned something, make sure give us a thumbs up, make sure you share the show with your family and friends, and I'll see you in the citadels.

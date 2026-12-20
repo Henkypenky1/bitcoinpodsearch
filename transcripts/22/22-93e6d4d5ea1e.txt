@@ -1,0 +1,527 @@
+0:00:08.4 --> 0:00:27.0
+STEPHAN: Hi, you're listening to Stephan Livera podcast, a show about Bitcoin and Austrian economics brought to you by Swan Bitcoin. Today, for episode four hundred and seventy-six, my guest is Nick Farrow. He's joining me to talk about Frost. What is it? What does it mean for Bitcoin multi-signature security? What kind of benefits does it have? What are some of the downsides?
+
+0:00:27.0 --> 0:00:49.3
+STEPHAN: And what is Roast, as well as how does the hardware and software have to- Shift to adapt to this. This show is brought to you by Swan Bitcoin, and if you are a business owner and you are looking to add Bitcoin to your corporate balance sheet, it's never been easier. If you're seeing all of this that's going on now with banks failing, Swan Bitcoin Treasury Solutions makes it easy for you to incorporate Bitcoin into your financial strategy.
+
+0:00:49.3 --> 0:01:08.6
+STEPHAN: You can automate your Bitcoin investment, custody, and management strategy, and you'll get expert guidance every step along the way. Also related is Swan's Bitcoin benefit plan, if you have staff and you'd like to be able to give them a- A fringe benefit of some Bitcoin every month, Bitcoin Benefit Plan makes it easy for you to recruit, reward, and retain top talent with Bitcoin.
+
+0:01:08.6 --> 0:01:25.4
+STEPHAN: Swan handles all the heavy lifting like creating wallets, converting currency, routing payments, and like magic, your employees receive Bitcoin and a world-class financial education monthly as a benefit from you. Go to swan dot com slash business. When it comes to Bitcoin blockchain explorers, mempool dot space is the leading one.
+
+0:01:25.4 --> 0:01:47.6
+STEPHAN: You can use it whenever you're about to send a large Bitcoin on-chain transaction so you know what kind of fee to transact with. And with mempool dot space, you can see the multi-layer ecosystem of Bitcoin. You can see the mempool, you can see the blockchain, you can see the lightning network, and so much more. With mempool dot space, you don't even have to trust a third party. It's free and open-source software, you can host it yourself.
+
+0:01:47.6 --> 0:02:00.0
+STEPHAN: Now, for enterprises, mempool dot space offers customized mempool instances. You can get your company's branding, increased API limits, and more. So go learn more at mempool dot space slash enterprise. Now, when it comes to securing your Bitcoin,
+
+0:02:00.0 --> 0:02:20.5
+STEPHAN: array of Bitcoin security products and accessories, most notably the Coldcard. You can get the Coldcard Mark IV, it's out now, it has two secure elements, it has NFC support, it's really reliable, and you can spin up the device without even plugging it into a computer, and you don't have to phone home, which is a great benefit that you get when you're using the Coldcard.
+
+0:02:20.5 --> 0:02:44.2
+STEPHAN: Of course, they have a new device coming out which you can pre-reserve, it's called the Q1. This new device will have a QR feature also, but the Coldcard doesn't Micro SD card, and of course, if you're a beginner, you can just directly plug it to your computer and use it easily with wallets such as Sparrow or Spectre. So go to coinkite dot com and get a discount on your cold cards with the code livera. On to the show with Nick.
+
+0:02:44.2 --> 0:02:49.0
+NICK: Nick, welcome to the show. Thank you very much, Stefan. Very much looking forward to it.
+
+0:02:49.0 --> 0:03:14.4
+STEPHAN: So Nick, I know you've been, you've been, working on a bunch of different things in the space, and, recently, a big focus in your work has been around all this stuff, and we're gonna break it down today, try to keep it accessible for everybody around Frost and Roast and MultiSig and Nostrum and what does it all mean, right? so, yeah, do you wanna just, I guess, give us a little
+
+0:03:14.4 --> 0:03:22.9
+NICK: Yeah, for sure. maybe I'll start with a bit of a funny story. I first met, ran into Stephan at a Bitcoin Bush Bash. I remember Beachworth.
+
+0:03:22.9 --> 0:03:23.7
+STEPHAN: yeah, Beachworth,
+
+0:03:23.7 --> 0:03:42.1
+NICK: yeah, Beachworth. And that was my, that was my first sort of exposure to a, a Bitcoin event actually. And Wizard of Oz sort of convinced me, well, I, I sort of, I, I proposed the idea to him that I could present this payment processor, SatSale that I'd been tinkering with.
+
+0:03:42.1 --> 0:04:01.7
+NICK: And so I got up at, at Beachworth and and I, I think you sort of caught onto that, I was sort of talking a bit, a bit talking badly about other payment processes and, and talking up SatSail a bit, which is really just, you know, a really crappy HTML button that you just spit out addresses.
+
+0:04:01.7 --> 0:04:13.7
+NICK: but yeah, that was awesome to meet you there and, and, it was really good that I, decided to do that, 'cause that's how I met, the people I'm working with at the moment. So, yeah.
+
+0:04:13.7 --> 0:04:30.6
+NICK: What I like to call the next generation of, of Bitcoin multisig, and it, it uses the, Taproot upgrade that Bitcoin had quite recently. And yeah, it's, it's a lot of really exciting user experience, in terms of multisig signatures coming along pretty soon.
+
+0:04:30.6 --> 0:04:50.2
+STEPHAN: Fantastic. And so can you break some of this down for us, right? Like, so as, you know, multisig exists today, right? That, there's like, you know, I think it used to be op check multisig, and now it's op check sig. But what's the difference now with Frost and what kinds of, you know, oh, if you could just start with that, yeah?
+
+0:04:50.2 --> 0:05:20.7
+NICK: Absolutely, yeah. So, yeah, like you say, Stephan, we do have multisignatures in Bitcoin already. so you can think of multisignature like you need multiple keys in order to spend, some Bitcoin. and, and multisignatures are really helpful 'cause you can do, a threshold. So say you have three keys, you might need, two out of Have those three keys in order to spend, that Bitcoin, and, and this is all customizable, to whatever setup you like.
+
+0:05:20.7 --> 0:05:52.2
+NICK: So I, I like to think of script multisig, which is the Bitcoin, the multisigs we currently have in Bitcoin, a bit like n individual locks or, or a whole bunch of smaller locks comprising a, a much bigger lock, and you can, you can customize that threshold, so yeah, it could be a three of five or a, a five of eight or a two of three, whatever you really like Like, so that script multisig, think of it like, yeah, n smaller locks comprising a bigger lock.
+
+0:05:52.2 --> 0:06:14.7
+NICK: Frost, on the other hand, is just really just one lock, and instead of having multiple smaller locks comprising that one lock, you have, a key that is fragmented or shared amongst a group of people. and the cool thing about Frost is you can still have this, threshold, t of n, so yeah, three of five, five 8, whatever you like.
+
+0:06:14.7 --> 0:06:36.3
+NICK: but instead of running in, in Bitcoin script, Frost is entirely done through mathematics, and it gets its threshold nature from mathematics. So that's the, that's the big difference between, what we have at the moment, script multisig, or sometimes referred to as legacy multisig, and Frost, which is coming soon.
+
+0:06:36.3 --> 0:06:44.2
+STEPHAN: Yeah. And so could you also spell out, is there any relation here with some of the multisig two stuff?
+
+0:06:44.2 --> 0:07:20.5
+NICK: So MuSig is, also uses Schnorr signatures, so tap- that've been enabled through the Bitcoin's Taproot upgrade. MuSig is specifically n of n, so two of two, three of three, five of five. You can't do, the threshold. Now, MuSig, because of this, MuSig is more applicable to things like Lightning channels, where you're only really doing a two of two, whereas Frost, because you can- Do this threshold thing, it's better for your own self custody or protecting Bitcoin in a, in an organization or a business.
+
+0:07:20.5 --> 0:07:39.2
+STEPHAN: Gotcha. And so as I understand, with some of this, there are some benefits and some costs here, right? Or some downsides. So presumably one of them is around privacy, that we're trying to make multisig look just the same as single sig, as I understand, that's one of the benefits, right?
+
+0:07:39.2 --> 0:08:05.2
+NICK: Yeah, that's, that's probably my favorite one. Yeah, one of my favorite things about Frost is that you have this, because it's a single lock, it looks like a single signature spend on chain. So it looks identical to any other, single Taproot key spend, on chain. Any other pay-to-Taproot, output spend, a Frost transaction or a Frost, a transaction that's ma-signed using Frost can look the same.
+
+0:08:05.2 --> 0:08:14.1
+NICK: And that's in, that's in- Dark contrast to, to multisig as we have it today. Current multisig is actually has really terrible privacy.
+
+0:08:14.1 --> 0:08:38.4
+NICK: you can go on mempool dot space and, you know, click through, some transactions, you'll eventually run across a multi-signature, and that multi-signature, it'll tell you whether it's a three of five or a, a five of eight, whatever it is, because when, when you spend those UTXOs, you reveal the script to everyone, and everyone can just read, oh, how many keys there are.
+
+0:08:38.4 --> 0:08:46.2
+NICK: It was a really interesting article, I really, really found really-- this is like blew my mind when I first read this.
+
+0:08:46.2 --> 0:09:10.9
+NICK: Someone analyzed the, the withdrawal addresses for Bitmax And in twenty nineteen, when one of the BitMEX executives got arrested, they were able to using, like, comparing the timing of which keys were signing and which executives were in custody, this researcher was able to figure out, like, which executives were holding which keys to the multisig and when they were signing.
+
+0:09:10.9 --> 0:09:19.9
+NICK: And that, that's like extremely terrifying if you're running, you know, a billion dollar, exchange withdrawals daily. It's, pretty crazy.
+
+0:09:19.9 --> 0:09:42.6
+STEPHAN: Yeah, fascinating. And so I guess as you're saying, this, in a frost context, then, you know, you could re-remove some of that. Now, I understand some of the downsides here with some of this stuff. Could it be that there's more interactivity required or there's more complexity? Can you explain some of that for us? Like, what are some of the downsides of using frost?
+
+0:09:42.6 --> 0:10:12.2
+NICK: Yeah, so, so one of them that's, a direct flow on from the, the improved privacy is that, frost alone has actually Worse accountability, so you can't sort of say, "Oh, I know you signed and you signed," right? because it's, it's very private. so in some settings, we believe there are some, modifications you make to Frost to make it more accountable to those within the multisig while it's still appearing highly private, to outsiders.
+
+0:10:12.2 --> 0:10:40.9
+NICK: in terms of other, yeah, complexities with running Frost, because it is entirely this off-chain protocol done with mathematics, you have to-- there's a bit more communication involved. and so before Frost, there have been other threshold Schnorr signature schemes, but they would often take many, many rounds of communication. So say we wanted to do-- sign something together, we might have to send messages back and forth.
+
+0:10:40.9 --> 0:10:58.4
+NICK: You know, three or four times. And so, so Frost in its name is flexible round optimized Schnorr threshold signatures. There's a lot in there, but the, the round optimized, means that you can actually do Frost signing in a single round, with some conditions.
+
+0:10:58.4 --> 0:11:27.7
+NICK: So, so we have to, in Frost, you have to agree upon, a nonce to use, like with standard Schnorr signatures, we have to, every time we wanna sign, we wanna use It's a unique nonce, and with what we can do to make it round optimized is we can share a whole bunch of nonces up front, and then, every time we go to sign, we just sort of pick the next, next set of nonces in the list, and we're, we're already ready to go, ready to sign.
+
+0:11:27.7 --> 0:11:40.9
+NICK: so that, that's where the, the round optimized part comes from, is that we can, by, by pre-sharing these, these nonces up front, we can actually, smash out these signing rounds in a single round,
+
+0:11:40.9 --> 0:12:03.0
+NICK: If you're using something like a, a hardware wallet, so you don't wanna be ferrying around an SD card, from your computer to hardware wallet to hardware wallet, like you don't have to do that, that process like three times, right? Yeah, exactly, exactly, and maybe in, maybe in a particular order as well, so it's cool that with Frost, you can do single round, signing.
+
+0:12:03.0 --> 0:12:03.8
+STEPHAN: I see, yeah.
+
+0:12:03.8 --> 0:12:43.6
+STEPHAN: So, yeah, I think that was one of the main things that, was let's say a downside of when, Interactivity, it maybe wasn't the most practical choice for, let's say, a hodler who wants to use multisig to secure his coins, because then he's gonna have to go back and forth, and let's say one of the hardware devices is in a vault somewhere, one is in like a family member's home, and one is somewhere else, and, and you're gonna have to go to these locations, not just one time to each location, but multiple times to each location, and it just, it just blows up the complexity and the practicality of using it, which, where Lightning, because these are, our lightning nodes are already online, they're
+
+0:12:43.6 --> 0:12:52.0
+STEPHAN: already talking to each other, those round, extra rounds aren't such a big deal, but in the hardware device context, it's very clunky. It's a whole
+
+0:12:52.0 --> 0:13:07.5
+NICK: lot worse, yeah. Or, or if you, even if you're in like a company or something, you know, you don't have to, the signing process to take up like an hour of your executive's time or something, that would, would be ridiculous. you just wanna be able to click, you know, click sign once and
+
+0:13:07.5 --> 0:13:12.9
+STEPHAN: it's Are you able to give us a rough overview?
+
+0:13:12.9 --> 0:13:30.9
+NICK: Yeah, let's, let's get into it. so, so Frost, its building block is sort of Shamir secret sharing. so if listeners are familiar with Shamir secret sharing, you essentially, you take a, a secret that you want to split up into a whole bunch of fragments.
+
+0:13:30.9 --> 0:14:17.2
+NICK: a-and the way you do this is you, you, you create a polynomial and, and the, the constant term or the, the y-intercept in that polynomial Is the secret that you want to share, and then you, you generate random other terms for, for the rest of the polynomials, your, your x term, my five x, and then like three x squared, and, and you, you add, you add all these polynomial terms, and, and then you, you, you end up with this sort of random polynomial with your, your secret is the, the constant term, and once you have this polynomial, then you can start evaluating it at different positions like x equals one, x equals two, x equals three, and so on.
+
+0:14:17.2 --> 0:14:29.5
+NICK: And your choice of the degree of the polynomial, so how-- whether it's x squared or x to the five, this determines how many points you need To recover that initial secret.
+
+0:14:29.5 --> 0:14:50.3
+NICK: And, and the way I like to think about this is, if you have, say, two dots on a, on a piece of paper, just two random dots, there's only one unique line you can draw between these two dots, and, and that, that line, where that line intersects, the, the y-intercept would be your joint secret.
+
+0:14:50.3 --> 0:15:08.4
+NICK: Now, if you have three dots, you can draw a unique, quadratic between these These three dots, and again, the, the y-intercept would be your, your joint secret. So that, that should mean secret sharing. I hope I've done an okay job of explaining that one.
+
+0:15:08.4 --> 0:15:39.9
+NICK: Essentially, you take a, a joint secret and you, you split it up into a whole b-bunch of different points, and in order to reconstruct that, that joint secret, you need to have, some threshold number of points. so that, that's sort of the foundation of Frost. But, but what- One problem with Shamir's Secret Sharing is that, say you, you take a, a Bitcoin seed phrase and you Shamir Secret Share it into a, a whole bunch of, different points.
+
+0:15:39.9 --> 0:16:06.1
+NICK: One problem with Shamir's Secret Sharing is that if every time you want to use that seed phrase, you have to fully reconstruct it. so it's not like you can, you can sign with each individual, fragment of, of the Shamir shared phrase. Yeah. You have to fully reconstruct it And then that, that's where the, it gets risky, right? You've got your fra-- in one place again.
+
+0:16:06.1 --> 0:16:30.5
+STEPHAN: Right. Because you're vulnerable in that moment, right? So if we compare to, let's say, multisig, and this is actually a reason why I think multisig is more practical for most people than Shamir's Secret Sharing, because in a multisig context, you can have, let's say, your cold card, you can be taking the PSBT and signing in that location with just one hardware device, whereas in the Shamir's Secret Sharing context, you
+
+0:16:30.5 --> 0:16:49.3
+STEPHAN: So if the criminal kind of comes to you, then you're in trouble at that point, whereas in a multi-sig context, you could have the devices in different locations such that at no given point in time you are fully just vulnerable to a criminal coming and saying, "Hey, sign your keys over to me, sign your coins over to me," sort of thing.
+
+0:16:49.3 --> 0:17:03.1
+NICK: Yeah, exactly right. and, and so Frost, Frost gets rid of this, this problem, which is really awesome. I won't go too far into the Frost key generation, but, but just to give Idea.
+
+0:17:03.1 --> 0:17:24.4
+NICK: So to each party who wants to create a frost, a frost key, who wants to be a part of the frost multisig, we each create our own, polynomial, and essentially we, we add some combination of these polynomials together to have a, a joint polynomial, much like Shamir's secret sharing.
+
+0:17:24.4 --> 0:17:54.5
+NICK: And the, the really cool thing about this is that we, by doing so, we've essentially got this, joint secret to a polynomial that none of us in the multisig know But together we have enough i-information to recover it. And now we don't actually want to ever recover this, this joint secret, because like you said, we don't wanna re-reconstruct it and bring it back to one place or, or one device.
+
+0:17:54.5 --> 0:18:06.9
+NICK: So what Frost allows us to do is, it, Frost allows us to evaluate, that polynomial, so we can sign using it without actually having to, to reconstruct the secret.
+
+0:18:06.9 --> 0:18:40.6
+NICK: and so, so the way you do this is because each individual has their own, polynomial, they can sign with this individual polynomial, I sign with my polynomial, you sign with your polynomial, and what's really the, just the, the, the constant term of the polynomial, and then we add these combination, a combination of these partial signatures together, and we actually, result in a, a se- signature that is valid for the, the joint polynomial.
+
+0:18:40.6 --> 0:19:11.3
+NICK: So we each sign with our own little pieces, our own fragments of the key, and we're able to sign under sort of this, this group, public key. so that, that, that's the power of Frost, is that you don't have to actually reconstruct the secret itself. We can sign with, fragments of the s-secret and then combine it at the end, and we have this, a signature that's valid under the, the joint secret. I see.
+
+0:19:11.3 --> 0:19:37.5
+STEPHAN: And so as I understand then, it's just, let's say there's more complexity at the initial setup, right? Let's say you, me, and one other person, then we do a two of three, and we wanna do Frost multisig, there's just that initial, let's say, sharing of those, you mentioned the nounces, because that's what we're gonna use when we sign, not just the first time, but the second time, the third time, the fourth time, et cetera. That's the main extra complexity as I'm getting, as I'm understanding you.
+
+0:19:37.5 --> 0:19:51.6
+NICK: Yeah, yeah, that, that's right. So, yeah, that, that's really it. So key generation is, is two rounds, so we, to create a frost multi-signature is
+
+0:19:51.6 --> 0:20:23.4
+NICK: Polynomial of our own, and then we, we evaluate, other people's, each other's polynomials at different points, and then, we get each per-person results with a single point on a joint polynomial. And then with signing, yes, i's, i's so-- it's usually two rounds, but you can optimize it to be one if you can decide upon which nonce's and which, parties are going to- Going to be signing ahead of time.
+
+0:20:23.4 --> 0:20:47.1
+STEPHAN: I see. And so as, as I'm understanding you, it's like you're saying, okay, this is early days, but let's say in the future, at some point, this kind of tech could be brought into the likes of Electrum, Specter, Sparrow, Nunchuk, Keeper, these kinds of multi-sig coordinator wallets, and this might just be another way to coordinate your multi-sig and actually use your multi-sig. Is that kind of how I'm understanding?
+
+0:20:47.1 --> 0:21:28.3
+NICK: Yeah, absolutely. And i- it's great that you bring Something we're actually gonna be looking to, to work with is, is these, there's already so many great wallets out there, we don't want to be building, you know, a Frost wallet from scratch, is not, not something we want to be doing. So we, we would really like to, yeah, integrate with this with wallets such as YesFaro, Nunchak, yeah, that would, that would be the dream. And then, yeah, you're able to- create Frost keys across multiple devices and, and you can, you can sign across multiple devices, very similar signing experience to a, your existing script multisig. I
+
+0:21:28.3 --> 0:21:47.9
+STEPHAN: see. And so when it comes to the coordinator, so as an example, let's just take Sparrow Wallet as an example, right? It's a very common coordinator software, let's call it. So are there any big wholesale changes required there, or is it more just like, "This would- be another option to use inside these coordinating apps.
+
+0:21:47.9 --> 0:22:13.2
+NICK: That's a good question. There's, it's mostly communication, so it's mostly s-what kinds of messages are sent between Frost keys, or Frost devices. So yeah, you, you have this coordinator, say it's Sparrow, we'll have to program InterSparrow all these different types of Frost messages and, and how to, send, send this data back and forth between, Participants.
+
+0:22:13.2 --> 0:22:44.8
+NICK: Definitely, keeping track of nonces will be a, a very important thing as well, because you'll have to make-- it's, it's vital, like with regular Schnorr signatures, that you never re-reuse a nonce. if you reuse a nonce, you leak your secret, and, and that's exactly the same with Frost. So, so it'd be very important that these, these wallets have a, quite an intelligent, way of choosing which non- what nonce to use next for the next signing round.
+
+0:22:44.8 --> 0:23:12.0
+STEPHAN: I see. So I think probably I'm, I'm thinking of Nunchuck, where they have, let's say, a bit of an interface for chatting with your multisig counterparties or, you know, fellow, multisig people in that same quorum. And so I, I guess what we're talking about here is the coordinator app has to be smart, cor- smart enough to talk with the other users to say, okay, here are the nuances, don't use this one, use this one, that kind of thing, right?
+
+0:23:12.0 --> 0:23:33.6
+STEPHAN: Or it has to be smart enough to help coordinate this setup, right? Because today, we could, as an example, with Sparrow or Specter or something like this, I could say, hey Nick, give me your xPub for your multi-- give me your multisig xPub, and I'm gonna, you know, I'm gonna generate a multisig quorum on my computer, and let's say we get a third person
+
+0:23:33.6 --> 0:23:58.2
+STEPHAN: And Katán, give me a multisig xPub, I'll create it here, and then I'll export that, the, you know, the register your multisig quorum file back to you. That's kind of how it would work in today's, let's call it legacy or script multisig. But in a Frost context, that might need some more, you know, what is it, middleware or some way for these- Pieces of software to talk to each other and kind of share that information that's needed, right?
+
+0:23:58.2 --> 0:24:21.8
+NICK: Yeah, absolutely. So yeah, that, that's a really good point is that, yeah, this frost key generation, it involves the sharing of polynomials and, and evaluations of these polynomials, it will need its own sort of, specification for how to sort of share these, this stuff and these messages so that each wallet, can hopefully understand the, the right types of formats and things. Gotcha.
+
+0:24:21.8 --> 0:24:52.6
+STEPHAN: And then let's say I've got nuncha- And you've got Sparrow and Katana's got Spectre, you know, they, they would still need to all be able to, you know, correctly speak to each other, right? Because I guess that's the other big trade-off, right? Because we were talking about this, but I think put it this way, legacy multisig is non-interactive in its setup. Well, mostly. Whereas this is, let's say it's interactive in the initial setup step. Yes. And I guess does that also mean we have to be really careful about not leaking these nounce, right? Like you'd wanna keep them offline.
+
+0:24:52.6 --> 0:25:24.4
+NICK: You want to keep the sec-- the nonce secret private, yeah, the, the one that you're, you're signing with for sure. I think I might've mentioned before, but the devices themselves or the users themselves should also have, software barriers to prevent nonce reuse. So we shouldn't also, we don't, we shouldn't rely on the coordinator to tell us, you know, use these nonces. We also want the devices themselves to, to reject, say, "I've already signed with that, get lost, come back asking with a new nonce that I haven't used." Yeah,
+
+0:25:24.4 --> 0:25:50.5
+STEPHAN: that's a good point, because, I remember, Stephan Sniegirev, who was a early contributor with Spectre, wrote and spoke about this kind of idea of how could I make a multisig or make a setup that works even if my coordinator Relying on the hardware device being able to correctly understand, as an example, "Oh, this change address belongs to me, "or "No, it doesn't, it's a malicious change address, it's a change attack, right? " That kind of...
+
+0:25:50.5 --> 0:26:13.3
+STEPHAN: Now over the years, the multisig technology and hardware have evolved and, you know, improved to that level, and now there are techniques and things being done like registering your multisig quorum instead of being stateless and not understanding that, so that's, that's a quick example, but this is like a whole not just into the coordinator software, but also into our hardware devices.
+
+0:26:13.3 --> 0:26:21.2
+STEPHAN: So, do you wanna just tell us a little bit about what, about what that would look like as a, you know, a Frost hardware signing device?
+
+0:26:21.2 --> 0:26:37.3
+NICK: Yeah, yeah, absolutely. Just, one thing on the, on the xPub's, like, you raised a really good point about, Fro-Frost being more interactive, and require-- because like with no-script multisig, you just need to write like sort of a list of xPubs.
+
+0:26:37.3 --> 0:27:05.1
+NICK: One downside to that Is that if you, you can't lose any of those xpubs, and, and this was something that sort of really blew my mind, when I first heard about this, I was like, "That can't be true, is that, is that real?" But, in order to spend from a script multisig, you need to know every single xpub so that you can recreate the redeem script and actually unlock that UTXO, whereas with Frost, this, this won't be an issue.
+
+0:27:05.1 --> 0:27:08.4
+NICK: So that, that's, sort of a nice, a nice feature of
+
+0:27:08.4 --> 0:27:38.4
+STEPHAN: This way, in multisig today or legacy multisig or script multisig today, it's very important that you keep a backup of the output descriptor, and that's something I often talk about, I'm saying, hey, make sure you keep that output descriptor backup, keep it in multiple places, you know, because you need that in, in a multisig context, right? It's not like in single signature, you're in another world now, you need to think about that piece. it, multisig is better, but th-the, this is one piece of additional complexity. So in a
+
+0:27:38.4 --> 0:27:42.0
+NICK: Pub and then you can backup each, each, secret share. Right. So
+
+0:27:42.0 --> 0:27:48.3
+STEPHAN: in this example, each user would have his own, let's say, metal seed backup for his, you know, cold card or whatever device you're using, right?
+
+0:27:48.3 --> 0:28:09.1
+NICK: Yeah, exactly. backups is an interesting one. We'll, let's get back to, let's get into that in a little bit. so, so hardware devices. so yeah, hardware devices is something that we're actually experimenting with at the moment. And the way we, when I say we, this is Lloyd F
+
+0:28:09.1 --> 0:28:41.2
+NICK: The way we envision these Frost hardware devices working is that, so you have your coordinator, so it might be Sparrow on a laptop, and then, you'd have a, a Frost hardware device, and you would, you would plug that, Frost hardware device into your laptop, and then you'd get a second Frost device and plug that into the first Frost device, and you sort of make this chain of, of Frost devices, all connected one into each other, so you- You say you wanna do a three, three of five.
+
+0:28:41.2 --> 0:29:01.8
+NICK: to do keygen, you could plug all five devices into sort of the backs of one another in this daisy chain. and then you, you get the laptop to, to say, "Let's do keygen." The laptop sends a message down the chain of devices, and on each device, you can verify that it has the same view, of all the other devices.
+
+0:29:01.8 --> 0:29:30.4
+NICK: And once you, you look at each device, you check they all look the same, you, you go- down the line, sort of clicking a, an OK button and, and then you've got a Frost key. From then on, you can, you can unplug all the devices and, and geographically distribute them or, you know, give one to each, say, member of your, your business or company. Then whenever you want to sign, from then on, you can sign with one device at a time.
+
+0:29:30.4 --> 0:29:50.4
+NICK: So you could have your, your laptop coordinator again, plug one device in, sign, unplug that device, plug a second device in. In sign until you do a, you're three out of five. You could also plug a threshold number of devices into one another again and sign all at once, but that, that sort of kind of
+
+0:29:50.4 --> 0:29:51.4
+STEPHAN: defeats the purpose. Yeah, it
+
+0:29:51.4 --> 0:30:03.0
+NICK: gets back to that thing where you know, all your keys are in one place, it's, it might be cryptographically secure, but, the physical nature of bringing all the keys together is sort of the sketchy part.
+
+0:30:03.0 --> 0:30:20.4
+STEPHAN: Gotcha, yeah, okay. So is it a like hard line requirement that all the devices- Addresses have to be physically present for setup. So as an example, let's say you were in different countries, right? I'm in, I'm in Dubai, I'm in the UAE now, let's say you, you're probably in Australia or somewhere. That's right. Like, how would we do it then? Or can we do it then?
+
+0:30:20.4 --> 0:30:58.6
+NICK: That's a great question. so yeah, I, I envision that you'll be able to have, coordinator software, talking to each other remotely. so I could run, say, Sparrow Wallet or Nunch Our devices into our respective laptops, and we, we could somehow link our, our coordinators so that they forward messages back and forth to one another. in that way, we can still create a frost multisig remotely without having to, to physically connect all these devices into one another.
+
+0:30:58.6 --> 0:31:05.6
+STEPHAN: I see, yeah, okay. So, okay, let's, let's talk about the backups aspect of it also. So you mentioned that earlier, can you elaborate on the backups?
+
+0:31:05.6 --> 0:31:35.0
+NICK: Yeah. so Lloyd doesn't like, see- phrases too much, and I, I sort of somewhat agree, like they're, they're not the most-- like they're very user friendly, but they're also very hard to convince people of like how their importance. people lose them all the time, people write them down wrong all the time, or they try and do clever things with them all the time. heaps of mistakes are made all the time.
+
+0:31:35.0 --> 0:32:02.6
+NICK: With Frost, seed phrases I think will be sort of an optional thing. I would like to have them because Bitcoiners want to have them and they're, they're what people are used to. It's always nice to be able to, you know, you have your, your long lived Frost, key share or fragment, you might want to convert that into seed words so you can easily, transport it or, or, protect it.
+
+0:32:02.6 --> 0:32:12.9
+NICK: But One of the really cool things about Frost is that, and we, we believe this to be true, that the, the multi-signature is quite malleable.
+
+0:32:12.9 --> 0:32:40.8
+NICK: And when I say malleable, I'm using this in a, a non-cryptography sense, that- You can add or remove signers to the multisig, at a later date, and this is something you can't do with, current script multisig, so, so if you've got a two of three with script multisig and you lose one of the keys And you're down to, you've only got, you know, you've only got your last two keys left.
+
+0:32:40.8 --> 0:33:11.7
+NICK: There's no way for you to add in, a new, participant and make it a, a two of four, and, and likewise, there's no way to remove a participant. So with Frost, we don't have any security proofs for it yet, but we believe it to be possible to not only add and remove signing signers, but also to, to change the threshold, to increase or decrease the threshold, and, and each of those comes with, varying agreement requirements.
+
+0:33:11.7 --> 0:33:23.2
+NICK: Sort of most of them, well, pretty much all of them require at least a threshold, number of agree-- parties to agree in order to change the number of signers.
+
+0:33:23.2 --> 0:33:37.8
+STEPHAN: Gotcha. So you would be able to change the quorum up or down, yeah, in this context. So how would you change? So I'm curious then, would you need a-- Okay, put it, maybe this is like an inception question, but do you need a quorum to change the quorum? Is that, is that how it works? Yeah, yeah,
+
+0:33:37.8 --> 0:33:50.5
+NICK: yeah. Yeah, that's, that's, depending on what you're changing, we haven't fully got to the bottom of it all, but say you have a three of five and you wanna make it
+
+0:33:50.5 --> 0:33:59.0
+NICK: Three parties to, to, to collaborate in order to add a, that sixth party. Gotcha.
+
+0:33:59.0 --> 0:34:06.2
+STEPHAN: Or even to cut someone out. So let's say you're going from three or five down to three or four, and someone's getting cut out, like, you know, it's the same kind of thing, right? Right. And,
+
+0:34:06.2 --> 0:34:32.1
+NICK: and, and the reason that that's okay is because, the security ass- assumption of Frost is that you, you have T, a threshold number of honest parties. So if, if you've already got, three- People who are willing to decrease the threshold and make it less secure, then, or, or kick out other, other signers, well, then they could already steal the funds in any way, so it's, it's no less- Yeah. I think
+
+0:34:32.1 --> 0:34:57.6
+STEPHAN: that's, that, that part's kind of fair, but I think, for me, it's more just a question of, you know, you would want to see the implementation has been out and battle-tested out in the wild for some time before, you know, if I would, you know, I, I use, you That setup, unless I was very confident that it had been out there and tested for a while with, you know, multiple hardware, multiple sets of software.
+
+0:34:57.6 --> 0:35:09.8
+STEPHAN: I think that's also part of the, the reason for being so dogged about seeds, I think, for a lot of Bitcoiners is because they're focused on verifiability and being able to recreate things, right?
+
+0:35:09.8 --> 0:35:30.8
+STEPHAN: Because if you put them into-- if you put a Bitcoiner into a, let's say, let's say, seedless context or quote-unquote seedless, they're now having to place a Whereas if you have their twelve or twenty-four words, it just-- at least the way I'm seeing it, it's more reproducible, it's more verifiable. I sort of, I know what's happening.
+
+0:35:30.8 --> 0:35:53.0
+STEPHAN: I can-- I don't know, maybe, maybe it's also a, a familiarity thing because let's say I'm using Coldcard or some other device, and I'm doing dice rolls to, you know, I can-- it just kind of having that gives me a little bit more that I can do to make it verifiable, and I think that Seedless style approach. Yeah, that's a really good point. That's a really
+
+0:35:53.0 --> 0:36:09.1
+NICK: good point. You can always, take that seed and, and put it in like a, yeah, like an off, offline computer or another hardware device and verify it, very easily independently verify that that's reproducing, the same, the same private keys you expect. Right, the same seed or the
+
+0:36:09.1 --> 0:36:34.2
+STEPHAN: same private keys, exactly, right? Because I wouldn't wanna just be kind of placing all my trust in the software because, hey, it's, you know, I don't wanna scare listeners, 2020, there was a malicious alert from Electrum. Now, at the time, Electrum was a very popular wallet for OG users, and there was a malicious alert, and some users clicked it, downloaded it, guess what? It was malware, and there were users who lost coins out of that.
+
+0:36:34.2 --> 0:36:56.9
+STEPHAN: So I think that kind of thinking, it can be very, jarring and make it difficult for people to sort of place all their trust in one piece of software. It's, you know, the, the way I view multisig, as, you know, my friend Michael Fl explains, it's about fault tolerance, right? How can you set things up in such a way that even if you made a catastrophic error, you still don't lose your coins, right?
+
+0:36:56.9 --> 0:37:12.4
+STEPHAN: Because maybe there was a supply chain risk, or maybe there was a problem in the cryptogra-cryptography of how it was implemented in one of those devices, or maybe it's a problem in the secure element, or maybe, you know, you're keeping your devices in different locations.
+
+0:37:12.4 --> 0:37:26.7
+STEPHAN: I think it's all about having more fault tolerance, but being done in a way that's, you know, reproducible, You know, maintaining seeds, and that's why I'm in the maintaining seeds camp personally, but, it'll be interesting to see what way it develops.
+
+0:37:26.7 --> 0:38:09.9
+NICK: Yeah. So I, I do really like having, The seeds is at least an optional, that you can, you can always backup your Frost, key share to a seed. And other ideas we have is sort of these NFC backups, so you might be able to like write it to a, to an NFC chip, so you can easily load it up again. you could even have, say, one Frost device that you just, much like a seed signer, you load up individual secret, you load up a secret share, sign, wipe it, load up the next secret share, sign, wipe it. Still probably not ideal if, if you would believe that device is compromised, but it's, it's cool that you can do that. so yeah, NFC backup and you could maybe,
+
+0:38:09.9 --> 0:38:20.9
+STEPHAN: yeah, you could maybe argue, oh, okay, I'm okay with, you know, for some people, they may be okay with having one or two of the devices as NFC because, because I'm using multisig already, right? So there's kind of a benefit of that.
+
+0:38:20.9 --> 0:38:34.0
+NICK: Yeah, it's, it's moving the security away from trying to have a, a super secure single device to having Risk across multiple devices. Gotcha.
+
+0:38:34.0 --> 0:39:00.5
+STEPHAN: Yeah. And of course, maybe the, the truly paranoid may say, "No, I want, I want a device with a screen and a, you know, for every single one of the devices in my quorum, because I just, that's just the, the, the security bar that they wanna set." Or as a company, maybe they're, they're just securing that much money that that's the minimum threshold. But maybe for smaller businesses, smaller amounts, it kind of makes sense to have thresholds where maybe one of them has an NFC or something like this
+
+0:39:00.5 --> 0:39:13.9
+STEPHAN: Devices. Is there any-- put it this way, is there any additional computational requirement on the hardware devices, or would say a typical hardware device today have enough, grunt, let's say, to, to do the processing? They have
+
+0:39:13.9 --> 0:39:23.9
+NICK: enough grunt. it's an interesting question Frost does get computationally expensive when you start, when the threshold is really high.
+
+0:39:23.9 --> 0:40:02.7
+NICK: So if you're doing like a, like I don't know, like a fifty of a hundred, it could take a few minutes, but I don't even-- No, I don't think anyone's doing multisigs of that size yet, but actually Quite a, a funny comment I saw on GitHub a few months ago on, so Jesse Posner is one of the people who have a Frost, implementation in the works, to, to, libsecp256k1 and, zkp, and he, i-in his PR, one of the guys from like this Wall, the Wall Street Bets, sub-subreddit left this comment asking like, "Is it possible to do a..."
+
+0:40:02.7 --> 0:40:26.8
+NICK: See, see, three million out of four million, person frost multi-sig because they wanted to have this, this sort of user, user decided investment fund where the users would vote on what they were gonna, you know, buy for the week or, or whatever. at the moment, things like that are, are sort of computationally too intensive.
+
+0:40:26.8 --> 0:40:55.8
+NICK: it, it requires, once you have a really big threshold, you have to do a whole bunch of elliptic curve- Of, multiplications which are, are quite costly. But, but for the moment, for doing, you know, your, your personal or, you know, anything up to, yeah, I'd say like around a fifty out of a hundred, you're, you're probably more than nothing to worry about with existing hardware, abilities.
+
+0:40:55.8 --> 0:41:14.1
+STEPHAN: Yeah. I think it's interesting because sometimes things get revealed in practice, right? So as an example, I've heard of cases where, when people are signing, you know, we're talking here in a script multisig context, They are signing a transaction with many UTXOs, and they've got an older hardware device that's part of that quorum.
+
+0:41:14.1 --> 0:41:31.5
+STEPHAN: And so they're sitting there, and the device sometimes it takes, you know, three or four minutes to sign that transaction because there's so many UTXOs and they're multisig, it's more complicated. and in some cases, I've heard of situations where people had to break the transaction down into smaller outputs, right?
+
+0:41:31.5 --> 0:41:54.4
+STEPHAN: Like literally Yeah, well, like, try the transaction with smaller outputs, yeah, because it literally wasn't able to, you know, handle it, because maybe it was an older device, like, the, the original Trezor device or something like this, right? Interesting. So it might be a similar case where, you know, and you'll, you'll never, Foresee every little, you know, edge case of how some person tries to use it, right?
+
+0:41:54.4 --> 0:42:10.2
+STEPHAN: As you said, in the Wall Street Bits example, where they might wanna do some crazy three million out of four million thing. But, yeah, I think potentially some benefits there for the, companies or maybe people with a lot to secure and maybe they really want the privacy benefit out of it.
+
+0:42:10.2 --> 0:42:41.0
+NICK: I wonder with that, the, the, the slow multisignatures you just mentioned, I wonder if that is a, a symptom of it being a- Script multisig, I'm, I'm not exactly sure, but perhaps because Frost isn't using Bitcoin script, it doesn't have to do this sort of, perhaps less For each UTXO there might be less work, I'm not sure, I'd have to look into it. But, yeah, perhaps because you're not using Bitcoin script, you could avoid some of this computational, cost. Oh,
+
+0:42:41.0 --> 0:42:57.6
+STEPHAN: okay. Yeah, I'm, I, I don't know enough to, be able to comment on it. Okay, so we've spoken about Frost, what about-- So in terms of Frost, in terms of where is it, where is it at today, implementation-wise, cryptography-wise, is this all kind of like highly experimental or like
+
+0:42:57.6 --> 0:43:22.7
+NICK: Yeah, so the, the Frost paper, is, is proven secure, so that's a great start. As I mentioned before, Jesse Posner has an implementation of Frost in C, and that, I view that as sort of the more, official implementation, the more robust one. It's, it's being vetted quite heavily, by a whole bunch of people in, in that GitHub, pull request.
+
+0:43:22.7 --> 0:43:51.3
+NICK: Lloyd and I have our own Frost implementation in the, in his secp256k fun library, which is a, a very fun in the name and a sort of experimental cryptography library. so we have our frost implementation in there, and we're, we've been tinkering a whole bunch with it, trying to make it really user friendly and be able to do really powerful stuff with it. so those are the two I know of.
+
+0:43:51.3 --> 0:44:12.0
+NICK: I have seen there are other non-Bitcoin related frost implementations. implementations, so there are Frost implementations that work with elliptic curves that, that Bitcoin doesn't use, and, and those are presumably being used for o- other altcoin stuff or who knows what. Gotcha.
+
+0:44:12.0 --> 0:44:27.3
+STEPHAN: And so I guess the next things would be sort of advancing it forward, maybe looking at, maybe you would try to lobby some of the hardware devices, hey, can you please support this thing? Or lobbying, you know, some of the wallet, software coordinator, software to support the thing and find a way-
+
+0:44:27.3 --> 0:44:52.2
+NICK: Yeah, so, so there's a few, there's a few angles we need to, to get things working on. one really big one is going to be, the Frost specification. So getting Jesse's implementation of Frost compatible with our implementation with Frost, compatible with whatever other implementations of Frost are out there. so that's gonna be one really big step and sort of a, a very important early on one.
+
+0:44:52.2 --> 0:45:13.0
+NICK: once we've done that, I'm really keen to, to check out, some of these existing- Software wallets and see if we can add in a, a frost coordinator, that, that can talk to these, frost hardware devices that we've been exploring. that, that would be, yeah, the next sort of step for me, I think. Gotcha. Would be, to get these going.
+
+0:45:13.0 --> 0:45:13.4
+STEPHAN: Okay.
+
+0:45:13.4 --> 0:45:13.9
+NICK: Yeah. So we've
+
+0:45:13.9 --> 0:45:17.0
+STEPHAN: spoken about frost, what about roast? What's roast?
+
+0:45:17.0 --> 0:45:39.2
+NICK: Yeah, roast is a little bit misleading. When people hear the name, they, they assume it's sort of its own signature scheme. You know, you've got It's not quite like that, so, so Roast is actually a, a wrapper, it is a, a set of instructions for how to run a threshold signature scheme like Frost.
+
+0:45:39.2 --> 0:46:10.8
+NICK: The example of when Roast is required, the one I like to give is imagine you, we're, we're on, we're a part of a company or say, say we're a part of a charity, and say we wanna donate money to, say, Satseal, and I might not actually want to donate the charity's money to Satseal. So what I'll do is, when we go to sign with Frost, I'll say, "Yeah, I'll sign, I'll sign. Give me the, the PSBT or whatever, I'm ready to sign."
+
+0:46:10.8 --> 0:46:35.1
+NICK: But when it actually comes around to my turn to sign, I just sort of disconnect, I log out for the day, and, and you guys are just left hanging there, waiting for my signature. And maybe I eventually come back online and say, "Oh, yeah, I'm, I'm back now, I'll sign Again, once again, I just, I just flat out refuse to sign.
+
+0:46:35.1 --> 0:46:58.6
+NICK: So with Frost, signers can be disruptive, they can, they can sort of pretend that they're willing to sign things or, or they can have really bad connections and they can disappear, which prevents things from being signed. What Roast is, it's a set of instructions for, which signers to choose at each signing round.
+
+0:46:58.6 --> 0:47:28.6
+NICK: So if I disconnected on that signing round, like, you know, you give me an an hour and I'm still not logged on to sign, what you would do is you would, your Roast instructions would tell you, "Let's kick Nick out, he's a malicious signer. Let's go ask one of our other, signers of our multisig." to, to help us sign this, this message. So, so Roast is a, a set of instructions that makes Frost robust.
+
+0:47:28.6 --> 0:47:39.6
+NICK: and, and provided you have T, a threshold number of honest signers, you're guaranteed to eventually arrive, at a signature, when you're using Roast.
+
+0:47:39.6 --> 0:47:57.7
+STEPHAN: So as I'm understanding it, is it suggesting another signer to go to? Is that essentially what it's doing, or is it- Or is it a system that recognizes, like, if, let's say in that example, you're grieving and I should go to Lloyd for a signature instead of you, is it gonna tell me that or how, what's, like, how does that work?
+
+0:47:57.7 --> 0:48:40.1
+NICK: So, so one of the, fundamental requirements of Frost is that you have what are called identifiable, identifiable aborts. And so whenever I, say I, I didn't actually sign, I, I give you gibberish back, you're able to look at the gibberish I gave you You and say, "Nick, you're, you're not actually signing, you're just sending me garbage." And then Roast will tell you, "To essentially, yeah, Mark, Nick, malicious. Let's look at a different subset of, of signers." So Roast really sort of, it keeps track of who's a good signer and who's a bad signer, and, and you, you can continually sign using those lists.
+
+0:48:40.1 --> 0:49:05.2
+STEPHAN: Gotcha. So it would make more sense in bigger quorums, let's say, right? Whereas, let's say a small quorum, two or three, everyone knows each other and they're all good friends, like it's unlikely you would need that there, right? But let's say it's a bigger thing, like fifty people or, you know, thirty people in a quorum somewhere, so for whatever reason, if some of them go malicious, although, I mean, if you all work in the same company together or you're in a charity together, I guess it would be kind
+
+0:49:05.2 --> 0:49:09.9
+STEPHAN: of
+
+0:49:09.9 --> 0:49:11.6
+STEPHAN: Bad, you know, something like that.
+
+0:49:11.6 --> 0:49:33.0
+NICK: It, it does also help in that situation as well, when someone's got, yeah, a, a bad internet connection, you can keep track of which signers are sort of, reliable, which, who, who has been successfully signing, and, and you can continually go to them f- as your first point of call whenever you want something to be signed. Gotcha. So
+
+0:49:33.0 --> 0:49:54.9
+STEPHAN: would you-- wouldn't you manually select or not really? Like, so I guess in the current-- like, I'm, I'm thinking of legacy Like, oh, okay. Let's say I've got a, you know, some other device, I'm gonna sign it with device B instead of device C. Or, I, I guess the way you're explaining it here is almost like the software, the coordinator is kind of auto-picking who I go to for a signature?
+
+0:49:54.9 --> 0:50:14.2
+NICK: Yeah, exactly. And, and Frost, Like, the algorithm itself is actually relatively simple. It's sort of, yeah, it's just keeping track of these, these, who's a malicious signer and, and who has been a, responsive signer and, and sort of, sort of updating that a-as you, as you would quite expect.
+
+0:50:14.2 --> 0:50:46.4
+NICK: but yeah, like you say, if you're, if you're running your own, say two out of three self custody multisig, you'll never need Frost, to, you, you know, you can, you can trust your, yourself to These devices and, and, and get signatures from them, and yet even in a company it might not be so useful, but in this sort of, these gray areas where it could be a little bit adversarial, you could be in a multi-signature with people that, you, you don't have much in common with, you don't- Yeah.
+
+0:50:46.4 --> 0:50:58.7
+STEPHAN: Or maybe it's like for a bet. You know how people do these bets online, and maybe there's like a multi-signature amongst people who kind of don't trust each other 'cause maybe one of them won the bet
+
+0:50:58.7 --> 0:51:06.7
+STEPHAN: Then what are some of the, others? Oh, you've also, you've been playing around with Nostr as well, right? What's the, what's the deal there?
+
+0:51:06.7 --> 0:51:09.9
+NICK: Yeah, Nostr, has been a lot of fun as of late.
+
+0:51:09.9 --> 0:51:44.3
+NICK: so, it-- because Nostr uses Schnorr signatures to sign, i-it's posts and, and everything flowing around on Nostr, you could view Nostr as sort of like a really fun playground for, for Schnorr signatures, and it's a lot less risky to- To, you could be a lot more reckless on Nosta, with shaw signatures, you know, the, the worst that could happen is you-- someone takes over your Nosta account, whereas with, with Bitcoin, if you're doing risky stuff on Bitcoin, you know, you could lose a lot of funds.
+
+0:51:44.3 --> 0:52:02.5
+NICK: So, so one of the things I, I did a little while ago was Nosta plus Frost is, is Nosta. Oh, sorry. Yeah, Nosta plus Frost is Frosta. And with Frosta, it-- I think it might be the world's first collaborative social Media account or shared custody social media account.
+
+0:52:02.5 --> 0:52:05.3
+STEPHAN: It's kind of like a multisig for social media.
+
+0:52:05.3 --> 0:52:25.0
+NICK: Exactly, exactly. so you and I could each have a, a key share of a multisig, and in order to sign, it could be a two of two or a two of three. in order to post under that, that nostr account, you need some, some threshold number of, of multisig members to, to each sign the post.
+
+0:52:25.0 --> 0:52:45.4
+STEPHAN: I see. So it could be useful for people who have like a massive social media following, maybe they've got a- team who manage, you know, if you're Joe Rogan or, I don't know, someone who like has a big following, and, you know, instead of trusting one person with your password for Twitter or Nostr or whatever, or your private key for Nostr, let's say, maybe this would be a way to share it around, I guess, kind of-
+
+0:52:45.4 --> 0:53:14.5
+NICK: Yeah. I, I like to say it protects against the, the rogue intern attack that, yeah, you, you give the intern, you know, full free rein of your, of your social media and, And, and social media accounts get hacked all the time from like big companies. They always end up posting like NFT scams and, and you know, scamming a whole bunch of their, their customers. You see it happen all the time.
+
+0:53:14.5 --> 0:53:32.1
+NICK: So yeah, having this shared custody of social media, is a, is a pretty novel idea, I think, and hasn't, hasn't fully been explored. Yeah. One related idea on that is that This Frost star is probably what Ethereum DAOs should have been.
+
+0:53:32.1 --> 0:53:51.2
+NICK: you can, a DAO probably should just be a big multi-signature where, where people sort of sign things to vote on what the, the organization does or what changes it makes to itself, and that same multi-signature, can protect, the DAO treasury or, or whatever.
+
+0:53:51.2 --> 0:54:24.3
+NICK: And, and this carries forward Forward to ideas like, Fedimint, so you might want to have a, a shared Noster account for a federation that whenever they're, you know, they're deploying an update to Fedimint or they're, they're, making some changes to their security setup or something, they can publicly post this, under a federated Noster account, as opposed to giving, you know, giving one federation complete control of the, of the social media
+
+0:54:24.3 --> 0:54:54.1
+STEPHAN: Gotcha. And I guess that could also stop the malicious update sort of, or at least it might help stop the malicious update thing because if it's just, let's say, single sig, website, I mean, obviously we're not real, but you know what I mean? Like a website that's under single, a single person's control, this is kind of like having multi-sig without, without having a token. So I think that's the other interesting thing. Obviously, a lot of the Shitcoin people, they're-- The thing I see, the criticism
+
+0:54:54.1 --> 0:55:12.0
+STEPHAN: Personality. They're about the Ponzi or the rug, you know? That's kind of like, they're, they're, you know, because they want a token that they can dump on someone or the NFT, ordinals, inscriptions, people are really, you know, that's what it seems like to me at least. so this could be an example of, hey, you don't need a token for that, you can do that with Frostra as an example. Although,
+
+0:55:12.0 --> 0:55:34.7
+NICK: right, it's just a, it's a key pair, it's like a shared, In this Frost multisig, you could program all kinds of functionality that moves the treasury funds around or, or you could add rules which change the
+
+0:55:34.7 --> 0:55:36.8
+STEPHAN: voting, the governance, the governance. Exactly,
+
+0:55:36.8 --> 0:55:55.6
+NICK: exactly. I, I agree. I haven't actually really seen any DAOs yet that I'm like, "Oh, that's actually a good idea." Maybe the Wall Street bets one is interesting, like having, you know, like a, a user directed, investment fund is an interesting idea, but, yeah. I don't know if it's actually a good one.
+
+0:55:55.6 --> 0:56:17.2
+STEPHAN: Yeah, it seems many of them in practice are centralized in some way, shape or form, or there is some kind of backup multisig, you know, there's some, you know, backup thing that the admin keys, yeah, admin key, right? So, and you could say, okay, even, even if, let's imagine we had Frost or Naver or using Frost, there might be some other problems too, right?
+
+0:56:17.2 --> 0:56:28.6
+STEPHAN: Maybe there could be some kind of Sibill attack, how do you stop, you know, people just representing Let's bring it back to Bitcoin, yeah. What do you think of the future of multisig, right?
+
+0:56:28.6 --> 0:56:44.9
+STEPHAN: Like if we're, if we're looking at this and we're thinking about what Frost and Roast might do, do you foresee a lot of companies or la-- you know, charities or maybe high net worth individuals adopting this kind of thing or even just everyday, you know, just average users?
+
+0:56:44.9 --> 0:57:08.4
+NICK: Yeah. Absolutely. I, I think the, the user experience is going to be, has the potential to be so much more accessible than, what people may have experienced with, script multi-signature. I myself, when I first tried to set up a script multi-signature with Electrum, a few years ago, I was like, "This is scary, I don't, I don't know what I'm doing."
+
+0:57:08.4 --> 0:57:37.4
+NICK: I've, I've heard it and I've seen it's gotten a lot better, with things like Nunchuk and Sparrow and Spectre, but, but I think the, yeah, the user experience that's possible with, with Frost keys, is to a wider group of people who aren't necessarily hardcore Bitcoiners, especially when you're bringing in these ideas of having this malleable, multisig. So, yeah, you lose a device, you can easily buy a new one and just enroll it.
+
+0:57:37.4 --> 0:57:56.5
+NICK: Or, or if you're of a company and, all the executives each have a Frost key, if one of those executives leaves, instead of having to migrate the whole multisig to a new multisig, you could just blacklist that, that old executive's key and, and re- Issue a new one for a new executive.
+
+0:57:56.5 --> 0:57:58.5
+STEPHAN: That's actually a good practicality benefit, yeah.
+
+0:57:58.5 --> 0:58:11.6
+NICK: Yeah. So you don't have to migrate the whole thing. I's, i's a really nice feature. And, and it's really awesome that Frost also packages in this sort of this privacy, alongside this user experience improvement. Yeah.
+
+0:58:11.6 --> 0:58:27.4
+STEPHAN: But I guess it takes battle testing, it takes time out there in the wild for people to feel, you know, safe with this kind of thing. you know, but, you know, let's see where it goes. So, Let listeners know, where can they find you and find, find your work?
+
+0:58:27.4 --> 0:58:32.4
+NICK: Yeah, I'm, I'm on Twitter at u t x o club and my website domain is u t x o dot club. We don't have any, frost related social media yet, but I plan on making some soon once we've, once we've got a, a product ready to unveil to you guys. so yeah, follow me at u t x o club and I'll, I'll be posting about it there. Excellent. Thanks for joining me, Nick. Thank you very much

@@ -1,0 +1,770 @@
+0:00:08.5 --> 0:00:28.4
+STEPHAN: Hi and welcome to Stephan Livera podcast, a show about Bitcoin and Austrian economics, brought to you by Swan Bitcoin. Today for episode four hundred and eighty-two, my guest is Burak. He is a Bitcoin researcher and developer, and he joins me to talk about ARC. It's a new protocol for Bitcoin scaling and privacy. Now, we get into a lot of details on this one.
+
+0:00:28.4 --> 0:00:41.8
+STEPHAN: Now, fair warning, this is a more technical- Technical episode, of course, I do my best to try and break it down and put it into simple terms, but just so you know, it is a more technical show, and so we get into some more details around this.
+
+0:00:41.8 --> 0:01:05.8
+STEPHAN: We talk about the downsides of Lightning Network, a high level overview of ARC, ASPs, vT xOs, as well some of the criticisms, is it vaporware, as well as talking about the interactive and non-interactive versions, and also covenants and what they would mean for Bitcoin. Now, as I mentioned, this show is brought to And this Swan app are great for safe and easy Bitcoin buys. You can do recurring purchase plans, you can do one time buys.
+
+0:01:05.8 --> 0:01:29.6
+STEPHAN: Swan offers free custody in your own legally owned trust account, as well as free automated withdrawals. Now, many people know Swan for the DCA or auto DCA feature, but Swan is also available for people who are high net worth investors and they need a trusted partner. It's also available for those of you in or running a business who want to future proof your business, your nonprofit or trust with Bitcoin trust Treasury services.
+
+0:01:29.6 --> 0:01:45.2
+STEPHAN: Swan also offers an IRA product for those of you in the US. So to sign up for all of these, go over to swan dot com. Before I send an on-chain transaction, I check out mempool dot space. Mempool dot space is the leading Bitcoin explorer covering the multi-layer ecosystem of Bitcoin.
+
+0:01:45.2 --> 0:02:05.3
+STEPHAN: You can see all kinds of things, whether it's the mempool, the blockchain, second layer networks like the Lightning Network, and with mempool dot space, you don't have to trust a third party. It's free and open source software, and of course, you announcement, mempool dot space are coming out with a transaction accelerator, so keep an eye out for more details here.
+
+0:02:05.3 --> 0:02:26.0
+STEPHAN: And of course, if you are with an enterprise, mempool dot space has custom mempool instances and custom features available, so go and find out more at mempool dot space slash enterprise. Now, as we all know in Bitcoin, it's not your keys, not your coins. CoinKite dot com are helping us with all kinds of hardware products and accessories that we can use to secure our coins.
+
+0:02:26.0 --> 0:02:42.6
+STEPHAN: So you need to think about your Bitcoin security, don't leave your coins with an exchange custodian, if you are able to take them out into self custody. CoinKite make the Coldcard, which is the latest version, the Mark IV, has two secure elements, it has NFC support, and it's a very reliable performer.
+
+0:02:42.6 --> 0:03:02.1
+STEPHAN: You can use it in a range of setups and configurations, and actually you'll end up learning a bit more about Bitcoin as you learn how to use those different features. So CoinKite have a range of products, the Mark IV is the latest and greatest, of course they have the Q1 coming out later in the year with QR support, and for those of Try the Tapsigner.
+
+0:03:02.1 --> 0:03:18.0
+STEPHAN: This is a credit card sized device, it has NFC support, and you can use it easily with wallets such as Nunchuck or Sparrow with the attachment. So go to CoinKite dot com and get a discount on your cold cards with the code Livera. And now onto the show with Burak. Burak, welcome to the show.
+
+0:03:18.0 --> 0:03:24.3
+BURAK: Oh, yeah, thank you for having me. it's exciting, huh? Exciting times ahead. yeah, for sure.
+
+0:03:24.3 --> 0:03:54.0
+STEPHAN: So I saw you recently announced- Arc at the Bitcoin conference in Miami, twenty twenty-three. And I know you did do a talk about it, previously at BTC++, and you've been talking about it in previous, let's say, iterations, I guess previously known as TBDX-X-X. so do you want to just start with a little bit about- What got you here? And I guess you were talking about some of the issues that you saw with Lightning that caused you to actually try and create this. So, do you want to elaborate a little bit on that?
+
+0:03:54.0 --> 0:04:18.0
+GUEST: Yeah, sure. so yeah, maybe to give a bit a story of myself, you know, I started initially in a big block sort of camp, like a big blockers camp, later I got introduced to Bitcoin through Liquid, and then I did some like, current research and development for about two years. And, and, and recently I, I started to shift my focus to Lightning, like about a year ago, I shifted my focus to Lightning.
+
+0:04:18.0 --> 0:04:39.7
+GUEST: and, you know, the more I explored the Lightning, the more I realized, well, there's, there The cen- my objections were centered around the UX, the end user, UX, UX hurdles, the onboarding and at the entry barrier to on- onboarding, like from, you know, inbound liquidity to, you know, interactivity requirements, and to, you know, async receiving and all that.
+
+0:04:39.7 --> 0:04:57.5
+GUEST: and I, I wanted to address these problems because, like, you know, I don't know, like I'm, I'm obsessed with UX, you know, I'm obsessed with Bitcoin scaling and privacy too. So I, I really wanted If really something works like ninety, ninety-five percent of times, it's, it doesn't really work.
+
+0:04:57.5 --> 0:05:22.7
+GUEST: It has to be like frictionless, and from what I've learned, like, you know, over the past few years, like people are lazy, like people don't want to manage liquidity, they don't wanna, you know, self-host a Lightning node. It just has to be frictionless, like it should just be, piece of dom- a piece of software, a software you download, just like an on-chain wallet, like, just like an on-chain wallet UX. On-chain UX.
+
+0:05:22.7 --> 0:05:51.0
+GUEST: The ideal UX should be as, as, as convenient as an on-chain, well, unlike Lightning, in Lightning, while you have invoices, you have to be online to receive, you ideally have to self-host, you have to make sure that you have enough inbound liquidity to receive payments, you have to take care of your management, you know, rebalancing, you know, splicing and all that, yeah, you know, you have to acquire liquidity in the first place to receive like a payment protocol.
+
+0:05:51.0 --> 0:06:11.6
+GUEST: So Lightning is a, you know, is a and Layer 2 by definition is like, it's a piece of different software, you transact Bitcoin off the chain without polluting on chain, and you can unilaterally exit on chain at any time. By that definition, Lightning is the only Layer 2, but it has its own problems, complications, you know, for the end users.
+
+0:06:11.6 --> 0:06:21.8
+GUEST: End users, it just has to be frictionless, and I-- that's what I try to do, like that's what I try to address, in the first place, like to, to address these, UX problems.
+
+0:06:21.8 --> 0:06:57.3
+STEPHAN: So To, let's say that, as I'm sure you have seen, obviously I'm sure you're looking at the space, that there have been some pretty big improvements over time, at least if we compare Lightning in twenty eighteen and twenty nineteen to Lightning today in twenty twenty-three, there are at least consumer-grade wallets and things, as an example, things like Phoenix or Breeze or things like this that at least smooth over some of those aspects for the consumer level. What would you say, about those? Would you say it's still not good enough in your view in terms of the rela liability or the async receiving capabilities. Yeah.
+
+0:06:57.3 --> 0:07:14.9
+GUEST: Yeah. It's not, yeah, it's not about being good enough or not, it's, it's about like being proper, like it's about being like, it's like to me like it's a binary option. It's like either it works or not, and it's just not me-- I'm not really a like improvement. Well, we are seeing improvements, yes.
+
+0:07:14.9 --> 0:07:38.7
+GUEST: Lightning can be improved, yes, with PTLCs, and for instance, with PTLCs, you can tackle the off-chain receiving problem, like on-offline receiving Which no, no problem, no solution can solve. To me, like it's a bug, like it's a fundamental issue. Now, Lightning is a, is a, is a protocol, like it's a network of payment channels, and it is fundamentally constrained by liquidity deployed on these channels.
+
+0:07:38.7 --> 0:07:59.9
+GUEST: So, like, I don't see like how you can improve on that. What you can do is like you can do submarine swaps and all that, and you know, some Lightning wallets we've seen, like, how, who claims to be non-custodial or based on this submarine swap model, but it Quite more in a short term, like in, in a short sort of short term, but it's, it's, it's gonna blow up.
+
+0:07:59.9 --> 0:08:21.1
+GUEST: And, and we're seeing that right with recent incidents like Ordinals craze, fee market, because Lightning is a layer two that ha- because Lightning heavily relies on the base layer to operate, it's heavily reliant on the fee market. And if, if, if the fee market goes crazy, it, it makes, and in, in fact, it made, we've seen, the key Lightning infra unreliable.
+
+0:08:21.1 --> 0:08:26.8
+GUEST: and Like it has to be well-taught and it has to be frictionless, yet should be footprint minimal.
+
+0:08:26.8 --> 0:09:03.4
+GUEST: and in fact, like we're not seeing an increase in, I think, like when you see the Mempool dot space data, like we're, we're not seeing an increase in number of- number of like, of li-lightning nodes, especially after this, you know, like twenty twenty-three, since the beginning of twenty twenty-three, we're seeing, in fact, the opposite, a, a spike in, in custodial lightning usage, when you look at like, top ten custodial lightning wallets download statistics, apps and play store, we're seeing a spike because I think it plays, you know, not sure in the apps, they play a huge role in this, because they highly incentivize,
+
+0:09:03.4 --> 0:09:26.3
+GUEST: the custodial X is the only UX we have, like, is the only Lightning UX that can work because of the, mainly, mainly because of the, the entry barrier to onboarding. So that's the main Lightning, that's the main problem Lightning faces, right? Like, you have, you need money to receive money, and in order to onboard the system, you need money, like, you need, in balance liquidity.
+
+0:09:26.3 --> 0:09:51.6
+GUEST: so I, Orange Peel, you, i-e, for the first time, and you want to, if you want to send you some Sats over Lightning, you, For some reason, like, somehow you have to acquire liquidity, like, like in the first place, and it's, it's not only like not convenient, it also doesn't really scale, like, like, both in terms of footprint and in terms of liquidity allocation. Like, inbound liquidity doesn't scale to entire planet.
+
+0:09:51.6 --> 0:10:07.6
+GUEST: And I know that might sound an utopic idea, right? Like, onboarding the whole planet in an uncustodial way, in the end, we'll probably end up having like, like spectrum of solutions from full custody and to, to Custody, maybe some like federations and in the middle.
+
+0:10:07.6 --> 0:10:33.3
+GUEST: maybe, probably, yeah, realistically, but at least I think we should give the entire planet an option, the sub-custody option, the option at least should be there, it should be available to people. but I, I don't see the option today, like I don't see a way of Lightning achieving that with, with its current form, and in fact, in, in, in any kind of its future form, because it's fundamentally constrained by inbound liquidity.
+
+0:10:33.3 --> 0:10:55.4
+GUEST: but that's, that on ORIC, and, and in fact, it started as a lightning wallet idea, so I wanted to address these problems, especially in mon liquidity. the initial idea was, you know, I wanted to build a lightning wallet, not to solve the, I mean, it kind of, it kind of tr- I mean, I, I try to address mainly the, like the offline receiving problem and the footprint.
+
+0:10:55.4 --> 0:11:22.0
+GUEST: Like, we can't, we can't tackle the non-interactivity, like interactivity issue, i.e., using like one directional, like unidirectional channels So when you have like a unidirectional setup, a channel setup, all channel states are always in your favor, so that you don't have to be online to, to sign for channel bridges and all that. And we can tackle the on-chain footprint using like a shared UTXO model, a CTB style or N-of-N multisig style.
+
+0:11:22.0 --> 0:11:45.7
+GUEST: But I really couldn't find a cure, you know, for the inbound liquidity. And I, I think it's like, it's like a fundamental of a problem of Lightning. Lightning, I think it works great for vendors, because like if Your cash inflows are predictable, right? You demand instant settlement, and you can run a specialized software in a PPO stream or something BTS-based server, right? It's, it's okay.
+
+0:11:45.7 --> 0:12:03.6
+GUEST: But if you're an end user, you just don't-- you, you don't-- it's unpredictable, like how much you're getting paid is unpredictable. You sometimes receive as donations, remittances, it's highly unpredictable, and you simply can't acquire liquidity, like, like it's just, just not convenient, right?
+
+0:12:03.6 --> 0:12:27.1
+GUEST: and that, that's what ORIC tries to address The end user UX, frictionless, friction free, there are trade-offs certainly, I think you'll come to that, but it, it's, it offloads complexity from end users to the service providers. So on Lightning, like, it's, it's a channel setup, I, I, I, that's, it's me and my channel partner, and, and we are equally responsible, right, for the liquidity.
+
+0:12:27.1 --> 0:12:53.9
+GUEST: me and my channel partner are equally responsible for liquidity, for managing liquidity, for making sure, in my, at least from, from my standpoint, Me having enough amount of liquidity to receive. But on ORK, ORK offloads my complexity on my end, complexity on my end, on my edge of channel, right, on my end, into, into the, the service providers. So service provider's job is like my-- service provider is akin to, the my channel partner, right?
+
+0:12:53.9 --> 0:13:13.5
+GUEST: It's kind of a channel design too. It has similarities with Lightning, ORK, so it, it offloads complexity into my channel partner, and channel partner's job is like ten times more difficult now, like my channel partner has to But my, in exchange, like, for my c-convenience, you know, I, I don't have to take care of anything.
+
+0:13:13.5 --> 0:13:22.6
+GUEST: Like, I can receive without a second thought, just like how, how an on-chain mode, like, how on-chain funds flow, just like in how on-chain mode works.
+
+0:13:22.6 --> 0:13:36.2
+STEPHAN: Okay, so let me just summarize a little bit there, because there's a lot in that. So as you were saying, I think the main criticisms you have, like fundamentally, the main criticism you have is the one of inbound liquidity, right?
+
+0:13:36.2 --> 0:13:58.3
+STEPHAN: Or in your, in some cases, you might open a channel and make payments, and now you've got inbound liquidity. But I think the point you're trying to make is that in terms of scaling that and having lots of people have inbound liquidity, maybe there's a capital requirement problem there. now, I guess the lightning bull answer would be, oh, look, there's LSPs to do that, lightning service providers.
+
+0:13:58.3 --> 0:14:05.0
+STEPHAN: But I think part of what you're saying is this idea that- Having a different protocol might smooth the user experience.
+
+0:14:05.0 --> 0:14:23.8
+STEPHAN: I think that's, I guess that's essentially the argument you're making, which is that by having this new protocol, ARC, which we're gonna talk about in more detail, basically it allows people to receive without first having inbound liquidity, or having to have an LSP open a channel to you, but there are other trade-offs associated, right?
+
+0:14:23.8 --> 0:14:41.6
+STEPHAN: It's not a free lunch, there is no free lunch, but we would be using an ASP instead of an LSP in this example, right? So, do you wanna just explain a little bit But, let's, let's try to keep it accessible for people, as accessible as we can. Can you give us like a high level explanation of ARC and how it works for people?
+
+0:14:41.6 --> 0:15:05.6
+GUEST: So guys, ARC is a layer two, just like Lightning, it's an option protocol. You move Bitcoin, just like Lightning, off the chain without polluting on chain, in a privacy preserving way. it does a bit of a b-better job compared to Lightning in terms of privacy, but it scales Bitcoin transactions off the chain. It's a Bitcoin scaling Just like Lightning, but in, in a better UX.
+
+0:15:05.6 --> 0:15:27.1
+GUEST: You have a better UX, like, I would say like, 10x, it's Lightning, but with a better, like, 10x better, 10x better UX for end users, and it's inter-interoperable with Lightning too. And in fact, ORK is, feels like, ORK feels like a subnet of Lightning, although it's a separate, distinct protocol. Like, ORK is a distinct layer two, right?
+
+0:15:27.1 --> 0:15:55.6
+GUEST: ORK is a layer two, Lightning is a layer two Like there isn't a third, I mean, obviously today there isn't a second. When ARC is there, when-- once we ship ARC, I guess we'll come to that, in, in a second, but once ARC is there, right, on mainnet rollout, after mainnet rollout, it's, if it's there, like, there isn't a third. I mean, assuming we have-- assuming we don't have Simba City, no, nothing on rollups, there is Lightning and there is ARC.
+
+0:15:55.6 --> 0:16:21.8
+GUEST: ARC is a layer two, it's Assumptions, UX assumptions, without introducing hopefully non-interactivity. assuming we have covenants, I guess we'll come to that in a second also, and also pre-p-preserving the receiver privacy. So it is-- Ork does what Lightning does, but better for end users. There are trade-offs obviously, but Ork is a liquidity network similar to Lightning, so it has similarities with Lightning.
+
+0:16:21.8 --> 0:16:39.5
+GUEST: So just like Lightning, you have liquidity providers, i.e., service- Providers. On, on Lightning, we call them Lightning service providers. it's a hub and spoke model. There's central, central hubs on Lightning. There are also some like, small scale routers on, on Lightning too.
+
+0:16:39.5 --> 0:17:02.2
+GUEST: Same goes to ARK too, but ARK can ideally have, I mean, in order for the ARK to work really on scale liquidity to entire planet, we should ideally have Smaller hubs, but are federated ones, like less but federated instead of, more, and but single-sig. so we have liquidity providers, service providers. I mean, we have service providers just like Lightning.
+
+0:17:02.2 --> 0:17:22.3
+GUEST: Service providers provide liquidity just like Lightning, and they charge liquidity fees just like Lightning. So it has a bunch of similarities. And Org is kind of, like, Org isn't a state channel design, it's not rollup either. It is kind of its own category. Like, I don't know what the category for this should be.
+
+0:17:22.3 --> 0:17:44.3
+GUEST: Like it is a distinct layer two with a distinct design, like it's, it's like, it's like a recipe from different sort of ingredients, but it's not a stage chain. It is, I don't know, what, what, what, what would, what would the, what would the category-- I mean, what would be ca-- I mean, what, what category could this be? Like, I, I have no idea.
+
+0:17:44.3 --> 0:17:51.5
+GUEST: But, it's like, it, it has similarities with Lightning, it has similarities with eCash, it has similarities with,
+
+0:17:51.5 --> 0:18:04.5
+STEPHAN: so, so let's just try and walk through some s- like a simple, I guess, I'm gonna explain how I, how I'm understanding it in a simple way, and then you tell me what did I get wrong or what to add to that.
+
+0:18:04.5 --> 0:18:27.5
+STEPHAN: So, as I understand, the user, in this case, is he might have some on-chain Bitcoin and he wants to put it into ARC, and he goes to an ASP and he, he's creating VTXOs, like virtual TXOs, virtual outputs, and we can trade them all around in, like, using the ASP And then the, the important point, as you mentioned, is that the user can unilaterally exit, right?
+
+0:18:27.5 --> 0:18:36.0
+STEPHAN: He doesn't have to ask the ASP for his coins back, he can just unilaterally take them back after, I think, a twenty-four hour window.
+
+0:18:36.0 --> 0:19:05.3
+STEPHAN: And so as I'm understanding, it's, it's sort of each round, it's like a round-based mechanism where the, it's sort of like a coin join and there's like continual transactions going to sort of advance the rounds forward, but there's also a time lock aspect, where if you put your coin into an ASP or into a VTXO, it takes-- there's a four-week timeout, where you-- your wallet needs to come online to refresh, or otherwise the ASP can take your coin basically.
+
+0:19:05.3 --> 0:19:09.2
+STEPHAN: But is that kind of a high-level understanding there? That's,
+
+0:19:09.2 --> 0:19:34.3
+GUEST: that's a qu- quite an ac- accurate, yeah, explanation. So I think the better analogy, the- Yes, analogy would be a side chain analogy. So you can think of Org as a side chain, a trustless but a trustless one, a trustless two way peg side chain. I know side chains are a different category. I mean, because we don't have trustless side chains, we have merge mine and federated ones.
+
+0:19:34.3 --> 0:19:48.2
+GUEST: But the better analogy would be, you know, positioning Org as a side chain, a trustless two way peg side chain. So it's like a piece of, it's a piece of software you can peg in and you can peg out. Gotcha. Yeah.
+
+0:19:48.2 --> 0:20:20.7
+GUEST: So you possess a set of UTXOs on your cold storage or hot wallet, as their own chain funds, you have own chain UTXOs, and you wanna pick in, and you pick in, through a process called lifting, it's a buzzword, but you basically lift your UTXOs off the chain by depositing your UTXO to a script, we call it an ATC script, an encrypted contract script, or, but the better analogy would be here like depositing to a, to a multisig because It's also a taproot, you know, ARC is much lighting on that.
+
+0:20:20.7 --> 0:20:47.8
+GUEST: Like you pick in to ARC with your real utxos by simply funding a Bitcoin address, and the Bitcoin address is a taproot, just like lightning, just like how you open a lightning channel, you fund a taproot, but this is a special type of taproot. And once you fund that twelve-two, and this is that twelve-two is between you, right, the user and the service provider, just like Lightning, it's like a channel, yeah.
+
+0:20:47.8 --> 0:21:13.5
+GUEST: and from there you're in the system, and when-- once you're in the system, you have a virtual UTXO. That twelve-two is a virtual UTXO, right? You funded that VTXO with your actual Bitcoin, and, and you have a VTXO, you're in the system. So far we pollute the on-chain, right, by making an on-chain transaction, This VTXL on chain, but further steps from here are minimal, footprint minimal.
+
+0:21:13.5 --> 0:21:41.6
+GUEST: everything takes place in a coin join, like an off-chain coin join, in, in rapid off-chain coin join rounds. So I have a VTXL, I have, I could have, I can have a bunch of VTXLs. There are other people, other protocol users, they also have their VTXLs. They can either acquire VTXLs from exchanges, from friend, from someone, a third party, or They can directly peg in to the protocol with their own UVT- UTXOs, it's up to them.
+
+0:21:41.6 --> 0:22:11.0
+GUEST: So I have UTXO, and we call it a UTXO set, just like a UTXO set, and you have a piece of software, right? A wallet, a client, an ARC wallet, and you have a set of UTXOs. There are other people, could be, and they, they could use different wallets, different softwares, different ARC-compatible wallets, they all, they have their own UTXOs, and when you Like when you make a transfer, you coin select, just like how an on-chain wallet works, right?
+
+0:22:11.0 --> 0:22:36.8
+GUEST: It's like an on-chain wallet, you coin select your VTXOs, and you join a coin join round. But this coin join is weird, right? This coin join is-- doesn't have hundreds of inputs, hundreds of outputs. This coin join is weird in that it only has like one input and like three outputs, and you aren't-- so you aren't supplying your VTXOs as inputs to this coin join because they are not on-chain.
+
+0:22:36.8 --> 0:22:49.1
+GUEST: Like you can only supply on-chain funds during Bitcoin transaction. VTXs, they li- they live off the chain, right? You can't, you can't supply funds to CoinJoin, a non-chain transaction.
+
+0:22:49.1 --> 0:23:16.5
+GUEST: So what happens is you redeem your VTXs in exchange for the service provider to provide funds to their own CoinJoin transaction, and this CoinJoin transaction is like five inputs, and these inputs are provided by, again, the service provider, and they provide inputs In exchange for redemptions, redemptions at a later point, just like eCash, right? Like, they're like eCash tokens are like short-lived notes, right?
+
+0:23:16.5 --> 0:23:44.6
+GUEST: and when you make a payment, when you make a payment on, in eCash, you redeem your tokens in exchange for a Lightning payment. It's very similar, you redeem your tokens, in this case, VTXOs, in exchange for a coin join, right? In exchange for the service provided to provide their own money, their own on-chain funds to a coinjoin, and they can claim it at a later point on-chain, my, my funds at a later point after four weeks.
+
+0:23:44.6 --> 0:24:10.2
+GUEST: the, so the inputs are minimal, right? Inputs are provided by the service provider, one or more inputs. So this is an actual in-- Bitcoin transaction, right? This coinjoin, it was like one or more inputs and three outputs. So output, like output, the first output is a shared UTXO. So that's, that's how, like that's That's what makes ORK like, ORK like, it's based on a shared utxo model.
+
+0:24:10.2 --> 0:24:28.5
+GUEST: And this shared utxo, perhaps some of you are familiar with, coin pool, channel factories, and all that. So s-just like how a coin pool works, right? It's a shared utxo model. You have a shi- like, you have a single utxo, and you have a bunch of outputs that nests in that utxo.
+
+0:24:28.5 --> 0:24:56.0
+GUEST: in a high level, you have a s-transaction output, and you constrain the- The scan of the, the transaction output, like the subsequent transaction, spending transaction from the output, you constrain the outputs of that transaction in advance of funding the output. So that's what covenants are. Covenants is a, are a way to constrain, outputs of a spending transaction in advance of funding the out-- a Bitcoin output.
+
+0:24:56.0 --> 0:25:08.8
+GUEST: and these outputs are the VTXs, and they're kind of like, they're like, kind of like aggregating, batching bunch of VTX cells onto a sheet It takes so, which can be re-revealed at a later point.
+
+0:25:08.8 --> 0:25:27.2
+GUEST: You can reveal them on-chain if you want to, like, covenants give you that assurance, a scripting, in a scripting level, you can reveal outputs at a later point, but you don't have to, and you do it only in a, in a dispute resolution case, just like a forced closure on Lightning.
+
+0:25:27.2 --> 0:25:55.3
+GUEST: So that you have a coin join with three inputs, like, like three outputs, forget about rest, you have like one output as a shady txo, and that shady txo, contains the intented reci-like the vtx of the intented recipient among other recipients, and you, like, you are redeeming your vtxo in exchange for the intented vtx of the intented recipient and the inputs, the fund, the, the shady So are provided by the service provider.
+
+0:25:55.3 --> 0:26:33.3
+STEPHAN: I see. And so can we talk a little bit, is there like a change output here or is it more just like, as an example, let's say I, I quote unquote, peg in, I don't know, ten million sats just as an example, and I make an ARC payment to you for two million sats, is it sort of like the my balance, let's say my quote unquote balance with the ASP goes down to eight million sats because I've made a two million payment to you, and as part of the ASP, so Manage that shared UTXO, and because I've paid out, let's say, two million sats to you, now my new balance is eight million sats, something like that, but we're using covenants to sort of restrain the outputs.
+
+0:26:33.3 --> 0:26:55.1
+GUEST: Yeah, yeah, yeah, of course. Like, so if you have like ten million sats, you have like ten coins, like ten VTXOs each one million, right? Each one million worth ten, ten UTXOs, ten VTXOs. And if you are sending two million sats, you coin Each worth two million, e-each worth one million, right?
+
+0:26:55.1 --> 0:27:22.1
+GUEST: You coin select two vtxos, again each worth one mil, you join a coin join, you register for your vtxos, and then you register for the outputs, the in-of the intended recipients, right? and this is based on the public key, like, you know the public key of the intended recipient already. It's like a silent payment style, but m-maybe we can come to that in a second.
+
+0:27:22.1 --> 0:27:43.7
+GUEST: But, you join a coin join, you register, you coin select two One meal, and then you register for the outputs of the intended recipient, and then you, in the third phase, it's, it's just like a coin join, like it's in three phases, input registration, output registration, and a signing phase.
+
+0:27:43.7 --> 0:28:10.2
+GUEST: in the first phase, we register for the VTX that we're spending, and the second phase, we're registering for the VTX sales of the intended recipients, and which goes under the shared VTX, and then in the third phase, we sign, and we call it anchor, we, we anchor Or, or coins, like, like, two coins we coin selected into the coin join transaction using ATLCs.
+
+0:28:10.2 --> 0:28:36.6
+GUEST: So, ATLCs is the magic, like it's, it's like, it's how we ensure the atomicity here, like the, atomicity, between my ATL, my coin, my, my two coin each one meal, and, the coin join transaction. and ATLCs are based on, TX locks. So TX lock is, it is a new kind of primitive I made up. you're probably familiar with TX and, and hash lock and time lock, right?
+
+0:28:36.6 --> 0:29:05.8
+GUEST: A hash lock is a condition in which you satisfy preimage against this hash, time lock is you satisfy, the current time, existing time against, the predefined timeout. In a TX lock, you've, you satisfy Bitcoin script against predefined transaction ID. so in order to convince, like- Of satisfy Bitcoin scripts, you have to prove the scrip-- Bitcoin script that a particular transaction ID exists.
+
+0:29:05.8 --> 0:29:38.3
+GUEST: And in the our context, when-- in the anchoring phase, right, in the third coinjoin phase, when I do the anchoring stuff, anchoring my two coins, right, each one mil, into the coinjoin transaction I sign, a TX lock from my ATLCs. So, you know, we have like two coins, they're like lightning channels, right? We made this analogy. We have two coins, they're each, these, each one of these coins are two of two, just like a lightning channel.
+
+0:29:38.3 --> 0:30:05.3
+GUEST: And just like in a lightning channel, you attach HTLCs to a channel, right? You have, you attach HTLCs to two of the channel. In Auric, you attach ATLCs to each coin. and in, in this our context, it is like a channel, it's a 12 of 2. I attach a TLCs to my 12 of 2 coin BTO, and from there, I, I, I form a TX lock, between my a TLC and, and the CoinJoin transaction.
+
+0:30:05.3 --> 0:30:34.6
+GUEST: and the TX lock, in order for the a TLC to be claimed by the service provider, the transaction ID of the CoinJoin transaction has to exist If there is a double spend, right? I anchored my coins, ATCs into CoinJoin transaction, 'cause it contains the CoinJoin con- it contains my intended recipient, right? I want this transaction to be confirmed. if it's double spend in the mempool level, right?
+
+0:30:34.6 --> 0:30:56.5
+GUEST: I-- you cannot, as the service provider, cannot claim my ATC, aka H- attached HTLCs. In order for them to be claimed, the transaction ID of the CoinJoin- It has to exist, it has to be confirmed, so that it creates an atomic single hop, payment schedule from sender to the recipient, the recipient.
+
+0:30:56.5 --> 0:31:09.6
+STEPHAN: Okay, so one, one point I'm not quite following there is, you're saying the transaction has to exist and, this part, is that the part where the ASP has to regularly do, on-chain transactions to keep the protocol running?
+
+0:31:09.6 --> 0:31:12.0
+GUEST: no, that's not that. that's another thing.
+
+0:31:12.0 --> 0:31:15.5
+STEPHAN: Okay, so can you explain what's the- Point about the transaction has to exist.
+
+0:31:15.5 --> 0:31:31.4
+GUEST: Yeah, transaction has to exist. ASP has to make sure that it exists, and it should be do-- I should take care of fee bumping and all that to make sure that it exists. Because if it's not, you can't claim the funds, you, you, you can't-- the recipient's funds.
+
+0:31:31.4 --> 0:31:36.8
+STEPHAN: When we're talking about transaction has to exist, do we mean like my peg-in or what transaction are we talking about here? No, this
+
+0:31:36.8 --> 0:31:41.1
+GUEST: is not peg-in. So we are already in the system, right? Right,
+
+0:31:41.1 --> 0:31:46.8
+STEPHAN: we Inside the ASB, you know, Ark system.
+
+0:31:46.8 --> 0:31:53.7
+GUEST: We destroy, yeah, we destroy VTXOs, we create new VTXOs, we destroy coins, we create new coins, just like how blockchain funds work.
+
+0:31:53.7 --> 0:31:54.5
+STEPHAN: Yeah. Okay. Gotcha. And that
+
+0:31:54.5 --> 0:31:55.6
+GUEST: takes place in a coin.
+
+0:31:55.6 --> 0:32:13.6
+STEPHAN: Okay. And so then, I guess one other question around receiving, like obviously today when we're doing Lightning, you know, I say, "Hey, Burak, give me a Lightning invoice, and I'm gonna pay you," etcetera. How, how would it work in an Ark context?
+
+0:32:13.6 --> 0:32:53.6
+GUEST: It's, it's a silent payment style construction. So you have, an address, from which you can get paid and you can pay to, right? You can add that address to your Twitter tipping, you can send it to friends and family, it's reusable forever, and it doesn't violate the privacy. There is no address reuse, although it's a dedicated address, and it's going to be your end pop. In the our context, so it's gonna be your mPub, it's gonna be like WhatsApp UX, you have like an address book, and people you're following, and then you pick one, you know the p- and mPub of the recipient already, and then you type in Sats, and then you're good to go.
+
+0:32:53.6 --> 0:33:05.7
+STEPHAN: Okay. And so I guess one other question related to that is, how do you know when you have been paid? So let's say Burak, you generate your mPub or your arc public key, I send you two million Sats
+
+0:33:05.7 --> 0:33:24.5
+GUEST: Yeah, so I do like, I know the recipient, I know the mPub of the recipient, and then I add, tweak, add some ephemeral value to it. This ephemeral value is a random value, and because I tweak add, it obfuscates the, the, the, you know, the dedicated address, right? the trace.
+
+0:33:24.5 --> 0:33:53.2
+GUEST: I, I mean, it, it prevents the address reuse, 'cause it, you, no one can tell what and, and this, what this public key is belong to, 'cause it's, we, I, I've Address on, on the protocol, you can't associate it with, like the, the dedicated address to the intended recipient. And this ephemeral value, I send this ephemeral value, right? like a thirty-two byte string, byte string, along with some additional info, right?
+
+0:33:53.2 --> 0:33:59.9
+GUEST: The payment value, payment amount, maybe some payment note out of band to the intended recipient.
+
+0:33:59.9 --> 0:34:23.3
+STEPHAN: I see. So I might, I send you an out-of-band message to, to tell you, "Oh, hey, Burak, here's my payment for two..." Two million satoshis that I'm making through the Ark system. I guess this is kind of like Lightning has gossip and Lightening's, you know, peer-to-peer layer where people, where the nodes are talking to each other. It's just a similar kind of thing, but maybe it doesn't have to be through one particular way. I could have sent you that through, could it be through like an email or a Nostr DM or some other thing?
+
+0:34:23.3 --> 0:34:53.9
+GUEST: Yeah, exactly. It can be outbound in any way, but, it's gonna be, Nostr DM by default So you're gonna receive a DM on your, a DM pops up on your DM, like a, like a payment info, like a payment, info, your, you, you, the, the recipient, the center of the payment, lets you know about payment info, the fair mail value and a few additional info. And you receive a DM, you go check the, the pool transaction, the coinjoin ID, right?
+
+0:34:53.9 --> 0:35:18.8
+GUEST: Like the, the center lets you know about your destination, the destination of your coins, the destination of your VTX sales the pool tr- the, the transaction ID, the coinjoin transaction ID, and the output index of your VTXs and the ephemeral value in one DM, in one, in one package, and you go check out the on-chain data like when you're offline.
+
+0:35:18.8 --> 0:36:01.2
+GUEST: So when you're back online, you receive, you realize you received a DM from someone, a friend, who claims that you, they send you a payment, say five hundred Sats, you know, under this coinjoin transaction ID A B C X Y That and your outpoint, you know, the VTXO index is like one, two, three, five, and then you go check our on-chain data, you'll see that, okay, there is this transaction ID, it's legit, it exists, confirmed like a while ago, like hours ago, and you got also check my out, you know, your outpoint index, the index, the vault index of your coin, the VTXO, that it's also legit.
+
+0:36:01.2 --> 0:36:06.8
+GUEST: also a few other validations. Then you say, okay, I, I see it, it's legit. So,
+
+0:36:06.8 --> 0:36:18.4
+STEPHAN: so can you just explain that part? How do-- How are you checking? So let's say you've received this, you know, five hundred satz, how are you, where are you going to check that? Like, where is your wallet going to check that information to see, oh, yes, I got the payment?
+
+0:36:18.4 --> 0:36:32.0
+GUEST: So you first check the transaction ID, right? The coinjoin transaction ID. It's like one input, like three output, transaction on chain. you have that transaction in
+
+0:36:32.0 --> 0:36:41.7
+GUEST: Contains a transaction ID, so you first you gotta check the ID, and then the message also says, tells you about the destination, the overall index of your vTXO.
+
+0:36:41.7 --> 0:36:42.1
+STEPHAN: Yeah.
+
+0:36:42.1 --> 0:36:55.8
+GUEST: Plus the whole content, the whole content of the shared vTXO, your v- not, it's not, it tells you the destination of your vTXO, but also tells you about the rest of vTXOs,
+
+0:36:55.8 --> 0:36:56.1
+STEPHAN: okay.
+
+0:36:56.1 --> 0:37:25.3
+GUEST: So that you can compute, the root, I mean, the, the script pub key, precompute the, And, recompute the script pubkey of the, the shady TXO based on the content of all, all VTXOs nests under that TXO, shady TXO. you do the computation and you see, okay, I see the whole content, right? There are like, say, like hundreds of VTXOs under this shady TXO, and here is mine, my index is like one, two, three, five, right?
+
+0:37:25.3 --> 0:37:56.0
+GUEST: I'm like thousands of VTXOs in my index, one, two, three, five. Thanks. I see it, I see, I see it, right? I see it, it's there. I mean, I recomputed it. and I also see that, okay, this ephemeral value and my dedicated public key, when I tweak it, it also match. It's a match, right? my vTx index is a match, the script copy of my vTx index is a match. s-it matches the tweak, the tweak, the ephemeral value and my dedicated public key.
+
+0:37:56.0 --> 0:38:26.1
+GUEST: And I also reconstruct the scripting like, the The ATLC script and the VTXO script, so that, okay, this transaction exists, the, the whole content is available to me, the, the shared VTXO content, and I know m-what my VTXO, like, vote ID is, and I see that it's legit, the scripting, the ATLC scripting and the VTXO scripting is legit, so this is a properly built, payout, it's, it's a proper payout, it's a legit payout. Yeah.
+
+0:38:26.1 --> 0:38:48.1
+GUEST: and then I come- Consider this payment, if it's confirmed, right, final, if it's not confirmed, if I'm not, if I'm on, online, I'm receiving, right? you have to wait a confirmation, on-chain confirmations, to consider it final, but it doesn't prevent you from spending it, like it is immediately available to you.
+
+0:38:48.1 --> 0:39:09.9
+GUEST: The payment you receive, it's, if it's not confirmed, it's an example, it can in theory be double-spent, double-spent by the service provider, not the sender. It can be solely double spend by the service provider who created this transaction, the one in three out transaction, the coinjoin in the first place.
+
+0:39:09.9 --> 0:39:37.4
+GUEST: It can in theory be double spend in the mempool level, then that's why you have to wait for confirmations in theory, but it has immediate availability to you. The funds you receive in the mempool, VTX cells, they have immediate availability just like on chain, just like how you can chain unconfirmed transactions on mempool Mempool on Bitcoin. Yeah. You can't hand over vTX cells to others.
+
+0:39:37.4 --> 0:39:50.4
+STEPHAN: Gotcha. So, I guess to explain that, so the point is you can immediately spend them forward, though theoretically it's possible that you kind of get rugged in terms of the mempool, like the ASP trying to double spend that coin.
+
+0:39:50.4 --> 0:40:22.4
+STEPHAN: But as I understand from what I was reading in the dialogue and some of your, what you were saying, some of these ASPs might also be an LSP as an example, and then you might have made- That payment, like you might have received that, you know, let's say I pay you two million sats on ARC, and you might pay for, you might be making a payment to some other guy one million sats on Lightning or something like this, and at that point the ASP has already sent out the Lightning payment, so, you know, they would be out their own money if they try to rug you basically.
+
+0:40:22.4 --> 0:40:39.4
+GUEST: Yeah, rug you, yeah. And you already paid a Lightning invoice anyway, so in that case, again, because it has immediate availability, you can also pay Lightning invoices with it. Transfers, like just like eCash, you can make internal transfers, eCash style, or you can make, you can pay Lightning invoices.
+
+0:40:39.4 --> 0:40:58.5
+GUEST: And when you make a Lightning invoice with the entire money you're receiving to a vendor, to a Lightning vendor, you can consider it final, although it's not confirmed yet, you already paid the invoice, you obtained the payment from the vendor, so it is a final payment. So ORIG is a protocol with, delayed finality but immediate availability.
+
+0:40:58.5 --> 0:41:08.2
+GUEST: Funds are immediately available to you, you can hand over the- Someone could pay you money with them, but they are final at some point, you know, after several confirmations.
+
+0:41:08.2 --> 0:41:37.8
+STEPHAN: So just to expand or just to, just so I can understand the finality versus settlement component or availability versus settlement, I'm not sure the right term here, but as you were saying, it sounds like there's five second intervals. So basically, on five second intervals, you could have been paid money, but in terms of considering that confirmed, we would wait until there's an on-chain confirmation really for there to be like, in theory, final settlement or at least On-chain, to the level that you can consider an, an on-chain confirmation final, right?
+
+0:41:37.8 --> 0:41:55.5
+GUEST: Yeah, that's true. Yeah, funds are available to me after five seconds, but it's final after ten minutes. So if I'm receiving payment, it's available, it, it, my balance is credited after five seconds once it's in a transaction, right? but it's confirmed, once it's confirmed, it's final.
+
+0:41:55.5 --> 0:42:18.9
+STEPHAN: Gotcha. One other question there around the ASP side. So let's say it's on the ASP now to get that confirmation with- Within ten minutes. What if the ASP, what if the block space fee market runs away from them? Like they put this transaction in at ten sat per byte, and all of a sudden it rockets up to fifty sat per byte? Is it on the ASP now to do some kind of RBF or some kind of operation to make sure it confirms in the next block?
+
+0:42:18.9 --> 0:42:30.5
+GUEST: It is ASP's burden and responsibility to make sure that a pool transaction, the coin joins that they create, ends up in a block. It's their responsibility to do that.
+
+0:42:30.5 --> 0:43:10.4
+STEPHAN: Okay. So let's talk a little bit about About the ASP side of this, right? So can we just walk through a little bit what's involved from the ASP side? As I, like, I guess at a high level, I'm thinking, and from what I've read as well, it sounds like there will be, if we're calling them an ASP or ASP coordinator, that there will be a high capital requirement, right? That they need to have a lot of coin themselves, in order to really run a big, a proper ASP, because users might need that, like, it's kind of like, it's, it's like To be able to manage people's channels, it's a similar kind of thing, right? So could you just explain a little bit the, from the ASP point of view, what's going on?
+
+0:43:10.4 --> 0:43:21.7
+GUEST: Yeah, so it's very similar to, like, ASPs, ASPs, have a bunch of outgoing on, inbound channels, right, to make sure that they, they provide a service pro-properly for their end-users.
+
+0:43:21.7 --> 0:43:54.9
+GUEST: It's, it's similar, similar to ASPs, like you have to provide liquidity, a bunch of channel, not, not channels, a bunch of On hand, like on-chain funds available to you, so that you can provide liquidity, for these coin joins, and you lock up funds for four weeks, in every five seconds, so on an ongoing basis, you're, you're, you're constantly providing liquidity, and liquidity gets exhausted at some point, so you have to make sure that you have enough liquidity for the ongoing coin join transactions, and the liquidity you lock up, i.e.
+
+0:43:54.9 --> 0:44:06.5
+GUEST: for four, four weeks, only be revealed to you, like, available to you after four weeks, so you have To have, make sure that you have enough liquidity to provide liquidity for a whole month.
+
+0:44:06.5 --> 0:44:25.1
+STEPHAN: I see. So it's kind of like it's, you aren't able, you are basically not able to use those coins for four weeks, I guess. And because obviously this is a full reserve system, right? There's no fractional reserve here, right? So, also in terms of the ASPs, do they need to get a transaction confirmed into every block or how does, how does that work?
+
+0:44:25.1 --> 0:44:40.7
+GUEST: Yeah, so ideal, so in theory, yeah, like there could be just one transaction a block, Ie, you have a coin join session in every ten, twenty, twenty minutes, right? Like in every two blocks. Here we got a, we, it's, we went a bit extreme, right?
+
+0:44:40.7 --> 0:45:00.1
+GUEST: we have rapid coin joins because ORK is, is, is more of a scaling solution than a privacy protocol, and we have to optimize for the most optimal, best mobile experience because coin joins are interactive by nature. you, it should ideally be done, and because we are making a payment in a coin join, right?
+
+0:45:00.1 --> 0:45:11.4
+GUEST: Inherently, at the core, at the core of the, you know, protocol at its core, everything is a coin join, whether it's a payment or, you know, regular mixing, it's in a coin join.
+
+0:45:11.4 --> 0:45:31.4
+GUEST: And if I'm an end user, right, if I'm using a non-interactive client such as a web wallet or a mobile wallet, it should be a seamless UX, and I-- it shouldn't take much long, it shouldn't take long for me to make a payment on ORIC, whether it's paying a Lightning invoice or making an internal transfer, everything is
+
+0:45:31.4 --> 0:45:49.0
+GUEST: in Complete, I have to wait ten minutes on my smartphone to make a payment. So to optimize for the UX, like, the better UX, we have to make this compromise, right? Each-- there should be, there has to be a new coin transaction in every five seconds so that we can bring the most optimal UX to end users.
+
+0:45:49.0 --> 0:46:29.2
+STEPHAN: Okay, so let me just summarize a little bit my understanding then. So the user is opting into this system, it's like a, he puts his UTXO in. Let's say I wanna go into the system, I put ten million satosh Virtual TXO system, I've got this virtual ten million sats. Now the ASP is helping me sort of manage that, and as you mentioned, there is this TX lock, sorry, the TX locking system. and what's really what's going on is every five seconds there's a coin join round, and as a result of that The ASP is having to make on-chain transactions to help confirm those, to provide the liquidity, right?
+
+0:46:29.2 --> 0:46:47.4
+GUEST: Yeah, yeah, they provide liquidity and they make sure that they're confirmed. because if it's not confirmed, it breaks the atomicity. If you want to ensure the atomicity, in order for an ASP to claim the sender's money, ASP has to make sure that the transaction's confirmed, the coinjoin transaction that they create, they end up in a Bitcoin block, and they provide liquidity for them obviously.
+
+0:46:47.4 --> 0:47:03.0
+STEPHAN: And so the ASP has to- Really make sure. Now, of course, like we're saying, this is scaling, so the idea is there may be thousands of users, maybe hundreds of thousands of users, all with one ASP, and there would be multiple ASPs, right? And they can kind of-- Can they route to each other or how does that part work?
+
+0:47:03.0 --> 0:47:19.4
+GUEST: Yeah, so they don't, there's, ASPs on ORIC, they're self-isolated with each other, so they're not quite intr-- They're not interoperable, they're not even aware of each other, and they don't have to
+
+0:47:19.4 --> 0:47:49.9
+GUEST: You can pick your own ASB, like in the initial onboarding phase, you remember, like you pay in the protocol, to a Bitcoin address, and the Bitcoin address is a two of two. The client software you're using, the or client, whether it's a web client or mobile client, it gives you an on-chain Bitcoin address to pay in your funds, right, in the first place, and that address contains a two of the co-signer of your ASB of your choice, and that can be any ASB. Your client can pick it automatically or based on the fee market,
+
+0:47:49.9 --> 0:48:26.3
+GUEST: you can, you pick in the protocol, into the ASP, right, the virtual set, and you can pick, you know, whichever PSP you want, and from there you're in the system, and from there you can only transact through that ASP, you can't transact through other ASBs because the trust is between me and the ASP and subsequent ones, I have to join that particular ASP's coin joining round. If that ASP blacklists me for some reason, and that also- Also goes to LSPs, I can do an unilateral exit, I can trigger a unilateral exit just like a forced withdrawal on my own. You can take
+
+0:48:26.3 --> 0:48:28.3
+STEPHAN: your coins back without asking permission, yeah?
+
+0:48:28.3 --> 0:48:37.8
+GUEST: Back on chain, and I can switch off my AS, ASP to someone else. could be a Frost Federation, could be someone else who isn't block-listed, block-listed me, I don't
+
+0:48:37.8 --> 0:49:00.4
+STEPHAN: know. So in terms of the really frictionless payments aspect, the best case you're saying would be obviously if two people are part of the same ASP, but if you've ASPB, there's not really an interoperability there. Maybe you would have those two ASPs have like lightning channels with each other, and maybe they would settle that way or how, like what are you thinking there?
+
+0:49:00.4 --> 0:49:26.2
+GUEST: You don't have to make them interoperable. So if I'm using ASP A, and the intended recipient doesn't matter which ASP it uses, it can be just, it, I mean, just got, it could be someone just onboard the protocol, right? so let's say I'm Bob, there is Alice, right? And Charlie is the operator. I have a two of two between me and Charlie, right?
+
+0:49:26.2 --> 0:49:44.9
+GUEST: Bob and Charlie, I have some BTXOs, let's say one meal sets, and then I wanna send some sets to, to, Ol-Olives, right? And Olives can use Dave as the pre- I mean, as her pre-preferred ASP or not? It could, could be just onboard the protocol, right?
+
+0:49:44.9 --> 0:50:16.1
+GUEST: And what happens is I join the coinjoin session, with, with Charlie, the ASP, I'm Bob, and I join the coinjoin session to send Olives In a coinjoin, and the coinjoin intended that the recipient is Ollis, and the v t x o of Ollis is also a twelve-two between Ollis and Charlie, ASP, and Ollis. So when that transaction confirms, Ollis's client software realize Ollis now has v t x o between her and her ASP, Charlie.
+
+0:50:16.1 --> 0:50:33.4
+GUEST: and from the subsequent runs, he-- I mean, he, i.e., to send someone, right? Ollis, Ollis sends, Joins the Charlie's coinjoin round two to create another vTXO between the new intended recipient and the Charlie on an ongoing basis.
+
+0:50:33.4 --> 0:51:04.2
+GUEST: If, if you're paying an invoice, and you're connected to you have vTXO set among different ASBs, say you use ASB A B C X Y Z K L M, different ASBs, and you're paying, a vendor a lightning node, you can pay it through an, a v- like, you can pay it, pay a lightning invoice, a single lightning invoice. Via MPP style pair, so that you are, you're forwarding HDLs, like you're pushing HDLCs in a coin join, right?
+
+0:51:04.2 --> 0:51:46.4
+GUEST: Instead of attaching ATLCs like VTXOs, like instead of registering for VTXOs in a coin join on the output registration phase, you register for HDLCs and you, you attach them to your factory, like you have like three service providers, you, you join them one by one, to- To attach the hdlc, you attach three hdlcs, and from there, these two, three hdlcs, they're also routing routers, they're also lssps, and, and from there, they forward inflight hdlcs to the end destination, in a one mpp payout, but in the internal transfer case, it is a self-isolated payout.
+
+0:51:46.4 --> 0:51:58.2
+GUEST: If I have like three coins, one mil each, one is between me and a ASBABC, the other one between me, ASBXYZ, and the third one between me, ASPM and ASPKLM. So
+
+0:51:58.2 --> 0:52:16.8
+STEPHAN: as I'm reading you, then the concept is you could have, let's say, one ARK wallet on your phone, as an example, and you could be connected to multiple ASPs, and there's no-- there's nothing wrong with that. I mean, I guess it's like having a, you know, a lightning node, and you're connected to different channels, partners, right? It's kind of like that, right?
+
+0:52:16.8 --> 0:52:26.7
+GUEST: Yeah, yeah, yeah Between you and XYZ, you have channel with the ABC, but it's interoperable because you can forward it to a C's and an MPP style, like pair. I
+
+0:52:26.7 --> 0:52:48.7
+STEPHAN: see, okay. And so if somebody is, I guess put it this way, if somebody is not already a member of an ARC or with an ASP and you wanna make a payment to them, you basically need to get them to set up with ARC, right? To set up an ASP, an ARC wallet and create an NPub or use like their Nostra NPub as an example and take a payment that way.
+
+0:52:48.7 --> 0:53:10.2
+GUEST: Not Of anything, not even aware of the ASP that he's receiving from, right? Is the recipient just downloads a piece of software, right? And, and this, and, and it, it makes the, their end pub available to everyone else, i.e. adding to the t-tip, t-tip, t-tip, right? The center knows, all it takes is the center knowing the end pub of the, of the destination.
+
+0:53:10.2 --> 0:53:14.1
+STEPHAN: Of course, yeah, yeah, of course, yeah. You just need to know the other guy's public key in this case.
+
+0:53:14.1 --> 0:53:19.7
+GUEST: Yeah, and then the recipient ends up having
+
+0:53:19.7 --> 0:53:22.6
+GUEST: You receive the payment and the payment is between you. Right. That's the
+
+0:53:22.6 --> 0:53:26.3
+STEPHAN: out-of-bound message to say, "Hey, you received a payment. Gotcha." And yeah,
+
+0:53:26.3 --> 0:53:30.8
+GUEST: and then the message says, "You have a payment between you and ASP XYZ."
+
+0:53:30.8 --> 0:53:49.6
+STEPHAN: Okay, gotcha. So yeah, it's complicated, but I-- it's like a whole new concept to learn, but I'm, I'm, I think I'm slowly understanding part of it, probably misunderstanding other parts of it, but, anyway. One other question, how do ASPs profit? Do they charge a
+
+0:53:49.6 --> 0:54:12.4
+GUEST: The service, like service providers are service providers. There are like three things. There are liquidity providers, there are service providers, and service I mean, blinded coinjoin pro-like coordinators, they provide the coinjoin service, but they're also lightning, lightning service providers, they're also lightning routers. They, they, they, they have to provide liquidity to the arc, but also lightning.
+
+0:54:12.4 --> 0:54:26.8
+GUEST: They ha-they have to make sure they have enough channels on, on lightning, like to a broader protocol. And I also like, I also like giving this lightning, sub Subnet analogy, like, is more like a subnet of Lightning. It's like, it's like this end user subnet.
+
+0:54:26.8 --> 0:54:47.5
+GUEST: You can internally do coinjoins and all that, like you can mix VTX cells, you can do internal transfers VTX cells with each other, with friends, with family, and all that, or, you know, even nostrutipping. And but you can forward HTLCs to broader Lightning, you can get paid from the broader Lightning, but internally at its core, it's a different sort of design internally.
+
+0:54:47.5 --> 0:55:03.3
+GUEST: It's, it's a Rapid Coinjoin protocol This only shared with you to Excel model. Internally it's different, but externally it is interoperable with Lightning. You can pay invoices, you can get paid from invoices. so it is, it's a distinct layer two, but with, Lightning interoperability.
+
+0:55:03.3 --> 0:55:23.7
+STEPHAN: Yeah. One other question around users refreshing their coins. So, from reading the documents, it looks like the user needs to come online at least once every four weeks to stop the ASP basically being able to run away with the coins. So how does it work in terms of coming online to refresh? Do you need to do an on-chain transaction for that refresh or is it just like going online?
+
+0:55:23.7 --> 0:55:47.2
+GUEST: You do a remix, we call it remix. It's a cool term, remix. Like, so like, once you're in the system, once you pick in and once you-- you only pull it on-chain, once, when you pick in and pick out. For internal transfers, it's footprint minimal. They're all often coin joins, right? I mean, there is the on-chain part of it, but it's minimal.
+
+0:55:47.2 --> 0:56:14.1
+GUEST: One in three, out every five seconds, The off-chain part is the internal transfers or paying lightning invoices, and your coins, your vTXOs, unlike on-chain, has an expiry, like they expire at some point. in an on-chain wallet, unlike on-chain, it they're in, in the, infinitely there, you can do the cold storage or even hot, but they will be there forever, right? if, if they're not spent.
+
+0:56:14.1 --> 0:56:44.1
+GUEST: on the ORIC, your coins expires at some point, which- I think this isn't a trade off at all, I'll come to that. so your coin expires after four weeks, so imagine you have a UTXO, but it expires, right? You have to spend it before it expires, or o-otherwise it's gone. in the art context, so you have a coin, you send it to someone, the recipient receives it, and the recipient now has a four week time lock, right? Four week time lock.
+
+0:56:44.1 --> 0:57:13.1
+GUEST: After four weeks it expires, so the intended recipient Bitcoin has to spend that UTXO, VTXO, in that timeframe, four week timeframe. And if it's about to expire, right? it's, you haven't spent it yet, you're holding it, you're a holder, you wanna hold Bitcoin on the network, you're not spending, and your VTXO is about to expire, what you do, you do a self swap, you return coins back to yourself. It's like a self send,
+
+0:57:13.1 --> 0:57:13.8
+STEPHAN: gotcha.
+
+0:57:13.8 --> 0:57:24.9
+GUEST: Self send. You join a coinjoin session to send yourself 12 to reset the four week timer. And this, and this is called remix, and remix are not charged liquidity fees.
+
+0:57:24.9 --> 0:57:34.8
+STEPHAN: Gotcha. And this is like in the coinjoin protocols where they call remix, the idea is to get multiple mixes, to give yourself additional privacy. So I guess it's kind of mimicking that idea, remixing.
+
+0:57:34.8 --> 0:57:39.6
+GUEST: So that, yeah. So if your coin is about to expire, you do remix, and remix are not charged liquidity fees.
+
+0:57:39.6 --> 0:57:57.0
+STEPHAN: I see. In terms of picking ASP, how do you see ASPs competing? Would you see that as like a, Do they compete based on how much liquidity they have? Do they compete based on uptime, availability? Like, how would you pick one ASP versus another ASP?
+
+0:57:57.0 --> 0:58:31.3
+GUEST: Yeah, so yeah, I mean, you, you only pick your ASPs in the initial onboarding phase, as you remember, like you're not actually able to pick it, like once you're in the system, because it's heavily reliant on who are you, who are you receiving from, if your, the, the, if your, the sender, your friend, i.e., sending a payment or zap or donation or whatever, using ASPs Xyz and you, you, then you have a coin which is absorbed between you and Xyz, and you have to join Xyz session to send it for-forward the payment fur-further, right?
+
+0:58:31.3 --> 0:58:59.2
+GUEST: And you're subject to fee policies, that AxBXyz charges, like, like dictates, right? You're, you're subject to it. If you're not, you know, if you're not, happy with the policy, the fee rates, which is totally customizable, like it's a free market, to, to, I mean There, there will be many competing ASBs with different fee schedules, fee rates and all that, both in terms of on-chain fees and, you know, liquidity fees, basis points.
+
+0:58:59.2 --> 0:59:12.5
+GUEST: you or you are subject to the, the policy. Like, there isn't nothing you really can do. It's, it highly depends on who the, who, what ASB the, the, the, the center, you're receiving from. Like, who is sending
+
+0:59:12.5 --> 0:59:18.8
+STEPHAN: it. So I guess worst case you would try to withdraw out and take it back on-chain into your hardware wallet Multisig or whatever, right? Or you
+
+0:59:18.8 --> 0:59:20.2
+GUEST: can pay a
+
+0:59:20.2 --> 0:59:52.0
+STEPHAN: Lightning invoice, yeah. Or pay a Lightning invoice and get out that way, right? Yeah. Okay, gotcha. So you're-- and so I guess even though we're talking about the protocols in a competitive way, like a ARC versus Lightning and so on, you're also seeing it in a complementary way that some of these providers might be both, right? You might be both an ASP and an LSP, and then the user is sort of able to use both functions, and then it's on the ASP side to kind of manage their All those other aspects of it to give the user the better experience, right?
+
+0:59:52.0 --> 1:00:11.5
+GUEST: That's all about, that's what orga-orga is all about, yeah. Giving their end users, a frictionless, proper UX, payment experience in a subcostal way. And ASBs are, they have to be AS-ASBs. I mean, it's not quite optional, although it might seem optional, ASBs, they should be also ASBs.
+
+1:00:11.5 --> 1:00:17.6
+STEPHAN: Oh, I see. So it's not optional. Okay. I didn't quite get that part. Okay, thanks for clarifying
+
+1:00:17.6 --> 1:00:28.5
+GUEST: No, like you're using ORK to pay Lightning invoices too, right? I mean, obviously, I designed ORK like that's how it all started. ORK started was a Lightning wallet idea.
+
+1:00:28.5 --> 1:00:29.1
+STEPHAN: Yeah, gotcha.
+
+1:00:29.1 --> 1:00:37.1
+GUEST: And ORK is a Lightning wallet, like ORK is like a subnet again. Gotcha, gotcha, gotcha. And the ORK wallet is a Lightning wallet. Gotcha, gotcha. Okay. Yeah.
+
+1:00:37.1 --> 1:00:47.5
+STEPHAN: Okay. and so I guess as we, I think we touched on this before, but I guess the idea is, let's say I
+
+1:00:47.5 --> 1:01:10.3
+STEPHAN: The, ASPs on there because I have coins with them or vTXOs with them. I guess the idea is my wallet would need to periodically check to do that four week remix thing, right? To kind of periodically remix so that I don't lose my coins. So basically the idea is the wallet needs to come online every now and again at least, to do that remixing, but it's doing it across multiple ASPs, not just one, right?
+
+1:01:10.3 --> 1:01:11.8
+GUEST: Yeah,
+
+1:01:11.8 --> 1:01:12.4
+STEPHAN: yeah,
+
+1:01:12.4 --> 1:01:16.7
+GUEST: that's true. Gotcha. Okay. That's true. Li-Lightning
+
+1:01:16.7 --> 1:01:19.1
+STEPHAN: has the similar, Channels, etcetera.
+
+1:01:19.1 --> 1:01:38.0
+GUEST: Twenty-four seven, yeah. Here it's more, it's, it's, it's more, it's just for weeks, but it's also, I don't see this as a trade-off because like in extreme cases, like in a boat accident or some inheritance-related issues, if, if you're, if you lose your funds for some reason, you can just reach out to your LSP, your service provider for a refund.
+
+1:01:38.0 --> 1:01:54.5
+STEPHAN: I see, yeah. And of course, I think the idea here is this would mainly be for spending amounts, right? Wallet or hardware signing device or multisig and stuff like that, and this is seen more like a spending wallet amount, right? Or no?
+
+1:01:54.5 --> 1:02:22.0
+GUEST: Like in, in, in like, if you are seeking proper cold storage, yes, but, you can also seek a cold storage, you know, if you are interested in storing your Bitcoin, like, in a, in a more secure way, like, on Ark, 'cause if you're, you're concerned about on-chain fees and all that, you can do it on Ark too, with customizable, like, pools with custom, expiries, expire, custom expiry.
+
+1:02:22.0 --> 1:02:25.2
+STEPHAN: Right. So instead of the four week expiry, you, you-- It could be extended.
+
+1:02:25.2 --> 1:02:43.2
+GUEST: Like, well, one, one week, like, like one year, it could be two years. Gotcha. Obviously, you're being charged more fees for that because the liquidity allocation requirements are higher, right? The ISP has to provide like liquidity, lock their liquidity for one year, you know, or three months, right?
+
+1:02:43.2 --> 1:03:07.2
+GUEST: In that, in that case, you're being charged more fees ideally, but if you're seeking, Storing your Bitcoin, without dealing with all this interactivity, i.e. for six months, one year, you can do it in theory, yes, with your, with a, with an LSP of your choice, an LSP can provide that service for you, like a custom, pools with, pools with custom pools and coinjoin transactions with a custom CLTV deltas.
+
+1:03:07.2 --> 1:03:24.5
+STEPHAN: I see. Okay, so let's talk a little bit about some of the criticisms I've seen as well. One of the criticisms I've seen is this idea of, I guess it's kind of like a vaporware criticism or this idea of, "Oh, you're putting out all this idea, but where's the working code? Where's the software?" I'm curious if you have any thoughts on that as well.
+
+1:03:24.5 --> 1:03:37.0
+GUEST: Oh, yeah. So there is, I, I love the saying like, "Cyberphiles write code, wizards craft magic." So I'm a, I
+
+1:03:37.0 --> 1:04:03.7
+GUEST: I don't qualify myself as software engineer, although I did some software engineering stuff in the past. like I did some mobile development, I did some Bitcoin development, but, but I, I really don't think I fall into that category. I'm not quite a software engineer myself. I'm more like a, I, I'm more like a wizard, right? that, that's, I think the right category for me. and I, you know, I, I speak with my experience, right?
+
+1:04:03.7 --> 1:04:30.4
+GUEST: I did like a two years long covenant research on the Alameda Lightning, how this evolved from lightning bolt idea, and it, it's based on my experience and knowledge and confidence. And I, I've, I have been obsessed with lightning scaling and privacy, and that's how ORK started in the first place. And I speak with my experience, yes. I, lightning isn't, I mean, ORK is an idea, it is in the, early protocol iteration phase, yes.
+
+1:04:30.4 --> 1:04:53.2
+GUEST: it's gonna, it's gonna take a long time, yes. we're gonna do some prototyping. I'm currently Assembling a team of Bitcoin, like an Avengers team, of Bitcoin engineers and devs, we, we are aiming to build help ship, like a prototype, like a primitive version, hopefully Q3 this year, later this year. we, we're trying to figure out like where to do prototyping first.
+
+1:04:53.2 --> 1:05:07.6
+GUEST: Sh-should could be, should it be like a Signet or Inquisition or should it be Mainnet? like interactive version of Mainnet, because like there's like two different versions we can do, like interactive Mainnet versus like Interactive?
+
+1:05:07.6 --> 1:05:28.3
+STEPHAN: Gotcha. That was the other question I was gonna ask. Can we, can you explain a little bit about the interactive version versus the non-interactive version of this? So as I understand, the non-interactive version requires APO, any proof out, or check template verify, or some other alternatives that basically give us covenants, or it's gonna be an interactive protocol. So could you explain the differences there for us?
+
+1:05:28.3 --> 1:05:58.4
+GUEST: Yeah, so ORC is, is something we can build on Bitcoin today, but we have to compromise on non-interactivity to do so. An, an interactive version of ORK, just like Lightning, like just like how you self-host a Lightning node, CLN-LN or LDK node, you can self-host your ORK client, a hypothetical ORK client, ORK Daemon, C-L-I, on your Umbrella, you know, or your Raspberry Pi, or, you know, could be on a server.
+
+1:05:58.4 --> 1:06:21.1
+GUEST: You can self-host it, you're online, and you can receive payments, you can send payments. the, the receiving part, is why you have to be online, because, I mean We can use the only way to emulate covenants, covenants I mean, restricting the transaction outputs of a spending transaction using n of n multisig.
+
+1:06:21.1 --> 1:06:40.0
+GUEST: We can use n of n multisig to emulate covenants behavior, and that requires you to be online as a recipient to sign from the n of n xpub to constrain your own portion of your xpub among others, from the n of n. To be online, so you have to be online to do so.
+
+1:06:40.0 --> 1:06:43.9
+STEPHAN: Right, and that's just like with Lightning today, that you need to be online to receive, et cetera.
+
+1:06:43.9 --> 1:07:04.2
+GUEST: Just like Lightning? Yes. I mean, in theory, you can be offline on Lightning too, but I mean, you can't receive, yeah. I mean, part of the reason is you can't create pre-images when you're offline. But PTLCSolve that, really? but you have to be online anyway to, to sign over channel breaches. In order, you also
+
+1:07:04.2 --> 1:07:26.2
+GUEST: have to be online in If we are here to build our own Bitcoin today, if we have covenants of it, we have covenants, such as CTV, TXS, CBSK, like there are a bunch of different combinations you can do, if you have covenants in Bitcoin, you-- it becomes non-interactive. You don't have to be only, you don't have to self-host.
+
+1:07:26.2 --> 1:07:56.8
+GUEST: Simply the shared xPub is constrained to a set of transaction outputs containing yours, containing your vTXO, and it can be offline, it can be on the go, you can receive it, you don't, you don't have to resume in that case. but, but I'm just dreaming, right, at, at this point. so we're trying to figure it out, right? Should we do an Inquisition, because Inquisition has CTV and, and, and APO, it's a Signet with ex-experimental features, but Liquid
+
+1:07:56.8 --> 1:08:04.9
+GUEST: Value, right? so it might, it might more sense, right? It might make more sense to do a liquid, if you are to do a non-injective version,
+
+1:08:04.9 --> 1:08:27.1
+STEPHAN: it might help prove out the demand for CTV or APO, right? so that might be interesting to sort of show, oh, hey, there's actually a working use case here, but, in terms of, real-world usage, it's probably gonna be-- that would be a slower path, but, it would, it would be interesting at least from that
+
+1:08:27.1 --> 1:08:57.0
+STEPHAN: Or something. So I guess, we should probably just quickly explain a little bit about covenants for people who aren't familiar with that. Like, I guess, let me just offer my kind of poor man or layman's explanation, and you, you tell me where I'm getting it wrong, right? So, I guess, set in the context a little bit, because I understand people can get a bit concerned about covenants, so let me explain how I'm seeing it. So, in Bitcoin today, we have time locking and we have multi-sign
+
+1:08:57.0 --> 1:09:26.8
+STEPHAN: What you can spend in terms of already existing outputs. The idea with covenants is more like, what can you restrain in terms of future outputs? What is the future output of that transaction and what is the way that it can be spent, right? It's like a, a future restraint. And I understand where some people have a concern because, okay, does that lead to-- could there be a risk where the government says, "Oh, you may only, you know, transact, inside the purview of the government or the state or with KYC, et c
+
+1:09:26.8 --> 1:09:46.8
+STEPHAN: It would be like an opt-in system, right? So for example, if you are generating an address to get paid today, you are the one determining whether it's a covenant or not. You are the one who's saying, "I just, you know, I'm generating an address that's single signature that I can unilaterally control without a government, without anyone else, or without a third party."
+
+1:09:46.8 --> 1:10:08.5
+STEPHAN: Or if you are opting into a covenant system, you would be the one to generate that, you know, like an address or, you know, some kind of covenant-based thing on which future And it sort of works as part of this system as we've just, as we've been talking about with ARC and with, you know, even there might be improvements with Lightning as well, who knows? So that's how I'm seeing it. How do you see it?
+
+1:10:08.5 --> 1:10:26.9
+GUEST: I 100% agree, we're on, on, online with this. We're on the same page, we're like on the same table, yeah. So coverings is a way to constrain, spending, the outputs of a spending transaction of a future transaction versus today, you can't really constrain
+
+1:10:26.9 --> 1:10:44.2
+GUEST: Already know in advance that you're part of the covenant script, so you are part of the covenant, like on the, on the output you're spending, right, in the next transaction, you're already part of the covenant, you know it, you know in advance that you're part of the covenant, you already opt in to covenant.
+
+1:10:44.2 --> 1:11:06.0
+GUEST: and in terms of like, you know, the, the, the, the, the, the blacklist censoring stuff state level, well, it's also possible to do on Bitcoin today, like with multisig, multisig, you know, a state could On protocol level, in, in, in general level, but, it's already possible on Bitcoin today, and it's entirely opt-in, and I, I don't really understand why, why people are so scared of it.
+
+1:11:06.0 --> 1:11:16.8
+GUEST: it's just a very simple primitive, it unlocks a bunch of use cases, and it's entirely opt-in, and it, it just, you can do that also to blacklist the evil stuff on Bitcoin today too with multisig.
+
+1:11:16.8 --> 1:11:37.7
+STEPHAN: Yeah, so I think the main thing is really fear of the unknown, and it's, it's another whole technical concept With the concept of time locking, it's used as part of Lightning today, CSV, Check Sequence Verify, so I think it's just that people aren't comfortable with that, and I think this is part of the educational journey that everyone has to go on.
+
+1:11:37.7 --> 1:12:05.0
+STEPHAN: And in fairness, I think what happened with, well, with Jeremy, with CTV, with Check Template Verify, I think a lot of people, I think people got spooked a bit, people got a bit scared because of the activation attempt, when I think at the time it was really only developer and Kind of insider circles who really knew what that was, and I think there were a lot of people who were just sort of instinctly, instinctively saying, "Well, hold on, what's this like?
+
+1:12:05.0 --> 1:12:41.0
+STEPHAN: I, I don't want people to change Bitcoin, I don't want to change things," but, and this is where there may be some tension, right, on that aspect of whether Bitcoin should have a soft fork, because there'll be all these arguments coming up about, "Well, if we don't have soft forks in Bitcoin, will that mean a lot of people end up And otherwise, because, you know, without having these covenants and these kind of extra features and things like CTV and anyproverout and maybe OpVault and things like this that maybe scale the self-custody element of it, I guess, I guess that's how I'm viewing that anyway.
+
+1:12:41.0 --> 1:12:42.3
+STEPHAN: But what do you think?
+
+1:12:42.3 --> 1:12:57.0
+GUEST: We have to do a more job on educating people, yeah, people for some reason are scared of it, especially for, like recursive covenants stuff, though CTV doesn't enable recursive covenants. In fact, I'm not, I'm in
+
+1:12:57.0 --> 1:13:10.3
+GUEST: Communicating with the community better on this, like, covenants educating them, you know, the trade-offs always-- there is a trade-off everywhere, right? You're changing Bitcoin, there could be risks involved.
+
+1:13:10.3 --> 1:13:29.7
+GUEST: But I mean, covenants have been-- they are there, like, they are there on Liquid, like, already, it's been there for like four, four, four years, and, you can think of it Liquid as a test bed, and I did some, some work on Liquid in the past, and from what I can A bunch of use cases and let's bring them.
+
+1:13:29.7 --> 1:13:56.6
+GUEST: And in fact, I'm seeing, and I, I appreciate it, like I was in favor of CTV activation at the time, I was on the, on the pro CTV camp, and I appreciate like the people who are, who were against it, because in, culturally in Bitcoin, we tend to preserve the protocol and this is the way to go. I appreciate it a lot. But, I'm, I'm luckily I'm seeing like people changing ideas, shifting their ideas and like getting, you know,
+
+1:13:56.6 --> 1:14:06.4
+GUEST: I you know, on, on CTV and, and Covenants in general. So, h-hopefully, yeah. so we, we're seeing the trends, yes. Hopefully, hopefully we'll get there at some point.
+
+1:14:06.4 --> 1:14:26.9
+STEPHAN: Yeah. A few other smaller criticisms or ideas that I've heard, in relation to ARC, and maybe some of these also apply to Lightning, in fairness, but, this idea of if a lot of people all unilaterally exit at once, does this create a rushing to the exits problem? And I guess just one thing to add to
+
+1:14:26.9 --> 1:14:35.8
+STEPHAN: Roast beef. He was saying if everything has to unroll, the amounts still have to be economical relative to the chain fees, right? So do you have any thoughts on that idea?
+
+1:14:35.8 --> 1:14:57.2
+GUEST: Yeah, so the, the former concern, right, if everyone r-rushes out for an exit, like on-chain mempools, it will be a disaster, yes. that trade-off also goes to Lightning, but I have a design in my mind that can, address this further, like in, in the long term, it's like more like a lo-long term feature
+
+1:14:57.2 --> 1:15:21.1
+GUEST: In my head, I mean, obviously I'm working on the specs, that's what I'll be working on in the next few months. the way how it works is like, if something goes wrong, you'd trigger a unilateral exit, but before doing that, you have to reveal all nested like vTXOs from the shared vTXO, you have to reveal them from the shared vTXO, all in one. and that's how it works.
+
+1:15:21.1 --> 1:15:46.7
+GUEST: but a future extension of this would be, it would be hopefully a, a withdrawal tree. In a withdrawal tree, like And you can withdraw VTXO from the tree one by one, and once you withdraw like a VTXO from the tree, we are adding like, a relative locktime in addition to an absolute locktime, and the absolute locktime being the end of four week, right? But also adding a relative locktime, i.e.
+
+1:15:46.7 --> 1:16:05.8
+GUEST: at twenty-four hours, to this tree, so that whenever I with- whenever someone withdraws a VTXO from the tree, the, the twenty-four hour timer resets back to zero. And the- Remainder, like the other vTXO's and the three remains, so that although the four-week timer is over, it could take years,
+
+1:16:05.8 --> 1:16:06.0
+BURAK: you know,
+
+1:16:06.0 --> 1:16:49.9
+GUEST: decades to withdraw from the shared vTXO in a, in a disaster scenario in that case. This is, because every time twenty-four hours resets to zero, right? this is theoretically possible in Bitcoin, like we can do it today, even like with our covenants, in theory, because again, we can emulate CT with N of N. But even with CTV or TX hash alone, you know, it is really hard, like because we have to-- because we don't have Tapleaf Update Verify, right? and without that, we can, with Mast, we can emulate it with CTV. CTV or TX hash can emulate a withdrawal tree, Tapleaf Update Verify itself.
+
+1:16:49.9 --> 1:16:55.6
+STEPHAN: Okay. So with the, with the withdrawal tree, is the idea then that you're staggering the exits?
+
+1:16:55.6 --> 1:17:08.9
+GUEST: Yeah, the, the other sweet- Sweep larger like the ASP, the service provider sweeping it, is, is it got delayed every time, twenty-five by twenty-four hours, every time you, as someone, withdraws from the sweep.
+
+1:17:08.9 --> 1:17:32.1
+STEPHAN: Okay. Okay, cool. So, I think those are probably the key questions. I mean, there's, I'm sure there's like a thousand rabbit holes we could explore, but trying to keep the episode manageable for people, hopefully this is a good overview. We've gone through a lot, so I guess let me just kind of summarize again, just so people are sort So the idea is, this is an off-chain protocol.
+
+1:17:32.1 --> 1:17:56.7
+STEPHAN: The idea is the user can opt into this ASP, as an example, they can lift his UTXO. The ASP helps him manage that, and there's ATLCs, and there's all this technical stuff in the background to sort of make it atomic, right? To make it, you know, and so that he can unilaterally exit. But the, the, the long and the short of it is that he can essentially peg in some coins into ARC, let's say. He has a VTXO.
+
+1:17:56.7 --> 1:18:11.3
+STEPHAN: Those VTXOs can And because of, because there's a five second round, every round there's a remix, the ASP is managing that. The ASP has a lot of liquidity and capital costs But the ASP is also an LSP and it's managing all of these aspects.
+
+1:18:11.3 --> 1:18:30.9
+STEPHAN: And in terms of the user being able to exit unilaterally, he can still do that, and the way payments would work is basically, you would need to know the other guy's public key, his ARC public key, I guess, And then you can just make payments without the inbound liquidity problem, which is what we have today in Lightning.
+
+1:18:30.9 --> 1:18:55.7
+STEPHAN: The, yeah, so it seems the main downsides though are, to do it, in the best case, it requires a soft fork to get some kind of covenant, and the o-- I guess the other big downside is it seems like the ASPs require a very, it's a very high capital cost, because the ASP has to have enough Bitcoin to basically back or kind of bankroll all the transactions going on inside their ASP for four weeks. Fair summary?
+
+1:18:55.7 --> 1:18:59.1
+GUEST: So that's, that sounds everything well, yeah. But it's a great one, thank you.
+
+1:18:59.1 --> 1:18:59.8
+STEPHAN: Okay, great.
+
+1:18:59.8 --> 1:19:02.5
+GUEST: I couldn't, I couldn't understand better yet, to be honest.
+
+1:19:02.5 --> 1:19:25.7
+STEPHAN: Okay, well there you go. Alright, so we'll see what other feedback people have. Are there other criticisms and other ideas people have out there? Of course, everyone, leave your comments in the, you know, in the Twitter threads or on YouTube or whatever. Burak, where can people find you if they wanna follow, follow you and find out more about
+
+1:19:25.7 --> 1:19:50.5
+GUEST: Short, it's not, it's a quite, it's a quite a unique name in the Bitcoin space, but we also have a Telegram group, like our community group on Telegram, you can find it out on Telegram, Arc Community, or also, we also have a website called arc pill dot me So on, on, on the website, we have the, like a brief one page overview, a protocol overview, plus a deep dive if you're technical enough and interested in learning more.
+
+1:19:50.5 --> 1:20:08.3
+GUEST: Also we have a short, we also have a f-f-faq, if you have any, any further questions. We also have a get involved page, and on page you can, you can find a link to our Telegram channel, and feel free to join our channel if you have any, any questions or, or of any kind really, it could be stupid or not,
+
+1:20:08.3 --> 1:20:21.4
+GUEST: feel An on-chain address, and if you, if you are a Bitcoin talent, if you're a Rust talent, feel free to reach out us, on, on the get in more page, we have an email from which you can, you can, you can, you can reach out us, if you, if you wanna contribute and if you're a Bitcoin talent.
+
+1:20:21.4 --> 1:20:38.2
+STEPHAN: Fantastic. Okay, well, thank you. Hope it's a very, optimistic vision of what, an alternative L2 could offer to Bitcoin. So, thanks for joining me and helping explain this,
+
+1:20:38.2 --> 1:20:43.2
+STEPHAN: Get the show notes at stephanilivera dot com slash four a two, and if you enjoyed this one, make sure to share it so other people can learn also. Thanks for listening, and I'll see you in the citadels.
