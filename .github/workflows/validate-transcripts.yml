@@ -1,11 +1,12 @@
 name: Validate transcripts
 
+# pull_request_target runs the workflow from main, so first-time outside contributors are not held
+# for maintainer approval, and only main's trusted validator and queue are ever used.
+# The PR's code is never checked out or executed: only the PR's changed transcripts/*.txt files are
+# downloaded (as plain data) from the PR head commit and validated.
 on:
-  pull_request:
-    paths:
-      - 'transcripts/**'
-      - 'scripts/validate_transcripts.py'
-      - '.github/workflows/validate-transcripts.yml'
+  pull_request_target:
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
     paths:
@@ -13,6 +14,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   validate:
@@ -20,21 +22,70 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Validate changed transcripts
+
+      - name: Validate pull request transcripts
+        if: github.event_name == 'pull_request_target'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          REPO: ${{ github.repository }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
-          else
-            BASE="${{ github.event.before }}"
-            HEAD="${{ github.sha }}"
+          set -euo pipefail
+          api="https://api.github.com/repos/$REPO"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          work="$(mktemp -d)"
+          # Downloaded PR transcripts go into the checked-out main workspace (never committed),
+          # because main's validator reads files relative to the repository root.
+          prdir="$GITHUB_WORKSPACE"
+          : > "$work/files.tsv"
+          for page in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+            curl -fsSL "${auth[@]}" "$api/pulls/$PR/files?per_page=100&page=$page" > "$work/page.json"
+            n=$(jq length "$work/page.json")
+            jq -r '.[] | [.status, .filename, (.previous_filename // "")] | @tsv' "$work/page.json" >> "$work/files.tsv"
+            [ "$n" -lt 100 ] && break
+          done
+          echo "Changed files in PR #$PR:"
+          cat "$work/files.tsv"
+          bad=0
+          files=()
+          while IFS=$'\t' read -r status name prev; do
+            [ -z "$name" ] && continue
+            if ! [[ "$name" =~ ^transcripts/[0-9]+/[A-Za-z0-9._-]+\.txt$ ]]; then
+              echo "::error::PR changes a file outside transcripts/<show_id>/<episode_id>.txt: $name"
+              bad=1
+              continue
+            fi
+            if [ "$status" = "removed" ]; then
+              echo "::error::PR deletes a transcript file: $name"
+              bad=1
+              continue
+            fi
+            files+=("$name")
+          done < "$work/files.tsv"
+          if [ "$bad" -ne 0 ]; then
+            exit 1
           fi
-          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            python3 scripts/validate_transcripts.py --all
-          else
-            python3 scripts/validate_transcripts.py --changed "$BASE" "$HEAD"
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "No transcript files changed."
+            exit 0
           fi
+          for f in "${files[@]}"; do
+            mkdir -p "$prdir/$(dirname "$f")"
+            curl -fsSL "${auth[@]}" -H "Accept: application/vnd.github.raw" \
+              "https://api.github.com/repos/$HEAD_REPO/contents/$f?ref=$HEAD_SHA" -o "$prdir/$f"
+          done
+          cd "$prdir"
+          python3 "$GITHUB_WORKSPACE/scripts/validate_transcripts.py" "${files[@]}"
+
+      - name: Validate transcripts pushed to main
+        if: github.event_name == 'push'
+        run: python3 scripts/validate_transcripts.py --all
