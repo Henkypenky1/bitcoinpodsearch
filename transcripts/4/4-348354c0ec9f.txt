@@ -1,0 +1,2387 @@
+0:00:00.0 --> 0:00:03.5
+So many people had done everything right and lost their life savings.
+
+0:00:03.5 --> 0:00:08.0
+If you knew the seed, you could basically predict every random number that it would spit out.
+
+0:00:08.0 --> 0:00:08.9
+It was a tough day.
+
+0:00:08.9 --> 0:00:13.3
+But we designed BitKey to be resilient against things like this.
+
+0:00:13.3 --> 0:00:16.0
+People do find seed phrase management difficult.
+
+0:00:16.0 --> 0:00:20.2
+Some of the people who are willing to say that privately do not really feel comfortable going and saying that publicly,
+
+0:00:20.2 --> 0:00:25.9
+because there is the sentiment that, well, if you don't have a seed phrase and keep it yourself, you're not a real Bitcoiner.
+
+0:00:25.9 --> 0:00:28.6
+There was a post on X recently that likened seed phrases
+
+0:00:28.6 --> 0:00:30.8
+to if for your entire life,
+
+0:00:30.8 --> 0:00:32.7
+you had to make sure you didn't lose your birth certificate
+
+0:00:32.7 --> 0:00:33.6
+or you died.
+
+0:00:33.6 --> 0:00:35.3
+And you don't need a seed phrase with it.
+
+0:00:35.3 --> 0:00:37.0
+Wait a second if I don't have a seed phrase,
+
+0:00:37.0 --> 0:00:39.0
+then somehow my Bitcoin's vulnerable
+
+0:00:39.0 --> 0:00:40.7
+and how do you answer that?
+
+0:00:40.7 --> 0:00:48.7
+Well, hey everyone, welcome back to the show.
+
+0:00:48.7 --> 0:00:50.6
+Joining me this week is Clay Garrett.
+
+0:00:50.6 --> 0:00:53.2
+He is the head of Bitkey at block.
+
+0:00:53.2 --> 0:00:54.6
+Thanks so much for joining me, Clay.
+
+0:00:54.6 --> 0:00:56.3
+Absolutely, it's great to be here, Natalie.
+
+0:00:56.3 --> 0:00:59.2
+Where I wanna start is your team just jumped in
+
+0:00:59.2 --> 0:01:00.8
+when the cold card hack happened
+
+0:01:00.8 --> 0:01:06.4
+and you were investigating it really from when it first broke that people had lost their coins.
+
+0:01:06.4 --> 0:01:08.5
+Can you talk to me a little bit about that?
+
+0:01:08.5 --> 0:01:10.4
+What did your team see?
+
+0:01:10.4 --> 0:01:14.3
+I can't even imagine those early days for you because it was so sad to find out that so many
+
+0:01:14.3 --> 0:01:19.0
+people had done everything right and lost their life savings.
+
+0:01:19.0 --> 0:01:22.3
+It was a tough day.
+
+0:01:22.3 --> 0:01:27.7
+We saw the activity on X pretty soon after it surfaced.
+
+0:01:27.7 --> 0:01:32.5
+The first thing that was important for us at BitKey was let's dig in and try to understand
+
+0:01:32.5 --> 0:01:38.1
+the root cause of this so that if there's anything that affects our code or our customers, we
+
+0:01:38.1 --> 0:01:39.1
+need to be on top of that.
+
+0:01:39.1 --> 0:01:40.1
+We need to understand.
+
+0:01:40.1 --> 0:01:41.1
+We need to respond.
+
+0:01:41.1 --> 0:01:44.8
+For example, if there was something among some large shared dependency that many wallet
+
+0:01:44.8 --> 0:01:47.1
+providers use, we would want to know that.
+
+0:01:47.1 --> 0:01:50.1
+In the end, there was nothing that affected BitKey.
+
+0:01:50.1 --> 0:01:54.5
+This is completely isolated to cold cards.
+
+0:01:54.5 --> 0:01:56.5
+But we didn't know that right away.
+
+0:01:56.5 --> 0:02:01.8
+And so there were kind of three discoveries that we made in the early hours of the investigation
+
+0:02:01.8 --> 0:02:03.4
+after we started.
+
+0:02:03.4 --> 0:02:08.6
+The first one was really centered on what was the root cause of the hack.
+
+0:02:08.6 --> 0:02:13.0
+And a lot of people at the time when it first started assumed that there was something wrong
+
+0:02:13.0 --> 0:02:16.4
+with the random number generator, seemed like an interview problem.
+
+0:02:16.4 --> 0:02:21.4
+That turned out to be true, but it was not clear right away what was the source of that.
+
+0:02:21.4 --> 0:02:23.8
+The good news is that cold card source was public.
+
+0:02:23.8 --> 0:02:28.3
+was not open sourced in terms of being able to be free to be used.
+
+0:02:28.3 --> 0:02:30.6
+But it did give us a view on the code
+
+0:02:30.6 --> 0:02:32.8
+and that allowed us to dig deep and analyze it.
+
+0:02:32.8 --> 0:02:36.4
+So the Bitcoin security team started digging in immediately
+
+0:02:36.4 --> 0:02:39.2
+into the code base for ColCard.
+
+0:02:39.2 --> 0:02:43.5
+What they found is that the code had a misconfiguration
+
+0:02:43.5 --> 0:02:46.9
+where it intended to route the entropy through the hardware
+
+0:02:46.9 --> 0:02:48.8
+random number generator.
+
+0:02:48.8 --> 0:02:50.2
+But because of the misconfiguration,
+
+0:02:50.2 --> 0:02:52.9
+it actually routed it through the software one.
+
+0:02:52.9 --> 0:02:56.0
+And it was even a deterministic one where it's basically,
+
+0:02:56.0 --> 0:02:58.8
+if you knew the seed, you could basically predict
+
+0:02:58.8 --> 0:03:01.6
+every random number that it would spit out.
+
+0:03:01.6 --> 0:03:05.9
+And that was enough to make it quite easy for an attacker
+
+0:03:05.9 --> 0:03:08.7
+to sort of iterate through all the possibilities,
+
+0:03:08.7 --> 0:03:12.2
+check the blockchain and see if they found
+
+0:03:12.2 --> 0:03:15.0
+any addresses that had funds on them as a result.
+
+0:03:15.0 --> 0:03:20.0
+And initially, it looked like only the older models
+
+0:03:20.5 --> 0:03:22.1
+of coldcard were affected,
+
+0:03:22.1 --> 0:03:23.9
+after a certain firmware version.
+
+0:03:23.9 --> 0:03:26.5
+And I think even that was announced
+
+0:03:26.5 --> 0:03:29.3
+on the cold card announcement.
+
+0:03:29.3 --> 0:03:31.6
+But we identified that there were additional issues
+
+0:03:31.6 --> 0:03:35.4
+that caused even later models to be affected as well.
+
+0:03:35.4 --> 0:03:38.3
+So we published what we found as soon as we could
+
+0:03:38.3 --> 0:03:39.5
+because we wanted to give visibility
+
+0:03:39.5 --> 0:03:41.3
+to those who were wondering,
+
+0:03:41.3 --> 0:03:42.1
+am I affected?
+
+0:03:42.1 --> 0:03:44.2
+What do I do if so?
+
+0:03:44.2 --> 0:03:45.5
+And in the moment, it's tough
+
+0:03:45.5 --> 0:03:47.5
+because you always wanna make sure
+
+0:03:47.5 --> 0:03:49.9
+that your information is completely accurate and right,
+
+0:03:49.9 --> 0:03:52.0
+but you're also up against time
+
+0:03:52.0 --> 0:03:56.6
+and people's funds, and so we just made a call to put it out there and try to help however we could.
+
+0:03:57.9 --> 0:04:04.7
+The sort of second and third discoveries were more about the analysis of the on-chain activity.
+
+0:04:04.7 --> 0:04:08.5
+So we were trying to understand anything we could about the attackers,
+
+0:04:08.5 --> 0:04:11.1
+you know, activity, movement to try to understand what was happening.
+
+0:04:14.0 --> 0:04:19.2
+We wanted to discovering a pattern in the first batch that was sort of widely known.
+
+0:04:19.2 --> 0:04:24.7
+It was about, if I remember correctly, about $40 million with the Bitcoin.
+
+0:04:24.7 --> 0:04:29.8
+And that pattern was that all of them used a very specific fee rate.
+
+0:04:29.8 --> 0:04:34.6
+So I think exactly 30 cents per V-Bite, which was quite high and unnecessary.
+
+0:04:34.6 --> 0:04:39.9
+So you think if someone is genuinely spending the way pay all the extra fees when the fee
+
+0:04:39.9 --> 0:04:47.3
+rate is not that high.
+
+0:04:41.2 --> 0:04:46.6
+So, we started looking kind of previously into the blocks that had come before the one
+
+0:04:46.6 --> 0:04:51.8
+that was known about and found multiple transactions that had that same pattern.
+
+0:04:51.8 --> 0:04:57.0
+And I think in the end it was another close to another $40 million found that sort of really
+
+0:04:57.0 --> 0:04:59.6
+almost doubled the amount that was known at the time.
+
+0:04:59.6 --> 0:05:03.2
+That amount has increased since then, but this was just kind of in the early hours.
+
+0:05:03.2 --> 0:05:07.7
+So, we also published that again to just give as much information as we had to the community.
+
+0:05:07.7 --> 0:05:13.6
+wanted to be transparent. And this is a community investigation. It was a community event. Everyone
+
+0:05:13.6 --> 0:05:17.4
+was jumping in and trying to help. So we wanted to kind of just share what we could as we went.
+
+0:05:17.4 --> 0:05:22.6
+But sorry for that. Second one, I mean, does that mean that the hacker was paying higher fees
+
+0:05:22.6 --> 0:05:28.4
+than they needed to? Or what does that really mean? Yes, it does. Now I can't, you know,
+
+0:05:28.4 --> 0:05:32.4
+obviously be in the mind of the hacker and understand exactly why, you know, they did that.
+
+0:05:32.4 --> 0:05:36.7
+I think there's multiple reasons it could be the case. Maybe to get the transactions through.
+
+0:05:36.7 --> 0:05:40.3
+It could be just, if you're going to take that much money, what does it matter if you pay
+
+0:05:40.3 --> 0:05:43.0
+a few extra fees?
+
+0:05:43.0 --> 0:05:44.8
+Okay.
+
+0:05:44.8 --> 0:05:50.4
+Then third was after we looked at the totality of all the transactions, there was one specific
+
+0:05:50.4 --> 0:05:55.1
+transaction that had a pattern that was just quite odd.
+
+0:05:55.1 --> 0:06:01.1
+We started digging in and had a theory about why it was the way it was that led us eventually
+
+0:06:01.1 --> 0:06:08.1
+to a hypothesis that a specific blockchain services provider was used in the attack.
+
+0:06:08.1 --> 0:06:15.2
+So, we wrote up what we think would be present and that provider's logs, if this was indeed
+
+0:06:15.2 --> 0:06:17.5
+the case, contacted them.
+
+0:06:17.5 --> 0:06:22.3
+They acted quickly and confirmed that indeed, basically to the T, they found what we expected
+
+0:06:22.3 --> 0:06:23.3
+might be there.
+
+0:06:23.3 --> 0:06:28.9
+So, at that point, we put together what we could, handed over to the relevant authorities.
+
+0:06:28.9 --> 0:06:34.0
+And I made a post on X that said, well, when we know more, if we know more, we'll certainly
+
+0:06:34.0 --> 0:06:35.2
+let the community know.
+
+0:06:35.2 --> 0:06:39.4
+But that's kind of the extent of our public communication so far.
+
+0:06:39.4 --> 0:06:44.2
+So this hacker might have actually had an account where they exposed their identity on
+
+0:06:44.2 --> 0:06:45.9
+what type of website?
+
+0:06:45.9 --> 0:06:52.4
+So it's a blockchain service provider that provides various APIs for things that are
+
+0:06:52.4 --> 0:06:57.6
+useful for Bitcoin developers, wallet makers, that type of thing.
+
+0:06:57.6 --> 0:07:02.4
+And yes, I think theoretically they could have exposed their identity just by the nature
+
+0:07:02.4 --> 0:07:04.1
+that it was paid.
+
+0:07:04.1 --> 0:07:05.1
+We don't know that for sure.
+
+0:07:05.1 --> 0:07:07.0
+And you're not able to say the website?
+
+0:07:07.0 --> 0:07:09.0
+No, I would prefer to not.
+
+0:07:09.0 --> 0:07:14.1
+Did the hacker essentially sweep wallets that they were analyzing in the past?
+
+0:07:14.1 --> 0:07:17.6
+Is that what that behavior showed?
+
+0:07:17.6 --> 0:07:19.6
+Certainly possible.
+
+0:07:19.6 --> 0:07:24.6
+From the data that's on chain, I don't think that that is clear.
+
+0:07:24.6 --> 0:07:30.8
+But I think that type of behavior is certainly reasonable if I put myself in the mind of
+
+0:07:30.8 --> 0:07:34.3
+an attacker that you would do some scouting out ahead of time.
+
+0:07:34.3 --> 0:07:36.0
+Who has the most Bitcoin, all that.
+
+0:07:36.0 --> 0:07:39.8
+So do you think they'll be caught?
+
+0:07:39.8 --> 0:07:40.8
+I don't know.
+
+0:07:40.8 --> 0:07:42.1
+I don't want to speculate.
+
+0:07:42.1 --> 0:07:44.6
+It's definitely beyond my purview.
+
+0:07:44.6 --> 0:07:45.6
+I hope so.
+
+0:07:45.6 --> 0:07:48.2
+I certainly hope so for everyone involved.
+
+0:07:48.2 --> 0:07:52.0
+Today's episode is made possible by our title sponsor, Letin.
+
+0:07:52.0 --> 0:07:54.2
+If you own Bitcoin but don't want to sell it,
+
+0:07:54.2 --> 0:07:57.7
+Leten gives holders another option, borrowing against it.
+
+0:07:57.7 --> 0:08:00.3
+Leten has operated through multiple market cycles
+
+0:08:00.3 --> 0:08:02.5
+and publishes proof of reserves
+
+0:08:02.5 --> 0:08:04.4
+so you can verify what they hold.
+
+0:08:04.4 --> 0:08:06.6
+It's Bitcoin backed loan rates scale
+
+0:08:06.6 --> 0:08:08.1
+with the size of your loan.
+
+0:08:08.1 --> 0:08:10.5
+So the larger the loan, the lower the rate.
+
+0:08:10.5 --> 0:08:12.1
+Your Bitcoin stays custody
+
+0:08:12.1 --> 0:08:14.1
+and is never lent out for interest.
+
+0:08:14.1 --> 0:08:16.8
+Leten now also supports tokenized gold
+
+0:08:16.8 --> 0:08:19.0
+and gold backed loans are on the roadmap.
+
+0:08:19.0 --> 0:08:20.2
+Get a quarter percentage point
+
+0:08:20.2 --> 0:08:24.0
+of your first loan at letin.io slash Natalie terms apply,
+
+0:08:24.0 --> 0:08:25.4
+visit the site for details.
+
+0:08:25.5 --> 0:08:29.5
+The future of AI and Bitcoin mining depends on access to energy.
+
+0:08:29.6 --> 0:08:34.1
+Bitir Technologies Group publicly traded on NASDAQ under BTDR has secured
+
+0:08:34.1 --> 0:08:39.1
+a three gigawatt global energy portfolio for AI and Bitcoin mining
+
+0:08:39.1 --> 0:08:42.6
+infrastructure. And because Bitir is vertically integrated,
+
+0:08:42.6 --> 0:08:46.4
+it manages everything from equipment manufacturing and data center
+
+0:08:46.4 --> 0:08:50.8
+construction to proprietary GPU native orchestration software.
+
+0:08:51.0 --> 0:08:52.7
+Learn more at bitdear.com.
+
+0:08:52.8 --> 0:08:55.8
+You're already buying Bitcoin, but have you thought about mining it?
+
+0:08:55.9 --> 0:08:58.0
+Reach out to the team at abundant minds.
+
+0:08:58.0 --> 0:09:02.5
+Mining can help you get Bitcoin at a lower cost with major tax advantages.
+
+0:09:02.5 --> 0:09:07.6
+You on the machines keep 100% of the Bitcoin and they handle operations here in the US.
+
+0:09:07.7 --> 0:09:12.3
+Learn more at abundantminds.com slash Natalie and get one month of free hosting.
+
+0:09:12.3 --> 0:09:16.9
+Well, after that happened, I mean, there are questions about every single wallet.
+
+0:09:16.9 --> 0:09:18.1
+You're the head of BitKey.
+
+0:09:18.1 --> 0:09:21.5
+People obviously came out there were like, well, is my Bitcoin on BitKey safe?
+
+0:09:21.5 --> 0:09:24.4
+Is my Bitcoin on any hardware wallet safe?
+
+0:09:24.4 --> 0:09:26.3
+What can you tell people that are concerned about that?
+
+0:09:26.7 --> 0:09:33.5
+Well, if we anchor it back in that day, along with all the investigations that we did, we
+
+0:09:33.5 --> 0:09:38.2
+checked our own code first and foremost.
+
+0:09:38.2 --> 0:09:39.8
+It's not the first time we had done that.
+
+0:09:39.8 --> 0:09:45.7
+We actually have security scans running with LLMs and our own manual security checks that
+
+0:09:45.7 --> 0:09:49.3
+we do periodically.
+
+0:09:49.3 --> 0:09:54.3
+All three keys that are part of BitKey were generated with the desired amount of entropy.
+
+0:09:54.3 --> 0:10:00.8
+all 256 bits of entropy. So it's not that entropy is the only thing that needs to be
+
+0:10:00.8 --> 0:10:09.2
+safe and secure in a wallet, but it's clearly an important one. And we've designed BitKey
+
+0:10:09.2 --> 0:10:14.4
+to be resilient against things like this, right? The whole ethos of BitKey is to be resilient
+
+0:10:14.4 --> 0:10:21.0
+against single points of failure. And Multisig is a great start for that, it's sort of like
+
+0:10:21.0 --> 0:10:22.8
+the bed of everything that we do.
+
+0:10:22.8 --> 0:10:27.3
+And if one key is compromised,
+
+0:10:27.3 --> 0:10:30.4
+you still have to get a second key to actually move funds.
+
+0:10:30.4 --> 0:10:34.0
+And so we also examined all of the rest of our code,
+
+0:10:34.0 --> 0:10:38.2
+and we continued to do so to make sure that all of the security
+
+0:10:38.2 --> 0:10:40.1
+properties that we believe to be true,
+
+0:10:40.1 --> 0:10:43.5
+that we designed for are true, in fact.
+
+0:10:43.5 --> 0:10:48.0
+And so I know that wallet makers are doing that constantly,
+
+0:10:48.0 --> 0:10:50.9
+especially in the light of this past event.
+
+0:10:50.9 --> 0:10:55.2
+But yeah, so far everything has been, you know,
+
+0:10:55.2 --> 0:10:57.5
+as expected with BitKey in terms of, you know,
+
+0:10:57.5 --> 0:10:58.8
+anything that's critical.
+
+0:10:58.8 --> 0:11:01.1
+Now, we, I think like many others,
+
+0:11:01.1 --> 0:11:04.5
+have received a ton of input from the community
+
+0:11:04.5 --> 0:11:07.6
+who are running LLM security scanners
+
+0:11:07.6 --> 0:11:09.5
+on our open source repo.
+
+0:11:09.5 --> 0:11:11.8
+That's one of the great things about being open source
+
+0:11:11.8 --> 0:11:13.8
+is that, you know, we have help.
+
+0:11:13.8 --> 0:11:16.8
+We have had people find stuff that we haven't.
+
+0:11:16.8 --> 0:11:18.8
+And I think that's expected.
+
+0:11:18.8 --> 0:11:22.3
+It's an incredibly complex space to build in,
+
+0:11:22.3 --> 0:11:25.5
+and any system that removes complexity
+
+0:11:25.5 --> 0:11:29.1
+from the users and customers day to day life
+
+0:11:29.1 --> 0:11:32.7
+is going to push that complexity down into the system.
+
+0:11:32.7 --> 0:11:37.7
+And so we're just gonna constantly be doing this.
+
+0:11:37.9 --> 0:11:39.6
+I think it's gonna be sort of an industry standard
+
+0:11:39.6 --> 0:11:43.4
+that if you're in this type of security sensitive space,
+
+0:11:43.4 --> 0:11:46.5
+you need to be running 24-7 scans
+
+0:11:46.5 --> 0:11:48.7
+against your code where possible.
+
+0:11:48.7 --> 0:11:50.0
+So yeah.
+
+0:11:50.0 --> 0:11:52.0
+Well, there was speculation that it was because
+
+0:11:52.0 --> 0:11:54.6
+of one of these frontier Chinese LLMs
+
+0:11:54.6 --> 0:11:57.7
+that this vulnerability was found in cold card
+
+0:11:57.7 --> 0:11:59.0
+and later exploited.
+
+0:11:59.0 --> 0:12:00.8
+Is that what you're sort of up against?
+
+0:12:00.8 --> 0:12:03.2
+The America ones, it seems like, have blockers
+
+0:12:03.2 --> 0:12:05.1
+to be able to do something nefarious,
+
+0:12:05.1 --> 0:12:08.0
+but the ones that are designed overseas,
+
+0:12:08.0 --> 0:12:10.5
+it seems like people could use in order to hack
+
+0:12:10.5 --> 0:12:12.5
+and they could go into any database
+
+0:12:12.5 --> 0:12:14.7
+and sort of see what they can find in it.
+
+0:12:14.7 --> 0:12:22.6
+Yes, and it's a double edged sword because a lot of these security teams who have been
+
+0:12:22.6 --> 0:12:30.6
+running some of the scans on behalf of Bitcoin are also using those models to do sort of
+
+0:12:30.6 --> 0:12:32.8
+preemptive defense.
+
+0:12:32.8 --> 0:12:40.7
+And at Block, we do have access to some of the frontier models that not everyone does.
+
+0:12:40.7 --> 0:12:43.6
+So that's great for BitKey, obviously.
+
+0:12:43.6 --> 0:12:47.3
+And, you know, there's been a lot of conversation
+
+0:12:47.3 --> 0:12:49.9
+about this exact question in community.
+
+0:12:51.1 --> 0:12:55.0
+I think it's a very complex subject.
+
+0:12:55.0 --> 0:12:57.9
+I think that unless you're, you know,
+
+0:12:57.9 --> 0:13:01.7
+sort of in the know, in some of the frontier labs,
+
+0:13:01.7 --> 0:13:03.8
+then, you know, the best we can do is speculate
+
+0:13:03.8 --> 0:13:06.9
+about what some of the trade-offs they see are.
+
+0:13:06.9 --> 0:13:11.7
+And do I wish that everyone had access to the latest and greatest?
+
+0:13:11.7 --> 0:13:13.7
+I do.
+
+0:13:13.7 --> 0:13:17.0
+But I also am not going to sit here and pass judgment
+
+0:13:17.0 --> 0:13:19.0
+with a limited data set right now.
+
+0:13:19.0 --> 0:13:24.5
+I just hope it's something that we can work towards so that it's not
+
+0:13:24.5 --> 0:13:28.7
+a centralized entity that gets to decide who gets the most up-to-date security
+
+0:13:28.7 --> 0:13:35.7
+tools, because there are areas of the world where people who would do things that are
+
+0:13:35.7 --> 0:13:37.4
+bad don't have that same limitation.
+
+0:13:37.7 --> 0:13:38.2
+That's right.
+
+0:13:38.5 --> 0:13:41.7
+I think this whole situation put a spotlight on the importance of not
+
+0:13:41.7 --> 0:13:46.0
+having a single point of failure and how important multi-sig is, which is
+
+0:13:46.0 --> 0:13:49.2
+something we've been advocating for on the show for many years.
+
+0:13:49.6 --> 0:13:52.9
+Big key, put that together in essentially one device.
+
+0:13:53.3 --> 0:13:54.9
+So maybe we can take a step back.
+
+0:13:54.9 --> 0:13:58.3
+Some of the people who listen and watch my show may be familiar with the demo
+
+0:13:58.3 --> 0:14:02.6
+that I did with Tessa from block about how to use the big key.
+
+0:14:02.6 --> 0:14:06.7
+Since we did that demo, you guys have an update to the product, which is a screen.
+
+0:14:06.7 --> 0:14:10.3
+So you can see the transactions that you're signing.
+
+0:14:10.3 --> 0:14:12.6
+And that was actually, you did that update.
+
+0:14:12.8 --> 0:14:18.2
+because of feedback from the community, right? They wanted a screen. You guys responded. So maybe
+
+0:14:18.2 --> 0:14:24.0
+let's just start from square one of what is the BIC key and how do you have a two of three essentially
+
+0:14:24.0 --> 0:14:31.8
+with one device? Sure. So BIC key is not just a wallet. It's actually an entire suite of tools
+
+0:14:31.8 --> 0:14:40.1
+that includes the wallet, including recovery and inheritance. We did not invent the idea of a service
+
+0:14:40.1 --> 0:14:46.6
+that helps you collaborate on a multi-sick where the service itself holds one or more of your keys.
+
+0:14:46.6 --> 0:14:51.2
+There are other people in the space that have had great services for a long time.
+
+0:14:52.6 --> 0:14:57.0
+I think we're the first ones who also build a wallet that we couple with that type of service.
+
+0:14:58.2 --> 0:15:05.5
+So BitKey is a 2 of 3. The customer owns two of the keys and BitKey owns the third.
+
+0:15:05.5 --> 0:15:09.6
+The BitKey key lives on our server. It's there to help you when you need to recover.
+
+0:15:09.6 --> 0:15:15.3
+for example, and the others are one on the hardware itself, and then we create one on your mobile
+
+0:15:15.3 --> 0:15:19.6
+phone, and those are the two keys that you control. So, we need two out of three to spend.
+
+0:15:19.6 --> 0:15:25.0
+You can spend without Bikki. Bikki cannot spend without you, and that's sort of in a nutshell,
+
+0:15:25.0 --> 0:15:33.6
+what Bikki is. And often people think of multi-sig as, well, there's three hardware wallets, or even
+
+0:15:33.6 --> 0:15:39.6
+Even if you know about the other kind of collaborative custodial services, a common
+
+0:15:39.6 --> 0:15:44.2
+configuration is two hardware wallets and one sort of server recovery key.
+
+0:15:44.2 --> 0:15:48.9
+But there are also amongst those same companies, they offer plans that allow you to have one
+
+0:15:48.9 --> 0:15:52.9
+mobile key, one hardware key, and the server key.
+
+0:15:52.9 --> 0:16:02.1
+So it's unique in that we have been able to build really interesting and unique tools
+
+0:16:02.1 --> 0:16:08.5
+that are not yet standards in Bitcoin that are really helpful. For example, our wallet can encrypt
+
+0:16:09.6 --> 0:16:14.5
+a key so that, for example, we encrypt the app key, allow you to upload it to your cloud.
+
+0:16:15.1 --> 0:16:19.8
+If someone gets access to that for any reason, it's useless to them unless they have your unlocked
+
+0:16:19.8 --> 0:16:25.8
+hardware which can decrypt it. And so the way that we built BitKey was not necessarily,
+
+0:16:25.8 --> 0:16:31.9
+oh, we want some unified solution where we do everything. It's that we had some really interesting
+
+0:16:31.9 --> 0:16:36.0
+ideas and thought we could put it out there, test it, learn from it, and building our own wallet was
+
+0:16:36.0 --> 0:16:43.7
+kind of the best way to do that. And so, yeah, Multi-Sig is very flexible, and we have chosen the
+
+0:16:43.7 --> 0:16:49.6
+configuration that thus far we think works well. But we're also always looking at ways to adapt it
+
+0:16:50.3 --> 0:16:54.6
+in the light of the last couple of weeks of events. We've certainly gotten a lot more feedback,
+
+0:16:54.6 --> 0:17:01.4
+and we're even kind of kicking around some other ideas to allow, for example, maybe it's interesting
+
+0:17:01.4 --> 0:17:06.0
+to have two pieces of hardware with the Bitkey server. What might that mean within the Bitkey system?
+
+0:17:07.8 --> 0:17:12.8
+What would it mean, for example, to let people import their seeds? We've made no commitments on
+
+0:17:12.8 --> 0:17:17.0
+that yet, but we're listening and we're having some really good conversations on X and other places,
+
+0:17:17.0 --> 0:17:19.6
+and we just love to hear as much feedback as we can.
+
+0:17:19.6 --> 0:17:24.7
+That's great to hear that you're actually listening to the feedback. So people might know that
+
+0:17:24.7 --> 0:17:31.1
+Two of three means three signatures or three keys and you need two of three to be able to
+
+0:17:31.1 --> 0:17:38.0
+move your Bitcoin, right? So the keys are generated through the device. Can you talk about what that
+
+0:17:38.0 --> 0:17:42.9
+generation is? Since people now are hearing these terms like entropy, there needs to be enough
+
+0:17:42.9 --> 0:17:47.6
+randomness. You mentioned 256 bit. How do you generate the keys?
+
+0:17:48.8 --> 0:17:53.8
+So, you know, there's related to this question. There's been a lot of conversation about, you know,
+
+0:17:53.8 --> 0:17:57.4
+multi-vendor and single points of failure.
+
+0:17:57.4 --> 0:18:01.3
+And the BitKey has a unique property in that
+
+0:18:01.3 --> 0:18:04.8
+all three keys are created in three different environments.
+
+0:18:04.8 --> 0:18:07.8
+So it's not that we have one key generation library
+
+0:18:07.8 --> 0:18:09.5
+and we spread it out across all three.
+
+0:18:09.5 --> 0:18:11.3
+And if there's a fault in it, then they're all bad.
+
+0:18:11.3 --> 0:18:15.3
+They're all unique and based on the environment in which they're created.
+
+0:18:15.3 --> 0:18:17.8
+So on the server, it handles it one way,
+
+0:18:17.8 --> 0:18:19.9
+on the phone, on the hardware, and other.
+
+0:18:19.9 --> 0:18:24.9
+but they're all tied to hardware specific entropy.
+
+0:18:24.9 --> 0:18:28.3
+And there's nothing very magic about the way
+
+0:18:28.3 --> 0:18:33.4
+that we do it compared to other hardware units out there.
+
+0:18:33.4 --> 0:18:35.7
+We just use the industry best practices
+
+0:18:35.7 --> 0:18:38.3
+to make sure that the entropy is exactly what
+
+0:18:38.3 --> 0:18:40.0
+it needs to be to be safe.
+
+0:18:40.0 --> 0:18:41.9
+And you don't need a seed phrase with it,
+
+0:18:41.9 --> 0:18:44.1
+which is, I think, foreign for a lot of people
+
+0:18:44.1 --> 0:18:45.6
+that have been doing self custody, right?
+
+0:18:45.6 --> 0:18:47.4
+Is that sort of one of the first pushbacks?
+
+0:18:47.4 --> 0:18:48.2
+Is like, wait a second.
+
+0:18:48.2 --> 0:18:52.9
+if I don't have a seed phrase, then somehow my Bitcoin's vulnerable and how do you answer
+
+0:18:52.9 --> 0:18:53.9
+that?
+
+0:18:53.9 --> 0:18:57.8
+Yeah, it's absolutely probably the primary pushback.
+
+0:18:57.8 --> 0:19:05.2
+Seed phrases are in many people's minds synonymous with self custody and for good reason, the
+
+0:19:05.2 --> 0:19:14.4
+seed phrase has played a major important role in Bitcoin up to date and still does.
+
+0:19:11.0 --> 0:19:17.8
+But when we were designing BitKey and trying to, you know, you always try to push the boundaries
+
+0:19:17.8 --> 0:19:21.4
+to get to something special and you try to challenge assumptions.
+
+0:19:21.4 --> 0:19:28.5
+And one of the assumptions that we constantly heard feedback that might not be as shared
+
+0:19:28.5 --> 0:19:33.9
+privately as publicly is that people do find seed phrase management difficult.
+
+0:19:33.9 --> 0:19:35.4
+Many people do.
+
+0:19:35.4 --> 0:19:40.6
+And some of the people who are willing to say that privately do not, you know, really feel
+
+0:19:40.6 --> 0:19:45.2
+comfortable going and saying that publicly because there is the sentiment that, well,
+
+0:19:45.2 --> 0:19:49.2
+if you don't have a seed phrase and keep it yourself, you're not a real Bitcoiner.
+
+0:19:49.2 --> 0:19:51.6
+If you don't roll dice.
+
+0:19:51.6 --> 0:19:58.5
+Yeah. I want to just make sure that I'm clear that people who manage their seed phrase correctly
+
+0:19:58.5 --> 0:20:04.4
+and feel confident, I admire them, keep doing it. I have obviously have no problem and it wouldn't
+
+0:20:04.4 --> 0:20:10.4
+matter if I did have a problem because it's Bitcoin. But I think it's important
+
+0:20:10.4 --> 0:20:19.2
+to think about the everyday burden, especially at setup and during life transitions, of managing
+
+0:20:19.2 --> 0:20:25.2
+that seed phrase because you get a seed phrase and it's like, okay, write it down.
+
+0:20:25.2 --> 0:20:31.7
+Immediately it's vulnerable to fires, loss, natural disaster, whatever.
+
+0:20:31.7 --> 0:20:37.6
+There was a post on X recently that likened seed phrases to if for your entire life you
+
+0:20:37.6 --> 0:20:41.5
+You had to make sure you didn't lose your birth certificate or you died.
+
+0:20:41.5 --> 0:20:45.1
+And then I kind of added in or no one else could ever see your birth certificate, right?
+
+0:20:45.1 --> 0:20:48.0
+So you have to protect it from other people's eyes.
+
+0:20:48.0 --> 0:20:52.1
+You have to protect it from your own loss, you know, either by misplacing it, you know,
+
+0:20:52.1 --> 0:20:54.6
+and then through damage through natural disasters.
+
+0:20:54.6 --> 0:20:59.8
+You also then if inheritance is important to you, you have to find a way to get that seed
+
+0:20:59.8 --> 0:21:05.3
+phrase in some form to people that can't see it until you're dead, but they need to
+
+0:21:05.3 --> 0:21:09.7
+be taught how to use it and pass through, you know, someone else after you died.
+
+0:21:09.7 --> 0:21:13.9
+So anyway, all of that to say is that we're not seed phrase haters.
+
+0:21:13.9 --> 0:21:17.8
+We think that they're absolutely valuable in the right places.
+
+0:21:17.8 --> 0:21:25.4
+And we developed a system that basically is, as a replacement for that, is layered and using
+
+0:21:25.4 --> 0:21:30.0
+– we use a lot of kind of like really interesting encryption techniques along with the various
+
+0:21:30.0 --> 0:21:35.4
+things that you own or that are connected to you like your cloud, like a trusted contact
+
+0:21:35.4 --> 0:21:36.8
+that you might have.
+
+0:21:36.8 --> 0:21:42.7
+And we sort of use those things in your life to secure the actual seeds, not the seed phrase,
+
+0:21:42.7 --> 0:21:47.4
+but the seeds with the private keys that are on the device such that they're there when
+
+0:21:47.4 --> 0:21:51.7
+you need them without having to drastically change your own sort of operational security
+
+0:21:51.7 --> 0:21:53.5
+and become an expert in that area.
+
+0:21:53.5 --> 0:21:57.4
+Owning your Bitcoin should feel secure even when life doesn't go as planned.
+
+0:21:57.4 --> 0:22:00.8
+can get lost, devices break, backups go missing, right?
+
+0:22:00.8 --> 0:22:03.5
+BitKey is built for exactly those moments.
+
+0:22:03.5 --> 0:22:04.6
+No seed phrase.
+
+0:22:04.6 --> 0:22:07.4
+A screen that shows you exactly what you're approving,
+
+0:22:07.4 --> 0:22:10.3
+and recovery and inheritance built right in.
+
+0:22:10.3 --> 0:22:11.8
+No subscription needed.
+
+0:22:11.8 --> 0:22:15.8
+Download BitKey today and use promo code STORIES for 10% off.
+
+0:22:15.8 --> 0:22:18.1
+This episode is sponsored by BitKey.
+
+0:22:18.1 --> 0:22:22.0
+Leaving your Bitcoin on an exchange puts your generational wealth at risk.
+
+0:22:22.0 --> 0:22:26.2
+To protect yourself properly, you need to learn multi-sig self custody.
+
+0:22:26.2 --> 0:22:31.7
+My friends at the Bitcoin way make that easy with expert one-on-one training delivered at your pace.
+
+0:22:31.7 --> 0:22:34.7
+Go to the bitcoinway.com.netally to get started.
+
+0:22:34.7 --> 0:22:40.6
+With Bitcoin IRA, you can invest in Bitcoin 24-7 inside a tax-advantaged IRA.
+
+0:22:40.6 --> 0:22:45.8
+Choose a traditional IRA to defer taxes or a Roth IRA for tax-free withdrawals later.
+
+0:22:45.8 --> 0:22:49.2
+Either way, you can invest in Bitcoin while saving on taxes.
+
+0:22:49.2 --> 0:22:55.4
+Take control of your future and head to bitcoiniray.com.netally to get up to a $1,000 funding bonus.
+
+0:22:56.2 --> 0:23:01.1
+I think there's this perception to those who are new to BitKey that, again, it's kind of like all
+
+0:23:01.1 --> 0:23:07.5
+a hot wallet because you have one key here and you can't see it. You don't have a seed phrase.
+
+0:23:07.5 --> 0:23:12.1
+You have another key with your phone and then you as a company have a key and they don't trust you
+
+0:23:12.1 --> 0:23:17.4
+the company of their hardcore Bitcoiners. So how do you respond to that type of criticism that people
+
+0:23:17.4 --> 0:23:23.0
+feel like at some point, either someone nefarious with the company could compromise it or a very
+
+0:23:23.0 --> 0:23:29.7
+skilled hacker could somehow get access to the keys, maybe break encryption somehow, and then steal your Bitcoin.
+
+0:23:29.7 --> 0:23:51.0
+Yeah. Well, first I want to say that we don't expect anyone to just trust us. I think when you go all the way down the rabbit hole, there's got to be some level of trust at some point, because nothing is just completely verifiable from start to finish. But we really try to, you know, anything that we can make verifiable, we do that. We're working to do that.
+
+0:23:52.2 --> 0:23:57.6
+And internally, this matters so much to us.
+
+0:23:57.6 --> 0:23:59.6
+And the world doesn't get to see, you know,
+
+0:23:59.6 --> 0:24:02.6
+they're not in the rooms where we're having these types of discussions.
+
+0:24:02.6 --> 0:24:06.8
+We killed so many designs because there was a question that still remained,
+
+0:24:06.8 --> 0:24:09.0
+well, what if we could do this?
+
+0:24:09.0 --> 0:24:15.0
+And so we always work to, you know, to harden it and get to a place where we feel like it actually is,
+
+0:24:15.0 --> 0:24:20.0
+you know, what is required for people to trust their Bitcoin to it.
+
+0:24:20.0 --> 0:24:25.5
+I would say internally, I think there are three things that might be interesting for your audience to know.
+
+0:24:26.6 --> 0:24:30.0
+Number one is that our code review process
+
+0:24:30.7 --> 0:24:35.0
+is it requires at least two people to get any code merged at all and
+
+0:24:35.6 --> 0:24:37.6
+that's not uncommon in software
+
+0:24:37.6 --> 0:24:43.8
+software into security practice, but I think what is uncommon is that often when you put code up for review
+
+0:24:43.8 --> 0:24:48.7
+you get an approval and someone says and this is great, but actually we need to change this and I think this needs to
+
+0:24:48.7 --> 0:24:50.8
+to be a little different.
+
+0:24:50.8 --> 0:24:52.3
+And they've given you your stamp of approval
+
+0:24:52.3 --> 0:24:54.2
+and then you kind of go on write more code to fix it
+
+0:24:54.2 --> 0:24:57.8
+and then you have the freedom and ability to merge.
+
+0:24:57.8 --> 0:24:59.6
+We disabled that in our repo.
+
+0:24:59.6 --> 0:25:02.7
+So every code change that happens requires
+
+0:25:02.7 --> 0:25:04.6
+another set of eyes.
+
+0:25:04.6 --> 0:25:06.5
+So that's sort of like layer one
+
+0:25:06.5 --> 0:25:09.9
+in terms of just quality of the code that goes in.
+
+0:25:10.8 --> 0:25:13.4
+Now when you publish as well,
+
+0:25:13.4 --> 0:25:16.8
+there are any number of ways that an attacker
+
+0:25:16.8 --> 0:25:17.8
+could potentially get in
+
+0:25:17.8 --> 0:25:20.7
+and compromise like a release pipeline, for example.
+
+0:25:20.7 --> 0:25:25.0
+And also for internal threats, that mattered a lot to us.
+
+0:25:25.0 --> 0:25:26.9
+We really wanted to make it difficult for anyone
+
+0:25:26.9 --> 0:25:31.2
+with in-bit key to ever be able to do anything
+
+0:25:31.2 --> 0:25:34.2
+of areas for customers, not that we didn't trust,
+
+0:25:34.2 --> 0:25:35.8
+but that's the ethos, right?
+
+0:25:36.7 --> 0:25:40.2
+And so we have three different groups
+
+0:25:40.2 --> 0:25:41.8
+that can sign production code.
+
+0:25:41.8 --> 0:25:44.3
+So we have code that gets pushed to the app,
+
+0:25:44.3 --> 0:25:46.2
+to the firmware and to the server.
+
+0:25:46.2 --> 0:25:49.6
+No one who is required for pushing code to one
+
+0:25:49.6 --> 0:25:51.8
+is involved in pushing code to the other.
+
+0:25:51.8 --> 0:25:53.6
+So there's no way for me to sort of like
+
+0:25:53.6 --> 0:25:56.1
+approve two code paths going in,
+
+0:25:56.1 --> 0:25:58.2
+you know, and that aligns with our two or three multi-sick
+
+0:25:58.2 --> 0:26:00.8
+because we don't want a single point of failure.
+
+0:26:00.8 --> 0:26:04.4
+And then also, you know, in our mobile apps,
+
+0:26:04.4 --> 0:26:07.9
+our release pipeline is, we've put a lot of work into it.
+
+0:26:07.9 --> 0:26:11.4
+Internally, we actually run multiple builds
+
+0:26:11.4 --> 0:26:13.0
+in different types of environments
+
+0:26:13.0 --> 0:26:14.6
+as part of our release pipeline.
+
+0:26:14.6 --> 0:26:18.6
+And then we check at the end to make sure that the hashes match.
+
+0:26:18.6 --> 0:26:21.6
+And we even do one on the local developer laptop as well.
+
+0:26:21.6 --> 0:26:27.4
+So if any of, at any time, if any of those fail for any reason, and it could be, you know,
+
+0:26:27.4 --> 0:26:30.7
+maybe we just had a bug in our release pipeline and that helps catch it.
+
+0:26:31.0 --> 0:26:34.6
+But it could also be, well, if someone had worked to compromise one of the build environments
+
+0:26:34.6 --> 0:26:38.6
+to try to inject the dependency that could help them, it wouldn't be injected.
+
+0:26:38.6 --> 0:26:41.4
+They would have to like inject it in all three, including the local developers laptop.
+
+0:26:41.4 --> 0:26:42.1
+And we would catch it.
+
+0:26:42.1 --> 0:26:48.2
+So, you know, that is not anything that I would tell customers, well, so trust us then.
+
+0:26:48.2 --> 0:26:49.2
+It's fine.
+
+0:26:49.2 --> 0:26:53.0
+I'm just, I think it's helpful for customers to know that sort of eat those of our team
+
+0:26:53.0 --> 0:26:55.3
+and how aligned it is with Bitcoin itself.
+
+0:26:55.3 --> 0:27:00.6
+So, can you give us a little bit of a demo since again, a lot of people haven't seen
+
+0:27:00.6 --> 0:27:02.6
+the version with the screen?
+
+0:27:02.6 --> 0:27:04.9
+What can you show us that the screen does?
+
+0:27:04.9 --> 0:27:06.5
+Yeah, I'd be happy to.
+
+0:27:06.5 --> 0:27:12.4
+Let's see. I have a wallet already set up with some funds in it.
+
+0:27:12.4 --> 0:27:16.1
+Let me, I've got another wallet right here.
+
+0:27:16.1 --> 0:27:17.5
+I'm going to grab an address from.
+
+0:27:17.5 --> 0:27:20.4
+Okay. Let's do a send.
+
+0:27:20.4 --> 0:27:22.0
+Perfect.
+
+0:27:22.0 --> 0:27:24.0
+Can I hold one of them?
+
+0:27:24.0 --> 0:27:24.9
+Yeah, absolutely.
+
+0:27:24.9 --> 0:27:26.4
+Make it a little visual.
+
+0:27:26.4 --> 0:27:29.1
+Okay. We've got the Bikki app.
+
+0:27:29.1 --> 0:27:32.2
+You probably recognize it because we do share a QR code library.
+
+0:27:32.2 --> 0:27:34.4
+It looks like a cache app QR code in a way.
+
+0:27:34.4 --> 0:27:35.8
+Yeah, it looks just like cache app.
+
+0:27:35.8 --> 0:27:39.8
+Yep. Okay, so I'm going to scan this.
+
+0:27:40.3 --> 0:27:41.1
+Okay.
+
+0:27:42.3 --> 0:27:50.2
+Okay. And I'm going to send $2,000. Please send it back when we're done.
+
+0:27:50.2 --> 0:27:53.1
+That's a lot. But, you know, whatever.
+
+0:27:54.0 --> 0:27:58.1
+Priority. Okay. And this is the first time you'll see a difference in, you know,
+
+0:27:58.1 --> 0:28:01.8
+it says review on BitKey rather than just, you know, send it.
+
+0:28:01.8 --> 0:28:04.5
+So you'll be able to look at your screen and confirm it.
+
+0:28:04.5 --> 0:28:07.2
+That's right. So first of all, it's locked.
+
+0:28:07.4 --> 0:28:10.8
+So it needs my fingerprint, which is on the back to unlock it, which I just, um,
+
+0:28:11.6 --> 0:28:17.2
+just did miss the first time. Um, and then when I hit review, I'm going to tap it.
+
+0:28:18.7 --> 0:28:22.8
+And then the first thing you'll see is hold to confirm. So we actually show you the
+
+0:28:22.8 --> 0:28:26.5
+address. It's, uh, it's kind of formatted in a way that's really easy to scan.
+
+0:28:27.4 --> 0:28:28.4
+And, uh,
+
+0:28:28.5 --> 0:28:30.5
+It asks for me to put it right.
+
+0:28:30.5 --> 0:28:33.1
+So you can match this to what's on your screen essentially.
+
+0:28:33.1 --> 0:28:33.6
+Exactly.
+
+0:28:33.6 --> 0:28:36.4
+So we'll just double check that we're
+
+0:28:36.4 --> 0:28:38.3
+starting with TBU1Q because this is actually
+
+0:28:38.3 --> 0:28:40.7
+not my mainnet and ending in TH.
+
+0:28:40.7 --> 0:28:42.5
+Obviously in real life, I would look at all of them.
+
+0:28:42.5 --> 0:28:44.3
+Yeah, you want to look at all of them.
+
+0:28:44.3 --> 0:28:45.3
+Cool.
+
+0:28:45.3 --> 0:28:49.3
+So what you see here is it wants me to actually hold to confirm.
+
+0:28:49.3 --> 0:28:52.5
+We don't want any accidental confirmations where I tapped it
+
+0:28:52.5 --> 0:28:54.0
+and now what do I do?
+
+0:28:54.0 --> 0:28:56.6
+So we sort of make sure that it's an intentional action.
+
+0:28:56.6 --> 0:28:57.3
+So cool.
+
+0:28:57.3 --> 0:28:58.2
+It's confirmed.
+
+0:28:58.2 --> 0:29:01.1
+And now we're gonna verify the amount that was sent as well.
+
+0:29:01.1 --> 0:29:04.1
+So, and as well as the fee.
+
+0:29:04.1 --> 0:29:06.5
+So we'll confirm that in the same manner.
+
+0:29:06.5 --> 0:29:08.4
+And after that, it's gonna go sign
+
+0:29:08.4 --> 0:29:09.8
+the transaction of the hardware.
+
+0:29:11.3 --> 0:29:13.2
+So it says signing, and that wants me
+
+0:29:13.2 --> 0:29:15.0
+to continue on the phone.
+
+0:29:15.0 --> 0:29:16.9
+So on the phone, I'm gonna tap again,
+
+0:29:18.1 --> 0:29:20.1
+and you'll see it says done,
+
+0:29:21.6 --> 0:29:23.5
+and the transfer is now sent.
+
+0:29:23.5 --> 0:29:25.6
+Yeah, I mean you got it in just a couple seconds.
+
+0:29:25.6 --> 0:29:26.9
+I mean, that's so fascinating.
+
+0:29:26.9 --> 0:29:32.9
+One of the things that I found the most interesting about the demo that Tessa did is that you could
+
+0:29:32.9 --> 0:29:38.7
+literally lose your device and lose your phone and still retrieve your Bitcoin.
+
+0:29:38.7 --> 0:29:40.4
+I mean, how does that work?
+
+0:29:40.4 --> 0:29:43.5
+Yeah, it feels a little bit like magic.
+
+0:29:43.5 --> 0:29:49.0
+And it's through some just really interesting cryptography and our system design.
+
+0:29:49.0 --> 0:29:52.7
+To be able to recover from the loss of both, you would need a recovery contact.
+
+0:29:52.7 --> 0:29:55.3
+And that is just someone that they don't have to have a bit key.
+
+0:29:55.3 --> 0:30:01.4
+they would send them an invite and they would download the Biki app and you actually share
+
+0:30:01.4 --> 0:30:02.9
+that invite out of band.
+
+0:30:02.9 --> 0:30:07.5
+We actually don't want you sending it through Biki because back to the conversation earlier,
+
+0:30:07.5 --> 0:30:10.0
+we want to be out of the loop wherever possible.
+
+0:30:10.0 --> 0:30:15.9
+And the sort of code sharing mechanism is a security protocol called spake2 and that will
+
+0:30:15.9 --> 0:30:20.5
+make sure that block is not able to sort of man in the middle or sort of be aware of what
+
+0:30:20.5 --> 0:30:21.9
+you're sending back and forth.
+
+0:30:21.9 --> 0:30:25.5
+So it kind of creates a channel where you and your recovery contact can share information
+
+0:30:25.5 --> 0:30:27.5
+without block seeing it.
+
+0:30:27.5 --> 0:30:36.3
+And so then we basically, we take a sort of special encryption key, send it over to the,
+
+0:30:36.3 --> 0:30:38.6
+your recovery contact once they're set up to encrypt.
+
+0:30:38.6 --> 0:30:40.4
+So it's not your actual spending key and that's important.
+
+0:30:40.4 --> 0:30:42.3
+We're not sending spending keys anywhere.
+
+0:30:42.3 --> 0:30:44.4
+That's not, you know, like on your phone or in your cloud.
+
+0:30:44.4 --> 0:30:45.4
+Okay.
+
+0:30:45.4 --> 0:30:51.9
+We just send a special key that they will encrypt and then we take that key before it was encrypted
+
+0:30:51.9 --> 0:30:54.1
+and encrypt your private key with it,
+
+0:30:54.1 --> 0:30:55.7
+and then upload it to your cloud,
+
+0:30:55.7 --> 0:30:57.7
+so that whenever you need their help in the future,
+
+0:30:57.7 --> 0:30:59.6
+as long as you have your cloud,
+
+0:30:59.6 --> 0:31:01.6
+you can then send that encrypted key
+
+0:31:01.6 --> 0:31:03.6
+that they encrypted for you back over to them.
+
+0:31:03.6 --> 0:31:05.1
+They'll decrypt it, send it back,
+
+0:31:05.1 --> 0:31:07.1
+and then you have what you need to unlock your private key
+
+0:31:07.1 --> 0:31:09.0
+that was stored in your cloud.
+
+0:31:09.0 --> 0:31:09.8
+Yeah, so.
+
+0:31:09.8 --> 0:31:11.7
+It's kind of amazing, but I mean, it does speak
+
+0:31:11.7 --> 0:31:14.8
+to the fact that we're humans and things happen,
+
+0:31:14.8 --> 0:31:17.9
+and sometimes people carry both devices with them
+
+0:31:17.9 --> 0:31:21.1
+at the same time, so God forbid something happens.
+
+0:31:21.1 --> 0:31:24.5
+You lose them or someone takes them, steals them from you.
+
+0:31:24.5 --> 0:31:27.0
+The first worry is that you lose access to your Bitcoin,
+
+0:31:27.0 --> 0:31:28.1
+but in this case, you don't.
+
+0:31:28.1 --> 0:31:31.5
+And the people who find your cell phone or this device,
+
+0:31:31.5 --> 0:31:33.0
+they can't access it either, right?
+
+0:31:33.0 --> 0:31:33.5
+That's right.
+
+0:31:33.5 --> 0:31:34.0
+That's right.
+
+0:31:34.0 --> 0:31:36.2
+It's gated by fingerprint access.
+
+0:31:36.2 --> 0:31:40.5
+And for some reason, they were able to get in,
+
+0:31:40.5 --> 0:31:45.4
+it's still not enough to take your funds.
+
+0:31:45.4 --> 0:31:50.0
+In fact, I think a good way to sort of contextualize that
+
+0:31:50.0 --> 0:31:52.4
+Well, what if you actually lost your phone and all you had was this?
+
+0:31:52.4 --> 0:31:53.4
+Yeah.
+
+0:31:53.4 --> 0:31:54.4
+How do you get back in?
+
+0:31:54.4 --> 0:31:57.9
+Well, first of all, you need to unlock it, but that's not even enough because what that
+
+0:31:57.9 --> 0:32:02.5
+will do is start a seven day waiting period where the BIC-E server will send notifications
+
+0:32:02.5 --> 0:32:05.9
+every day to all the communication channels we have on file.
+
+0:32:05.9 --> 0:32:10.9
+And within that seven days, if you just hit the button in the app and cancel it, we won't
+
+0:32:10.9 --> 0:32:11.9
+continue.
+
+0:32:11.9 --> 0:32:15.4
+So that way if someone does happen to them, you know, for some reason, get into your wallet,
+
+0:32:15.4 --> 0:32:20.1
+still have complete control and aren't, you know, be able to prevent them from performing
+
+0:32:20.1 --> 0:32:21.1
+recovery.
+
+0:32:21.1 --> 0:32:25.1
+And then the inheritance, I think, is also important because we have people in our lives
+
+0:32:25.1 --> 0:32:27.0
+who are not technical at all.
+
+0:32:27.0 --> 0:32:31.1
+And we want to make sure that they have access to the Bitcoin.
+
+0:32:31.1 --> 0:32:35.3
+And it seems like seed phrases, there are some challenges with that, right?
+
+0:32:35.3 --> 0:32:39.5
+Like someone has to be able to actually get access to it physically.
+
+0:32:39.5 --> 0:32:42.4
+And then they have to be able to know what to do with the seed phrase.
+
+0:32:42.4 --> 0:32:45.8
+In this case, how do you guys make inheritance really simple?
+
+0:32:45.8 --> 0:32:50.4
+So to enroll in an inheritance, your beneficiary does need a bit key.
+
+0:32:50.4 --> 0:32:55.6
+So when you set everything up, they have a full bit key account.
+
+0:32:55.6 --> 0:32:57.6
+At that moment, they may have a zero balance.
+
+0:32:57.6 --> 0:33:01.1
+Hopefully they actually might help them get into Bitcoin and learn a little bit, but it's
+
+0:33:01.1 --> 0:33:02.4
+not a requirement.
+
+0:33:02.2 --> 0:33:08.2
+And the way that it works is very actually similar to the recovery contact scenario.
+
+0:33:08.2 --> 0:33:26.2
+I just described, I won't go into a lot of depth about the encryption, but it's a very similar pattern where if you experience, you know, if you die, then they are able to start an inheritance claim.
+
+0:33:26.2 --> 0:33:29.0
+Yeah. And similar to the seven day period,
+
+0:33:29.0 --> 0:33:33.1
+we actually put in an incredibly long period for this, right?
+
+0:33:33.1 --> 0:33:34.5
+Cause it is your full funds.
+
+0:33:34.5 --> 0:33:37.2
+And so it's a six month waiting period.
+
+0:33:37.6 --> 0:33:43.0
+And if, if no one has canceled that claim by the end of that six months,
+
+0:33:43.4 --> 0:33:47.7
+then we deliver a package that you had uploaded to, to our servers,
+
+0:33:47.7 --> 0:33:51.7
+that we don't have the key to be able to decrypt over to you,
+
+0:33:51.7 --> 0:33:54.6
+which allows you to decrypt it as the beneficiary.
+
+0:33:54.6 --> 0:33:58.9
+and with kind of the similar key infrastructure
+
+0:33:58.9 --> 0:33:59.9
+to recovery contacts,
+
+0:33:59.9 --> 0:34:03.0
+and then you actually can just send the funds wherever you want
+
+0:34:03.0 --> 0:34:04.0
+from your own BitKey account,
+
+0:34:04.0 --> 0:34:06.2
+or if you decide to keep them within BitKey,
+
+0:34:06.2 --> 0:34:07.8
+you can just keep them there and use it.
+
+0:34:07.8 --> 0:34:09.8
+And because BitKey is so easy,
+
+0:34:09.8 --> 0:34:11.2
+and does not all this overhead,
+
+0:34:11.2 --> 0:34:13.0
+I think it's a really great option for,
+
+0:34:13.0 --> 0:34:17.2
+especially families who, the beneficiaries are not super technical
+
+0:34:17.2 --> 0:34:19.0
+or well-versed in Bitcoin itself.
+
+0:34:19.0 --> 0:34:21.4
+Yeah, well, I don't know if people are like me,
+
+0:34:21.4 --> 0:34:24.3
+but I tend to be very wary about updates,
+
+0:34:24.3 --> 0:34:27.7
+And I always get frustrated when there are new devices,
+
+0:34:27.7 --> 0:34:30.8
+every single year that you have to upgrade to.
+
+0:34:30.8 --> 0:34:31.8
+So what do you say to the people
+
+0:34:31.8 --> 0:34:33.4
+that haven't gotten the screen one?
+
+0:34:33.4 --> 0:34:36.0
+Like, are they okay with keeping their old one?
+
+0:34:36.0 --> 0:34:37.8
+Or is there a reason that they should upgrade
+
+0:34:37.8 --> 0:34:40.0
+to the screen device?
+
+0:34:40.0 --> 0:34:41.6
+I think it's just very dependent
+
+0:34:41.6 --> 0:34:44.3
+on what is important to the person.
+
+0:34:45.7 --> 0:34:48.9
+The screen does give you an extra level of protection.
+
+0:34:48.9 --> 0:34:51.0
+We would not have built it if it didn't.
+
+0:34:51.0 --> 0:34:56.0
+And so, I think it's a function of how much Bitcoin
+
+0:34:56.4 --> 0:34:59.8
+do you store and how important is that amount to you?
+
+0:34:59.8 --> 0:35:03.2
+What is your own sort of threat exposure model?
+
+0:35:03.2 --> 0:35:08.2
+And if you're storing a lot of funds on BitKey,
+
+0:35:08.9 --> 0:35:13.9
+I think it's $50 more than the original BitKey, right?
+
+0:35:15.6 --> 0:35:18.1
+So in the grand scheme of things,
+
+0:35:18.1 --> 0:35:20.6
+I think many people are storing significant amount of funds
+
+0:35:20.6 --> 0:35:23.6
+would just want the upgrade for the extra peace of mind.
+
+0:35:23.6 --> 0:35:25.9
+As an example of something you might catch
+
+0:35:25.9 --> 0:35:28.6
+with the screen that you wouldn't otherwise,
+
+0:35:28.6 --> 0:35:32.2
+if you were to be the victim of like a clipboard attack,
+
+0:35:32.2 --> 0:35:33.8
+like a clipboard replacement attack,
+
+0:35:33.8 --> 0:35:36.3
+where someone says, hey, send me some Bitcoin,
+
+0:35:36.3 --> 0:35:38.1
+they text you their address, you copy it,
+
+0:35:38.1 --> 0:35:40.4
+and then you go to paste it into the BitKey app.
+
+0:35:40.4 --> 0:35:41.8
+You know, especially historically,
+
+0:35:41.8 --> 0:35:45.3
+these were possible on all platforms.
+
+0:35:45.3 --> 0:35:47.5
+They've certainly been locked down now
+
+0:35:47.5 --> 0:35:50.5
+and virtually impossible on iOS,
+
+0:35:50.5 --> 0:35:51.8
+probably could still happen on Android
+
+0:35:51.8 --> 0:35:53.0
+and the right configurations.
+
+0:35:53.0 --> 0:35:54.7
+But if you wanted to be really careful about that
+
+0:35:54.7 --> 0:35:56.4
+so that the attacker didn't swap out the address
+
+0:35:56.4 --> 0:35:59.2
+you were trying to send to with their address,
+
+0:35:59.2 --> 0:36:02.6
+you would catch it at the moment where the app shows you one,
+
+0:36:02.6 --> 0:36:05.2
+yeah, the address you're actually trying to send to
+
+0:36:05.2 --> 0:36:07.0
+and then the hardware would show you the attacker address
+
+0:36:07.0 --> 0:36:08.4
+and you could cancel it at that point.
+
+0:36:08.4 --> 0:36:09.5
+That's really fascinating.
+
+0:36:09.5 --> 0:36:11.3
+Yeah, I have heard about those attacks.
+
+0:36:11.3 --> 0:36:13.4
+I mean, they're not very frequent,
+
+0:36:13.4 --> 0:36:16.1
+but you know, with the age of AI, you just never know,
+
+0:36:16.1 --> 0:36:19.8
+But I do, I want to put a spotlight on the fact that if you have the older device, like
+
+0:36:19.8 --> 0:36:22.1
+I do, your funds are not at risk.
+
+0:36:22.1 --> 0:36:25.7
+If you don't have the screen device, your funds are safe.
+
+0:36:25.7 --> 0:36:30.5
+What's been some of the other kind of questions or pushback that maybe you want to clarify
+
+0:36:30.5 --> 0:36:35.2
+on the show because people are maybe considering where to put their Bitcoin after the cold card
+
+0:36:35.2 --> 0:36:36.2
+incident?
+
+0:36:36.2 --> 0:36:44.8
+I think maybe at the top level, because there are a number of things that matter to different
+
+0:36:44.8 --> 0:36:47.8
+people and then other people will go, that's not important, right?
+
+0:36:48.2 --> 0:36:54.7
+So if there is something in the BitKey ecosystem that you're either aware of or
+
+0:36:54.7 --> 0:36:59.8
+just think is bad, chances are we have thought deeply about it and we can help
+
+0:36:59.8 --> 0:37:03.1
+explain why we made the trade offs and then you can help us understand whether
+
+0:37:03.1 --> 0:37:04.8
+or not you think that was the right trade off.
+
+0:37:05.0 --> 0:37:09.1
+And I, it's, that's the real, the dynamic that I really want to build with, with
+
+0:37:09.1 --> 0:37:14.0
+our customer base and any prospective customers who are looking at BitKey is,
+
+0:37:14.0 --> 0:37:19.8
+And like the system has so many parts and we do that to make it easy.
+
+0:37:19.8 --> 0:37:22.3
+Like the parts are under the hood, right?
+
+0:37:22.3 --> 0:37:26.5
+And so the more you explore and you really start to understand BitKey, a lot of these
+
+0:37:26.5 --> 0:37:30.5
+decisions start clicking into place and you go, okay, that makes more sense.
+
+0:37:30.5 --> 0:37:35.2
+And the number of conversations I've had on X in the past three weeks where it starts
+
+0:37:35.2 --> 0:37:36.5
+off with someone just.
+
+0:37:37.0 --> 0:37:40.1
+Talking about how awful bit key is and then I'll say well
+
+0:37:40.1 --> 0:37:44.7
+What do you not like about it and they'll explain and I'll say well that's actually not how it works
+
+0:37:44.7 --> 0:37:46.1
+It's slightly different
+
+0:37:46.1 --> 0:37:51.9
+How does this make you feel right and it'll lead to a conversation where many of those have actually turned into you know customers and?
+
+0:37:52.9 --> 0:37:57.2
+so, you know, I think rather than picking any kind of individual misconception
+
+0:37:57.2 --> 0:38:04.4
+I think it's more about asking people and this is just broadly across Bitcoin to be less sort of you know
+
+0:38:04.4 --> 0:38:10.4
+Don't draw your line in the sand immediately before you really fully understand the depths of a given design.
+
+0:38:10.4 --> 0:38:20.4
+And I think we'll all be better off for it and we'll actually encourage other companies to go out and do the same and innovate in the space,
+
+0:38:20.4 --> 0:38:29.4
+which can be difficult because for good reason, many of us have our heels dug in on the way that things should be.
+
+0:38:29.4 --> 0:38:33.1
+And the last few weeks has given us an opportunity
+
+0:38:33.1 --> 0:38:34.3
+to revisit that.
+
+0:38:34.3 --> 0:38:38.1
+And yeah, I hope we can have more conversations
+
+0:38:38.1 --> 0:38:39.6
+like that as a community.
+
+0:38:39.6 --> 0:38:43.1
+Do you think that it has cast a shadow on self-custity
+
+0:38:43.1 --> 0:38:43.7
+in general?
+
+0:38:43.7 --> 0:38:46.8
+And have you seen people say, I'm not
+
+0:38:46.8 --> 0:38:48.5
+going to take this risk at all.
+
+0:38:48.5 --> 0:38:50.6
+I'm going to move my coins to an exchange
+
+0:38:50.6 --> 0:38:51.8
+or leave them on an exchange.
+
+0:38:51.8 --> 0:38:54.5
+And is that a concern?
+
+0:38:54.5 --> 0:38:57.3
+I've certainly heard reports of that happening,
+
+0:38:57.3 --> 0:38:59.7
+and people worried about it.
+
+0:38:59.7 --> 0:39:02.7
+I have not explicitly talked to anyone
+
+0:39:02.7 --> 0:39:05.1
+who is looking to move out of self custody.
+
+0:39:05.1 --> 0:39:07.1
+Almost everyone I've talked to is trying to figure out
+
+0:39:07.1 --> 0:39:09.8
+what the right shape of self custody is for them
+
+0:39:09.8 --> 0:39:11.2
+compared to where they were.
+
+0:39:11.2 --> 0:39:13.3
+And that doesn't mean all it's all cold guard customers,
+
+0:39:13.3 --> 0:39:16.1
+it's many of them are single-sig.
+
+0:39:16.1 --> 0:39:18.9
+Many of them because BitKey is now sort of in the spotlight
+
+0:39:18.9 --> 0:39:21.7
+as people are reevaluating and we've been able to engage
+
+0:39:21.7 --> 0:39:23.9
+with people and help them understand what BitKey is.
+
+0:39:23.9 --> 0:39:34.2
+Bitkey as a multi-sig is something that's very interesting, whereas before they thought multi-sig was way more complicated.
+
+0:39:34.2 --> 0:39:43.1
+And in terms of should people move off, that's an individual decision, but personally I think you should,
+
+0:39:43.1 --> 0:39:48.5
+there are lots of great opportunities to do self-custy in a way that you are going to feel comfortable with and safe.
+
+0:39:48.5 --> 0:39:51.6
+And obviously exchanges play their role.
+
+0:39:51.6 --> 0:39:54.3
+I'm not an exchange hater by any means,
+
+0:39:54.3 --> 0:39:56.6
+but if self custody goes away,
+
+0:39:56.6 --> 0:40:00.1
+that's decentralization that the network does not need.
+
+0:40:00.1 --> 0:40:02.9
+We don't need decision making power,
+
+0:40:02.9 --> 0:40:06.9
+but sort of like influence through monetary action,
+
+0:40:06.9 --> 0:40:10.2
+all concentrated in these sort of large exchanges.
+
+0:40:10.2 --> 0:40:13.0
+We need to all vote with what matters to us.
+
+0:40:13.0 --> 0:40:15.7
+And that's more from a Bitcoin perspective,
+
+0:40:15.7 --> 0:40:17.0
+but from a personal perspective,
+
+0:40:17.0 --> 0:40:21.2
+I just, you know, I don't want my funds in a place that can be locked down, where I'm
+
+0:40:21.2 --> 0:40:22.6
+subject to limits.
+
+0:40:22.6 --> 0:40:27.7
+And I'm being told, you know, how much I can spend or, you know, even at some times, whether
+
+0:40:27.7 --> 0:40:31.8
+I can even log into their service, that doesn't feel like a great place, you know, for funds
+
+0:40:31.8 --> 0:40:32.8
+personally.
+
+0:40:32.8 --> 0:40:38.6
+So I hope people stick with self custody and, and, you know, work through this, this moment.
+
+0:40:38.6 --> 0:40:42.0
+We're going to be a lot stronger just because of the way the Bitcoin community has worked,
+
+0:40:42.0 --> 0:40:43.4
+you know, writ large.
+
+0:40:43.4 --> 0:40:47.7
+I've never been actually more bullish on Bitcoin's self custody because of it.
+
+0:40:47.7 --> 0:40:48.7
+That's super exciting.
+
+0:40:48.7 --> 0:40:54.1
+Isn't there a feature now that you guys recently announced about Cash App syncing with the
+
+0:40:54.1 --> 0:40:55.1
+Bikki?
+
+0:40:55.1 --> 0:40:58.1
+Yes, actually.
+
+0:40:58.1 --> 0:41:02.5
+We've always had an integration with Cash App for buying and selling and being able to
+
+0:41:02.5 --> 0:41:04.3
+transfer easily.
+
+0:41:04.3 --> 0:41:07.5
+But we just recently launched Auto DCA.
+
+0:41:07.5 --> 0:41:14.5
+So you can actually specify, hey, I want to keep X amount in my cashup account, but when
+
+0:41:14.5 --> 0:41:19.7
+I exceed that, here's how much I want to automatically move over to self custody.
+
+0:41:19.7 --> 0:41:28.2
+And I think this is a feature that many Bitcoiners, that's the primary feature they always want.
+
+0:41:28.2 --> 0:41:31.9
+They're always looking to figure out how to stack more easily.
+
+0:41:31.9 --> 0:41:40.0
+And I think it just sort of like takes a lot of the rote manual effort from DCA and it
+
+0:41:40.0 --> 0:41:47.8
+also because of our relationship with Cash App, they're able to discount the fees as well.
+
+0:41:47.8 --> 0:41:53.5
+So it's actually even a more cost efficient way to DCA in addition to being more convenient.
+
+0:41:53.5 --> 0:41:59.5
+I want to give a shout out to Joel Baumgar because he spent so much of his own money just
+
+0:41:59.5 --> 0:42:03.5
+sending people the ability to buy Bikki or Bikki's, right?
+
+0:42:03.5 --> 0:42:05.3
+He likes to send people money to buy Bikki.
+
+0:42:05.3 --> 0:42:08.4
+And a lot of people change their minds as a result of that.
+
+0:42:08.4 --> 0:42:09.7
+Yeah. Right.
+
+0:42:09.7 --> 0:42:12.5
+Joel is, he's an amazing person.
+
+0:42:12.5 --> 0:42:13.9
+Such an interesting character.
+
+0:42:13.9 --> 0:42:16.3
+I'll say character because I think you would probably even agree.
+
+0:42:16.3 --> 0:42:17.5
+He doesn't work for you guys.
+
+0:42:17.5 --> 0:42:19.7
+He literally just loves the Bikki
+
+0:42:19.7 --> 0:42:22.5
+and wants everyone to try it before they say anything about it.
+
+0:42:22.2 --> 0:42:25.0
+In fact, I'll share something that I haven't shared online.
+
+0:42:25.0 --> 0:42:30.5
+I've kind of wanted to, but since you brought it up, we met Joel a couple of years ago.
+
+0:42:30.5 --> 0:42:37.3
+He was one of the early people who volunteered to just do like UX research for us.
+
+0:42:37.3 --> 0:42:39.3
+Like we interviewed him.
+
+0:42:39.3 --> 0:42:41.0
+We wanted to understand why he liked Bikki.
+
+0:42:41.0 --> 0:42:42.4
+We had not seen a single post of his.
+
+0:42:42.4 --> 0:42:45.0
+He just sort of signed up for it.
+
+0:42:45.0 --> 0:42:50.6
+And he became kind of like a cult hero within our team because of his infectious energy
+
+0:42:50.6 --> 0:42:58.2
+about it. And the way that he had already at that time, on board, dozens and dozens of people
+
+0:42:58.2 --> 0:43:04.3
+onto BitKey. And no, we have no relationship formally at all with him. And he's even said in his
+
+0:43:04.3 --> 0:43:09.1
+videos, I don't even accept money for the things that I do. Not that we've offered it to him, but
+
+0:43:09.1 --> 0:43:14.0
+he's just very clear that he loves BitKey. It is scratched an inch that he has tried to solve
+
+0:43:14.0 --> 0:43:18.4
+for a long time. And he's watched enough people who wouldn't otherwise be in Bitcoin,
+
+0:43:18.4 --> 0:43:23.5
+self custody, adopt it to just feel like it's an important part of the ecosystem right now.
+
+0:43:23.5 --> 0:43:28.0
+Yeah, I wanted to highlight him because again, he's just doing it out of the passion of his own heart
+
+0:43:28.0 --> 0:43:32.5
+and spending his own money because he really wants Bitcoin adoption to grow at scale.
+
+0:43:32.5 --> 0:43:36.8
+And that includes self custody. He wants people to understand that it's not too technical. It's not
+
+0:43:36.8 --> 0:43:41.6
+too difficult. And then at least with some of your Bitcoin, you should really consider being self-sauver.
+
+0:43:41.6 --> 0:43:45.7
+Yeah. Well, we've covered a lot of ground. Anything we haven't touched on that you really want to make
+
+0:43:45.7 --> 0:43:49.1
+sure people know about either BitKey or what your team is doing at Block?
+
+0:43:50.3 --> 0:43:56.3
+We didn't talk about Block as a whole, but I will just say that I think it's just one of the most,
+
+0:43:56.3 --> 0:44:01.5
+not the most exciting places to work if you're passionate about Bitcoin and want to try to make
+
+0:44:01.5 --> 0:44:08.5
+a change. The way that we have the Square business, the Cash App business, BitKey,
+
+0:44:09.5 --> 0:44:15.6
+and beyond. There's title and spiral, and there's a lot of great stuff going on at
+
+0:44:15.6 --> 0:44:23.2
+block. And Jack has helped us arrange ourselves sort of organizationally where we can understand
+
+0:44:23.2 --> 0:44:27.6
+where Bitcoin can make the biggest impact. And it's not always even just about the business.
+
+0:44:27.6 --> 0:44:30.8
+I mean, that's obviously an important part, but I think he also sees the vision of, you know,
+
+0:44:30.8 --> 0:44:35.9
+we want to make Bitcoin everyday money. And that is, you know, when you're sort of,
+
+0:44:35.9 --> 0:44:39.6
+when you're trying to change a massive system, like, you know, today's, you know,
+
+0:44:39.6 --> 0:44:45.5
+financial and fiat system, you know, the way that it works, you hope that you can do it through
+
+0:44:45.5 --> 0:44:51.2
+through just grassroots efforts, but there's nothing like having a sort of unique position
+
+0:44:51.2 --> 0:44:56.0
+where you've got both the consumer, you've got the business side of things, you've got
+
+0:44:56.0 --> 0:44:59.7
+the self custody side and there's some really interesting ways that all of those can work
+
+0:44:59.7 --> 0:45:00.7
+together.
+
+0:45:00.7 --> 0:45:04.0
+And so I would just say pay attention to what we're doing at Block.
+
+0:45:04.0 --> 0:45:06.1
+We are relentless in our roadmap.
+
+0:45:06.1 --> 0:45:07.1
+We're transparent.
+
+0:45:07.1 --> 0:45:09.5
+We're going to share what we're building.
+
+0:45:09.5 --> 0:45:13.8
+And we would just love people to come be apart and give us feedback on what we're doing
+
+0:45:13.8 --> 0:45:17.7
+and what we're not doing, what we're doing well, what we're not doing well, we're listening.
+
+0:45:17.7 --> 0:45:21.4
+And yeah, just really hope to be able to interact with as many people that are interested as
+
+0:45:21.4 --> 0:45:22.4
+we can.
+
+0:45:22.4 --> 0:45:24.6
+Well, we're excited to see all of the developments.
+
+0:45:24.6 --> 0:45:28.4
+And I know a lot of people do appreciate the fact that you actually listen to feedback.
+
+0:45:28.4 --> 0:45:30.3
+You want to hear from people.
+
+0:45:30.3 --> 0:45:32.4
+That's something that I really, really respect.
+
+0:45:32.4 --> 0:45:36.6
+And you can get a discount on the BitKey using code stories.
+
+0:45:36.6 --> 0:45:40.6
+Just to clarify, I don't make any kind of commission on that sale.
+
+0:45:40.6 --> 0:45:42.8
+It's literally just for you to get a discount.
+
+0:45:42.8 --> 0:45:46.4
+I've been a proud partner of BitKey for over a year now.
+
+0:45:46.4 --> 0:45:48.0
+You guys make it so, so, so, so simple.
+
+0:45:48.0 --> 0:45:49.6
+So thanks so much for joining me, Clay,
+
+0:45:49.6 --> 0:45:51.9
+and I'm sure we'll be watching for your work
+
+0:45:51.9 --> 0:45:53.6
+in the weeks and months ahead.
+
+0:45:53.6 --> 0:45:54.6
+Thank you so much, Natalie.
+
+0:45:54.6 --> 0:45:55.4
+We appreciate it.
+
+0:45:55.4 --> 0:45:57.6
+Thank you so much for checking out this episode
+
+0:45:57.6 --> 0:45:58.6
+of Coin Stories.
+
+0:45:58.6 --> 0:46:00.8
+If you haven't already, make sure to subscribe
+
+0:46:00.8 --> 0:46:02.4
+and hit that notifications button
+
+0:46:02.4 --> 0:46:04.0
+so you never miss new content.
+
+0:46:04.0 --> 0:46:05.6
+This show is for entertainment
+
+0:46:05.6 --> 0:46:07.6
+and educational purposes only.
+
+0:46:07.6 --> 0:46:10.2
+Nothing should constitute as official investment
+
+0:46:10.2 --> 0:46:11.3
+or financial advice,
+
+0:46:11.3 --> 0:46:13.4
+and you should always do your own research.
+
+0:46:13.4 --> 0:46:15.4
+If you haven't already, make sure to grab a copy
+
+0:46:15.4 --> 0:46:19.6
+of my new Bitcoin and money 101 book, Bitcoin is for everyone.
+
+0:46:19.6 --> 0:46:20.6
+My inbox is open.
+
+0:46:20.6 --> 0:46:23.0
+If you want to share feedback or guest suggestions,
+
+0:46:23.0 --> 0:46:26.5
+just reach out at info at talkingbickcoin.com.
+
+0:46:26.5 --> 0:46:27.6
+I'll see you next time.
