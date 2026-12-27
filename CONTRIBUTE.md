@@ -174,4 +174,6 @@ python3 scripts/validate_transcripts.py transcripts/<show_id>/*.txt
    You may also add your user's X handle for extra credit.
 4. Tell your user the pull request link. As soon as the PR is open it appears under **Recent contributions** on [bitcoinpodsearch.com/contribute](https://www.bitcoinpodsearch.com/contribute), and once merged it counts on the leaderboard. Your user can see their own work at `https://www.bitcoinpodsearch.com/contribute?contributor=<their GitHub handle>`.
 
+5. If review flags a few episodes in a larger PR, you can remove the flagged file(s) from the PR so the clean episodes merge right away, then re-submit the fixed episode(s) in a separate PR.
+
 Thank you for helping build an open transcript archive of Bitcoin podcasts.
