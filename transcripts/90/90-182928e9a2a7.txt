@@ -1,0 +1,6203 @@
+0:00:00.3 --> 0:00:03.8
+Can we actually do this in like the way it's supposed to be
+
+0:00:03.8 --> 0:00:04.2
+done?
+
+0:00:04.3 --> 0:00:07.0
+Single transaction, pessimistic, without challengers,
+
+0:00:07.0 --> 0:00:08.0
+without operators.
+
+0:00:08.3 --> 0:00:10.3
+Can we actually push it to the end game?
+
+0:00:10.3 --> 0:00:12.8
+Turns out that yes, if we had functional encryption or
+
+0:00:12.8 --> 0:00:13.9
+witness encryption.
+
+0:00:14.2 --> 0:00:18.0
+Thank you so much for being here, Misha and Clara.
+
+0:00:18.7 --> 0:00:21.8
+I am very excited about this episode.
+
+0:00:21.9 --> 0:00:24.4
+I was telling you before we got started, this was a special
+
+0:00:24.4 --> 0:00:25.9
+episode for me to prepare for
+
+0:00:25.9 --> 0:00:30.0
+because I had to get hip to new types of cryptography, you
+
+0:00:30.0 --> 0:00:31.6
+know, the cutting edge.
+
+0:00:31.7 --> 0:00:34.2
+I had to learn all sorts of new language.
+
+0:00:34.7 --> 0:00:38.3
+So thank you in advance for giving me an excuse to do some
+
+0:00:38.3 --> 0:00:39.4
+homework.
+
+0:00:40.4 --> 0:00:44.0
+And yeah, I mean, you guys seem to be really working on
+
+0:00:44.0 --> 0:00:48.9
+something that has pretty wide-ranging implications,
+
+0:00:49.2 --> 0:00:52.0
+not just for Bitcoin, but I think for cryptographic
+
+0:00:52.0 --> 0:00:53.3
+research broadly.
+
+0:00:54.5 --> 0:00:57.9
+This is my impression, and I'll share more about why I've
+
+0:00:57.9 --> 0:01:00.1
+come to this conclusion shortly.
+
+0:01:01.0 --> 0:01:02.0
+We're at Stanford.
+
+0:01:02.3 --> 0:01:04.1
+Well, we're in the Bay Area right now at Stanford
+
+0:01:04.1 --> 0:01:07.4
+Blockchain Week, and there's quite a bit of hype about what
+
+0:01:07.4 --> 0:01:08.4
+you guys are doing.
+
+0:01:08.5 --> 0:01:13.5
+So I'm really excited to share the story about pipes, of
+
+0:01:13.5 --> 0:01:18.3
+pipes, and kind of what you guys are doing, not just on the
+
+0:01:18.3 --> 0:01:20.9
+cryptography side, but what you're building with pipes.
+
+0:01:20.9 --> 0:01:23.5
+I think by the time this comes out, there's going to be
+
+0:01:23.5 --> 0:01:27.2
+some interesting news out that we'll share midway through
+
+0:01:27.2 --> 0:01:28.4
+the episode.
+
+0:01:29.6 --> 0:01:30.0
+We hope so.
+
+0:01:30.0 --> 0:01:34.5
+So, yeah. So, I mean, just to kind of get the ball rolling,
+
+0:01:34.5 --> 0:01:39.8
+you are now kind of doing this work through Alikinit is the
+
+0:01:39.8 --> 0:01:43.7
+name of the company. Just to kind of set the container, I
+
+0:01:43.7 --> 0:01:46.6
+was wondering if you could just sort of share, you know,
+
+0:01:46.6 --> 0:01:49.4
+what the mission of Alikinit is and, you know, kind of
+
+0:01:49.4 --> 0:01:52.3
+introduce yourselves a little bit and what you each do for
+
+0:01:52.3 --> 0:01:55.6
+the company. And then we'll kind of take it from there.
+
+0:01:55.6 --> 0:01:58.2
+So, yeah, it's called Elekinate.
+
+0:01:58.3 --> 0:01:58.7
+It's true.
+
+0:01:59.1 --> 0:02:02.8
+We're trying to focus on bringing kind of more
+
+0:02:02.8 --> 0:02:03.9
+functionality to Bitcoin
+
+0:02:03.9 --> 0:02:05.6
+without changing Bitcoin itself.
+
+0:02:06.0 --> 0:02:09.2
+Because, you know, we do believe that Bitcoin has still has
+
+0:02:09.2 --> 0:02:09.3
+,
+
+0:02:09.3 --> 0:02:12.0
+like Bitcoin L1 still has a long way to go.
+
+0:02:12.4 --> 0:02:15.6
+We will see a renaissance of stuff on Bitcoin L1.
+
+0:02:16.3 --> 0:02:20.8
+I mean, and that's kind of what pipes are all about.
+
+0:02:21.5 --> 0:02:26.3
+Yes, it does require us to do pretty obscure research in
+
+0:02:26.3 --> 0:02:27.9
+pretty obscure fields.
+
+0:02:28.4 --> 0:02:31.4
+And it's not always easy.
+
+0:02:31.8 --> 0:02:35.0
+It's quite hard, actually, but it's going forward.
+
+0:02:35.2 --> 0:02:38.5
+And it seems like we have something on our hands.
+
+0:02:39.1 --> 0:02:41.1
+So that's why we're just kind of going around and talking
+
+0:02:41.1 --> 0:02:42.2
+to people about this.
+
+0:02:42.4 --> 0:02:43.3
+Like, what are they thinking?
+
+0:02:43.5 --> 0:02:44.7
+Like, what's interesting?
+
+0:02:44.8 --> 0:02:45.2
+What's valuable?
+
+0:02:46.1 --> 0:02:50.2
+There is also a, well, it's like kind of ideas, which we'll
+
+0:02:50.2 --> 0:02:53.2
+also, I think, talk about in terms of what's the most kind
+
+0:02:53.2 --> 0:02:56.4
+of high value and what's actually the most interesting,
+
+0:02:56.4 --> 0:03:00.8
+maybe like among those things you can do with or like on
+
+0:03:00.8 --> 0:03:02.8
+Bitcoin or on via pipes.
+
+0:03:04.0 --> 0:03:07.6
+You know, it's kind of, yeah, I mean, I think we'll talk
+
+0:03:07.6 --> 0:03:08.5
+about it.
+
+0:03:09.0 --> 0:03:10.1
+We definitely will.
+
+0:03:10.2 --> 0:03:12.6
+And just for clarity, what is your like, how do you define
+
+0:03:12.6 --> 0:03:13.2
+your role?
+
+0:03:13.2 --> 0:03:15.5
+I mean, obviously, you're sort of a core founder and it was
+
+0:03:15.5 --> 0:03:18.5
+your research that really instigated the creation of this
+
+0:03:18.5 --> 0:03:18.9
+company.
+
+0:03:19.1 --> 0:03:21.8
+But I mean, do you identify as like CTO or like lead crypt
+
+0:03:21.8 --> 0:03:22.5
+ographer?
+
+0:03:23.5 --> 0:03:26.7
+Formally, I'm a CEO, but honestly, we're not that large for
+
+0:03:26.7 --> 0:03:30.7
+kind of, you know, for the org to have, you know, kind of
+
+0:03:30.7 --> 0:03:33.2
+clear, clear corporate separation of like roles.
+
+0:03:33.5 --> 0:03:37.3
+So we kind of just do what makes sense to be done.
+
+0:03:37.8 --> 0:03:40.0
+And it's kind of the org itself consists of like the people
+
+0:03:40.0 --> 0:03:42.2
+which don't need the titles or whatever.
+
+0:03:42.2 --> 0:03:44.7
+Like we're all grownups. There are no kids, you know, this
+
+0:03:44.7 --> 0:03:45.4
+kind of stuff.
+
+0:03:46.5 --> 0:03:50.0
+Would you say it's fair to say that you're sort of driving
+
+0:03:50.0 --> 0:03:52.2
+or leading the cryptographic research of the company?
+
+0:03:52.3 --> 0:03:54.3
+I know you actually now have quite a large team of crypt
+
+0:03:54.3 --> 0:03:55.2
+ographers working.
+
+0:03:56.4 --> 0:03:58.8
+So maybe that's a group effort as well.
+
+0:03:59.1 --> 0:04:00.2
+Yeah, it is a group effort.
+
+0:04:00.4 --> 0:04:03.9
+I mean, I would say I'm kind of over, I'm trying to make
+
+0:04:03.9 --> 0:04:07.3
+sure that, you know, what we do makes sense.
+
+0:04:07.3 --> 0:04:09.5
+I'm trying to make sure that what we do makes sense from
+
+0:04:09.5 --> 0:04:12.0
+like the research and like the technical perspective.
+
+0:04:12.2 --> 0:04:15.1
+you know there is a second co-founder of ours
+
+0:04:15.1 --> 0:04:19.0
+who helps us to make sure effectively that
+
+0:04:19.0 --> 0:04:22.4
+what's going on fits the market it's interesting
+
+0:04:22.4 --> 0:04:25.4
+it's not you know not some nonsense or whatever
+
+0:04:25.4 --> 0:04:28.7
+which is also pretty valuable I mean helps a lot
+
+0:04:28.7 --> 0:04:31.8
+so that's the thing yeah like
+
+0:04:31.8 --> 0:04:35.4
+we have I guess several key people like I would say
+
+0:04:35.4 --> 0:04:38.0
+in the team like well including Clara like it would have
+
+0:04:38.0 --> 0:04:38.5
+been extremely
+
+0:04:38.5 --> 0:04:41.7
+hard to like do kind of the application
+
+0:04:41.7 --> 0:04:45.8
+part of like pipes to to bitcoin one big reveal before we
+
+0:04:45.8 --> 0:04:47.9
+let clara introduce herself
+
+0:04:47.9 --> 0:04:51.6
+can you just give a little tldr on what pipes is and what
+
+0:04:51.6 --> 0:04:54.5
+pipes is trying to do okay uh so long
+
+0:04:54.5 --> 0:04:57.8
+story short pipes is a way to introduce and to induce
+
+0:04:57.8 --> 0:05:00.7
+effectively uh covenants and pessimistic
+
+0:05:00.7 --> 0:05:03.6
+single transaction zkps on bitcoin without soft work and
+
+0:05:03.6 --> 0:05:05.4
+without touching bitcoin itself
+
+0:05:05.4 --> 0:05:10.9
+zkps specifically zkps and via this you can introduce coven
+
+0:05:10.9 --> 0:05:13.6
+ants okay so this is like a key
+
+0:05:13.6 --> 0:05:16.0
+distinction i think most people when they think about pipes
+
+0:05:16.0 --> 0:05:17.3
+if they're familiar with it at all
+
+0:05:17.3 --> 0:05:19.8
+which might be there may be a lot of new people who are
+
+0:05:19.8 --> 0:05:21.7
+hearing this word for the first time
+
+0:05:21.7 --> 0:05:25.1
+but may think of pipes as okay it's sort of this special
+
+0:05:25.1 --> 0:05:27.8
+magic moon math cryptography that you know
+
+0:05:27.8 --> 0:05:30.1
+quote-unquote enables covenants on bitcoin without a soft
+
+0:05:30.1 --> 0:05:31.5
+fork that's probably the party
+
+0:05:31.5 --> 0:05:34.0
+line that people are most familiar with. We'll kind of
+
+0:05:34.0 --> 0:05:36.5
+drill down into how you're accomplishing
+
+0:05:36.5 --> 0:05:40.3
+this on the cryptographic side shortly. But you would say
+
+0:05:40.3 --> 0:05:42.6
+even more specifically than that,
+
+0:05:42.8 --> 0:05:45.1
+zero-knowledge proofs are a key piece of this. Like, it's
+
+0:05:45.1 --> 0:05:46.1
+specifically through
+
+0:05:46.1 --> 0:05:49.3
+zero-knowledge proofs as well. That's like a fair categor
+
+0:05:49.3 --> 0:05:52.1
+ization. Okay, so we'll get into that in a
+
+0:05:52.1 --> 0:05:56.4
+moment. And then you more recently came onto the team to
+
+0:05:56.4 --> 0:05:59.5
+work on the protocol side of things. I
+
+0:05:59.5 --> 0:06:03.6
+I guess now is a good time to maybe share that this will
+
+0:06:03.6 --> 0:06:04.6
+already be public knowledge,
+
+0:06:04.6 --> 0:06:07.6
+that you guys are developing a protocol based on this
+
+0:06:07.6 --> 0:06:10.8
+primitive or that uses this sort of more experimental
+
+0:06:10.8 --> 0:06:11.5
+primitive.
+
+0:06:12.2 --> 0:06:14.4
+How did you kind of get involved with the company?
+
+0:06:14.4 --> 0:06:18.7
+And so, yeah, a couple of months ago, I got on phone call
+
+0:06:18.7 --> 0:06:20.6
+with Misha and Scott.
+
+0:06:21.4 --> 0:06:27.4
+And I heard a bit about pipes, but then they gave me a
+
+0:06:27.4 --> 0:06:34.9
+better overview of look what we have, look what we can
+
+0:06:34.9 --> 0:06:35.7
+build with.
+
+0:06:35.7 --> 0:06:41.4
+And then we also talked about values and visions and what M
+
+0:06:41.4 --> 0:06:46.6
+isha mentioned, which really resonated with me, is we want
+
+0:06:46.6 --> 0:06:49.6
+to build on Bitcoin without changing Bitcoin.
+
+0:06:50.1 --> 0:06:51.9
+This is the key mission.
+
+0:06:52.2 --> 0:06:54.6
+Yeah, the base level is very, very good.
+
+0:06:54.9 --> 0:06:56.0
+Let's not touch it.
+
+0:06:56.4 --> 0:06:58.0
+Let's build something great above it.
+
+0:06:58.1 --> 0:07:01.4
+And now we finally have witness encryption, which allows us
+
+0:07:01.4 --> 0:07:02.5
+to do that.
+
+0:07:02.5 --> 0:07:05.6
+And I was like, okay, let's talk.
+
+0:07:07.3 --> 0:07:11.2
+Were you familiar with witness encryption before this?
+
+0:07:11.6 --> 0:07:13.0
+I heard it.
+
+0:07:13.3 --> 0:07:13.5
+Okay.
+
+0:07:13.9 --> 0:07:16.4
+Not very closely, but I definitely heard it.
+
+0:07:16.6 --> 0:07:22.8
+because it was in the air as this unachievable holy grail
+
+0:07:22.8 --> 0:07:23.8
+for a while.
+
+0:07:24.8 --> 0:07:25.0
+And yeah.
+
+0:07:25.5 --> 0:07:25.6
+Yeah.
+
+0:07:25.7 --> 0:07:29.1
+And this is, of course, sort of the new moon math crypt
+
+0:07:29.1 --> 0:07:29.8
+ography
+
+0:07:29.8 --> 0:07:33.1
+that you're hopefully making practical for perhaps the
+
+0:07:33.1 --> 0:07:33.9
+first time.
+
+0:07:33.9 --> 0:07:35.6
+But it sounds like for many, many years,
+
+0:07:35.6 --> 0:07:38.6
+you would say this has been an area of cryptographic
+
+0:07:38.6 --> 0:07:40.1
+interest, research.
+
+0:07:40.3 --> 0:07:43.2
+I mean, like, when did you first get interested in witness
+
+0:07:43.2 --> 0:07:44.2
+encryption?
+
+0:07:45.1 --> 0:07:46.8
+Honestly, like, I don't know.
+
+0:07:47.0 --> 0:07:49.5
+kind of it's kind of it's kind of interesting like back in
+
+0:07:49.5 --> 0:07:51.2
+2020 i do remember looking at
+
+0:07:51.2 --> 0:07:54.5
+one of those repos of one of the guys who helps us actually
+
+0:07:54.5 --> 0:07:57.4
+it's it's brent i was looking at one
+
+0:07:57.4 --> 0:08:00.2
+of his repos which kind of he and you know kind of the
+
+0:08:00.2 --> 0:08:02.7
+place he was working at at a time they did
+
+0:08:02.7 --> 0:08:05.1
+it because of the darpa contract like back in the day it
+
+0:08:05.1 --> 0:08:07.0
+was like a darpa level research stuff you
+
+0:08:07.0 --> 0:08:10.6
+know and i was looking at that repo and i was like okay
+
+0:08:10.6 --> 0:08:13.3
+maybe maybe one day like maybe one day
+
+0:08:13.3 --> 0:08:16.3
+we'll come to that. It's going to be cool. Like six years
+
+0:08:16.3 --> 0:08:19.3
+later, I'm finding myself doing exactly
+
+0:08:19.3 --> 0:08:22.7
+this. So you've been kind of looking into like whether or
+
+0:08:22.7 --> 0:08:24.9
+not this is possible. Is there something
+
+0:08:24.9 --> 0:08:28.1
+that could make this possible? And this is, of course, the
+
+0:08:28.1 --> 0:08:29.8
+cryptography that makes covenants
+
+0:08:29.8 --> 0:08:33.4
+functional on Bitcoin. So really quickly, do you want to
+
+0:08:33.4 --> 0:08:35.9
+give a quick definition of what witness
+
+0:08:35.9 --> 0:08:38.9
+encryption is and why it makes quote unquote covenants on
+
+0:08:38.9 --> 0:08:41.0
+Bitcoin possible without a soft fork?
+
+0:08:41.0 --> 0:08:42.7
+So let's talk about that, right?
+
+0:08:42.8 --> 0:08:44.1
+Like what witness encryption is.
+
+0:08:44.4 --> 0:08:46.4
+Witness encryption is a type of encryption scheme
+
+0:08:46.4 --> 0:08:48.0
+which allows you to decrypt a secret
+
+0:08:48.0 --> 0:08:53.2
+conditioned upon the satisfaction of a proof
+
+0:08:53.2 --> 0:08:54.1
+of a certain computation
+
+0:08:54.1 --> 0:08:57.7
+or upon certain computation,
+
+0:08:58.0 --> 0:08:59.2
+upon executing certain computation.
+
+0:08:59.8 --> 0:09:02.6
+So basically, if a certain computation is correct,
+
+0:09:02.6 --> 0:09:05.4
+it becomes the key that unlocks
+
+0:09:05.4 --> 0:09:07.7
+essentially a private key
+
+0:09:07.7 --> 0:09:11.2
+and thus effectively creating conditioned transactions.
+
+0:09:11.5 --> 0:09:15.8
+And without actually executing computation, without proving
+
+0:09:15.8 --> 0:09:19.4
+the compute, it's not possible to extract that key from the
+
+0:09:19.4 --> 0:09:20.5
+ciphertext.
+
+0:09:21.0 --> 0:09:26.7
+This way, you're enforcing cryptographically that whatever
+
+0:09:26.7 --> 0:09:31.0
+a person claims to anybody, like to Bitcoin or one, for
+
+0:09:31.0 --> 0:09:34.0
+example, or to just another person, whatever, it actually
+
+0:09:34.0 --> 0:09:34.7
+happened.
+
+0:09:35.1 --> 0:09:37.5
+And this is where the zero-knowledge proof piece comes into
+
+0:09:37.5 --> 0:09:38.0
+play?
+
+0:09:38.0 --> 0:09:38.1
+Exactly.
+
+0:09:38.1 --> 0:09:41.8
+I was going to say, how would you describe the relationship
+
+0:09:41.8 --> 0:09:44.1
+between witness encryption and zero knowledge proofs?
+
+0:09:44.3 --> 0:09:47.7
+Okay, so long story short, witness encryption for quite a
+
+0:09:47.7 --> 0:09:49.9
+long time, and honestly from the very beginning, was not
+
+0:09:49.9 --> 0:09:51.5
+really related to it.
+
+0:09:51.9 --> 0:09:55.5
+It was supposed to be based upon some definition of a
+
+0:09:55.5 --> 0:09:58.9
+circuit, some definition of how do you define computation,
+
+0:09:58.9 --> 0:09:59.4
+right?
+
+0:09:59.7 --> 0:10:02.8
+And people were for quite a long time building it exactly
+
+0:10:02.8 --> 0:10:05.8
+this way, that you just got to arithmeticize the
+
+0:10:05.8 --> 0:10:07.2
+computation, for example,
+
+0:10:07.2 --> 0:10:10.3
+like express it as some kind of circuit, express it in some
+
+0:10:10.3 --> 0:10:13.7
+way, like more often in a binary circuit,
+
+0:10:13.7 --> 0:10:16.6
+right? Then you gotta, well, what you gotta do, you gotta
+
+0:10:16.6 --> 0:10:18.2
+somehow construct a scheme which will
+
+0:10:18.2 --> 0:10:21.9
+decrypt it upon this. The thing is, like, you know, kind of
+
+0:10:21.9 --> 0:10:24.3
+because of, I would say maybe recent
+
+0:10:24.3 --> 0:10:27.5
+developments around proof systems in general, it became
+
+0:10:27.5 --> 0:10:30.0
+possible and it became quite a common and
+
+0:10:30.0 --> 0:10:33.1
+more or less maybe even obvious trick to try to instead of
+
+0:10:33.1 --> 0:10:35.3
+actually expressing the whole computation
+
+0:10:35.3 --> 0:10:39.0
+you want to decrypt upon the completion of,
+
+0:10:39.5 --> 0:10:41.2
+to try to express it with,
+
+0:10:41.4 --> 0:10:43.1
+instead of just plain circuit
+
+0:10:43.1 --> 0:10:44.8
+or like plain straightforward computation,
+
+0:10:45.3 --> 0:10:46.1
+with a ZKP.
+
+0:10:46.5 --> 0:10:49.6
+Effectively using ZKPs as a method
+
+0:10:49.6 --> 0:10:50.9
+of compressing this compute
+
+0:10:50.9 --> 0:10:54.8
+and via this effectively trying to reduce the cost
+
+0:10:54.8 --> 0:10:57.2
+of what it takes to decrypt the ciphertext
+
+0:10:57.2 --> 0:10:58.4
+on the witness encryption side.
+
+0:10:58.4 --> 0:11:00.1
+So in theory, witness encryption
+
+0:11:00.1 --> 0:11:03.5
+is just the ability of like using any kind of answer
+
+0:11:03.5 --> 0:11:06.5
+to some computation as effectively a decryption key.
+
+0:11:07.1 --> 0:11:10.2
+But in this context, you're using zero-knowledge proofs
+
+0:11:10.2 --> 0:11:12.2
+because they help with compression, basically,
+
+0:11:12.3 --> 0:11:14.4
+and they make the computation smaller,
+
+0:11:14.9 --> 0:11:17.8
+which my understanding was a big part of the problem
+
+0:11:17.8 --> 0:11:20.6
+with witness encryption in the past
+
+0:11:20.6 --> 0:11:23.2
+was that it was just like way, way, way, way too big.
+
+0:11:23.7 --> 0:11:25.5
+Can you share a little bit about that
+
+0:11:25.5 --> 0:11:29.5
+and kind of why witness encryption was deemed impractical
+
+0:11:29.5 --> 0:11:30.4
+prior to this?
+
+0:11:30.9 --> 0:11:33.2
+So long story short, I would say witness encryption
+
+0:11:33.2 --> 0:11:37.0
+in general since Sancham Gorg kind of introduced it,
+
+0:11:37.1 --> 0:11:39.8
+well, more than a decade ago, I would say,
+
+0:11:40.2 --> 0:11:42.3
+it was, you know, the problem was, yes,
+
+0:11:42.4 --> 0:11:45.8
+primarily that it was a very kind of novel thing.
+
+0:11:46.1 --> 0:11:47.5
+It's still a very novel thing.
+
+0:11:47.9 --> 0:11:51.0
+And all the known constructions
+
+0:11:51.0 --> 0:11:52.6
+which implement this kind of property,
+
+0:11:52.6 --> 0:11:54.3
+which implement this kind of, you know, thing,
+
+0:11:54.8 --> 0:11:58.0
+they were, you know, in the realms of exabytes
+
+0:11:58.0 --> 0:12:00.8
+or like the ciphertext was in the realm of exabytes
+
+0:12:00.8 --> 0:12:02.8
+or the compute required was whatever,
+
+0:12:02.9 --> 0:12:05.2
+was requiring, I don't know,
+
+0:12:05.7 --> 0:12:07.5
+like type two civilization
+
+0:12:07.5 --> 0:12:08.6
+or whatever the hell, you know?
+
+0:12:09.8 --> 0:12:11.3
+Computers the size of the moon
+
+0:12:11.3 --> 0:12:13.4
+needed to execute this computation
+
+0:12:13.4 --> 0:12:14.1
+in the past.
+
+0:12:14.7 --> 0:12:16.1
+And to be fair,
+
+0:12:16.5 --> 0:12:19.6
+what we're thinking about currently
+
+0:12:19.6 --> 0:12:20.6
+and what we're kind of proposing
+
+0:12:20.6 --> 0:12:21.7
+to use for pipes
+
+0:12:21.7 --> 0:12:23.0
+and for emulating governance
+
+0:12:23.0 --> 0:12:28.5
+still is maybe a little bit too expensive
+
+0:12:28.5 --> 0:12:29.9
+by like consumer measurements.
+
+0:12:30.4 --> 0:12:33.0
+Like the paper we published recently
+
+0:12:33.0 --> 0:12:37.1
+several months ago, kind of gets us in the realm of like,
+
+0:12:37.1 --> 0:12:39.3
+what about 300 something terabytes,
+
+0:12:39.5 --> 0:12:43.0
+340 terabytes per ciphertext. This is the last optimization
+
+0:12:43.0 --> 0:12:44.3
+, right? Because you guys have gone
+
+0:12:44.3 --> 0:12:47.9
+through several sizing optimizations since the first pipes
+
+0:12:47.9 --> 0:12:50.0
+paper, whenever that came out.
+
+0:12:50.1 --> 0:12:52.6
+Yes, absolutely. But I mean, it's not like the latest one,
+
+0:12:52.6 --> 0:12:54.1
+but it's the latest public one.
+
+0:12:54.6 --> 0:12:57.7
+Okay. Yeah, like those ones which are not public. Yeah,
+
+0:12:57.7 --> 0:12:59.5
+those ones which are not public. I mean,
+
+0:12:59.5 --> 0:13:01.8
+by the time this episode goes live, I think
+
+0:13:01.8 --> 0:13:04.0
+it will be kind of maybe coincidentally
+
+0:13:04.0 --> 0:13:05.5
+around the same time, but anyway.
+
+0:13:06.4 --> 0:13:07.7
+Are you going to publish that information
+
+0:13:07.7 --> 0:13:09.6
+the same time you put out the protocol? Will there be
+
+0:13:09.6 --> 0:13:11.6
+one big paper that includes the
+
+0:13:11.6 --> 0:13:13.5
+latest optimization? No, there's going to be
+
+0:13:13.5 --> 0:13:15.5
+several of them, but we'll schedule
+
+0:13:15.5 --> 0:13:16.1
+them properly.
+
+0:13:17.0 --> 0:13:19.6
+We'll schedule them properly. People are getting a little
+
+0:13:19.6 --> 0:13:21.2
+behind-the-scenes look into our
+
+0:13:21.2 --> 0:13:22.2
+timing here.
+
+0:13:23.4 --> 0:13:25.4
+And the thing
+
+0:13:25.4 --> 0:13:27.0
+is, the thing which
+
+0:13:27.0 --> 0:13:29.5
+for the recently published
+
+0:13:29.5 --> 0:13:32.4
+paper, we have hosted Open Challenges. These Open Chall
+
+0:13:32.4 --> 0:13:33.8
+enges brought us, you know, several
+
+0:13:33.8 --> 0:13:36.9
+security research people, several cryptography people who
+
+0:13:36.9 --> 0:13:38.6
+were interested in kind of, you
+
+0:13:38.6 --> 0:13:40.7
+know, trying to attack the scheme. They got the break, we
+
+0:13:40.7 --> 0:13:41.8
+got the patch, they got the
+
+0:13:41.8 --> 0:13:44.1
+break, we got the patch, you know, this kind of, you know,
+
+0:13:44.1 --> 0:13:45.6
+defend, like, you know, attack
+
+0:13:45.6 --> 0:13:48.2
+and defend game, kind of a classic thing you've got to host
+
+0:13:48.2 --> 0:13:49.6
+for each new, you've got to host
+
+0:13:49.6 --> 0:13:51.8
+and you've got to do for each new thing, for each new crypt
+
+0:13:51.8 --> 0:13:54.3
+ography scheme. So, and effectively
+
+0:13:54.3 --> 0:13:56.6
+the paper which we have like kind of in the works right now
+
+0:13:56.6 --> 0:13:57.8
+, the construction we have
+
+0:13:57.8 --> 0:14:01.3
+works right now is something which will kind of bring the c
+
+0:14:01.3 --> 0:14:03.5
+iphertext down in like the most i would
+
+0:14:03.5 --> 0:14:07.8
+say aggressive case to about four terabytes which is like
+
+0:14:07.8 --> 0:14:10.4
+per i mean per circuit of one kind of
+
+0:14:10.4 --> 0:14:14.0
+garuda-alike verifier like you know garuda-alike true
+
+0:14:14.0 --> 0:14:17.1
+system verifier which you know kind of gets
+
+0:14:17.1 --> 0:14:20.9
+us in the realm of like maybe something consumer related or
+
+0:14:20.9 --> 0:14:23.6
+like consumer friendly already like
+
+0:14:23.6 --> 0:14:26.6
+it's feasible. Like maybe it won't always be used, but for
+
+0:14:26.6 --> 0:14:28.5
+really large transactions or really
+
+0:14:28.5 --> 0:14:31.4
+valuable transactions, you might want to use this because
+
+0:14:31.4 --> 0:14:33.5
+it, in theory, would be more trustless than
+
+0:14:33.5 --> 0:14:35.8
+other options. It's interesting because this does sound,
+
+0:14:35.8 --> 0:14:37.3
+and we'll talk about this, and I want to go
+
+0:14:37.3 --> 0:14:40.2
+down this rabbit hole right now, but it does kind of sound
+
+0:14:40.2 --> 0:14:42.8
+similar to, you know, kind of the story
+
+0:14:42.8 --> 0:14:46.2
+of how we saw BVM, for instance, evolve, right? You know,
+
+0:14:46.2 --> 0:14:48.5
+there's sort of slow but steady kind of
+
+0:14:48.5 --> 0:14:50.9
+cryptographic and other breakthroughs that, you know,
+
+0:14:50.9 --> 0:14:52.9
+potentially optimize the sizing issues over
+
+0:14:52.9 --> 0:14:56.4
+time until it becomes practical or usable. So we'll chat
+
+0:14:56.4 --> 0:14:59.9
+more about that. You mentioned this
+
+0:14:59.9 --> 0:15:04.3
+sort of like, you know, defend and break, defend and break.
+
+0:15:04.3 --> 0:15:06.7
+This is sort of like leading me. I
+
+0:15:06.7 --> 0:15:09.0
+actually want to go earlier in the story and make sure I
+
+0:15:09.0 --> 0:15:11.6
+get like the full scope. But so for Pipes
+
+0:15:11.6 --> 0:15:14.5
+V1, you were using, you weren't even using witness
+
+0:15:14.5 --> 0:15:16.8
+encryption. You were using a totally different
+
+0:15:16.8 --> 0:15:20.2
+type of, well, not totally different, but a different type
+
+0:15:20.2 --> 0:15:22.1
+of cryptography. Can you share
+
+0:15:22.1 --> 0:15:26.5
+a little bit about just the story of the very first Pipes v
+
+0:15:26.5 --> 0:15:28.4
+1 paper. And it does, it kind of
+
+0:15:28.4 --> 0:15:31.9
+reminds me of like the first BitVM paper or something. Like
+
+0:15:31.9 --> 0:15:33.7
+it was a very similar track,
+
+0:15:33.9 --> 0:15:36.2
+you know, as Pipes the New BitVM. Robin will kill me for
+
+0:15:36.2 --> 0:15:39.6
+saying that, but forgive me, Robin.
+
+0:15:40.7 --> 0:15:44.1
+But let's just, I would like to kind of hear the story.
+
+0:15:44.1 --> 0:15:46.9
+Maybe we should even start with,
+
+0:15:46.9 --> 0:15:50.1
+you know, why did you write this paper? Like how did this,
+
+0:15:50.1 --> 0:15:52.0
+what were you previously working on?
+
+0:15:52.2 --> 0:15:55.4
+You know, like, what is the origin story of how Pipes v1
+
+0:15:55.4 --> 0:15:56.4
+came to be?
+
+0:15:56.6 --> 0:15:57.3
+Yeah, okay.
+
+0:15:57.5 --> 0:16:00.9
+So, okay, let's maybe unpack this a little bit, right?
+
+0:16:01.3 --> 0:16:02.6
+So, yes, it's true.
+
+0:16:02.9 --> 0:16:05.9
+Pipes v1, which we kind of first published around October
+
+0:16:05.9 --> 0:16:06.8
+2024,
+
+0:16:07.5 --> 0:16:10.2
+it was kind of actually in the works for a while as well.
+
+0:16:10.8 --> 0:16:13.6
+But honestly, you know, kind of I just was focused on a
+
+0:16:13.6 --> 0:16:16.0
+little bit kind of different things before that.
+
+0:16:16.1 --> 0:16:18.3
+You were working mostly in the Ethereum ecosystem, right?
+
+0:16:18.4 --> 0:16:18.7
+Yes.
+
+0:16:19.0 --> 0:16:20.7
+On zero-knowledge proofs?
+
+0:16:20.7 --> 0:16:22.6
+Yes, there was a lot of stuff I've done there.
+
+0:16:22.8 --> 0:16:26.0
+There was this thing called NIL Foundation.
+
+0:16:26.2 --> 0:16:29.8
+It was kind of focusing on ZKP research in general.
+
+0:16:29.8 --> 0:16:33.4
+And we kind of found that at a time, the most impactful
+
+0:16:33.4 --> 0:16:36.5
+application of it was to try to improve Ethereum with what
+
+0:16:36.5 --> 0:16:38.6
+we have in our hands, effectively.
+
+0:16:39.1 --> 0:16:41.4
+So there was a lot of interesting stuff going on there.
+
+0:16:41.7 --> 0:16:41.8
+Okay.
+
+0:16:42.0 --> 0:16:43.4
+And what are we talking about?
+
+0:16:43.5 --> 0:16:44.7
+Like 2022, 2023?
+
+0:16:45.4 --> 0:16:48.6
+We're talking about the time period from 2018 to 2024, I
+
+0:16:48.6 --> 0:16:49.4
+would say.
+
+0:16:49.4 --> 0:16:51.8
+Oh, that's a long period of time that you were doing this.
+
+0:16:51.9 --> 0:16:52.1
+Okay.
+
+0:16:52.1 --> 0:16:55.1
+So we effectively developed kind of our own stack, kind of
+
+0:16:55.1 --> 0:16:58.3
+our own proof system, a lot of, you know, a lot of circuit
+
+0:16:58.3 --> 0:17:00.9
+compilers, you know, a lot of tooling around it.
+
+0:17:01.0 --> 0:17:03.3
+There was kind of the whole effort, I would say, in the
+
+0:17:03.3 --> 0:17:06.4
+late stage, nearly around 2025 already, when kind of, you
+
+0:17:06.4 --> 0:17:08.4
+know, I switched my focus on Bitcoin.
+
+0:17:09.0 --> 0:17:11.1
+There was the whole effort to kind of try to bring sharding
+
+0:17:11.1 --> 0:17:14.0
+back to Ethereum via all this without touching Ethereum as
+
+0:17:14.0 --> 0:17:16.2
+well, which is kind of also interesting.
+
+0:17:16.8 --> 0:17:18.5
+But that's, you know, separate effort.
+
+0:17:18.7 --> 0:17:20.7
+And honestly, I wasn't kind of really participating in it
+
+0:17:20.7 --> 0:17:21.0
+anymore.
+
+0:17:21.2 --> 0:17:23.3
+So it's like a separate thing.
+
+0:17:23.6 --> 0:17:24.0
+Why Bitcoin?
+
+0:17:24.2 --> 0:17:27.5
+Why come to Bitcoin slash maybe come back to Bitcoin?
+
+0:17:27.6 --> 0:17:27.9
+I'm not sure.
+
+0:17:27.9 --> 0:17:31.8
+Yeah, it's a coming back story effectively because like,
+
+0:17:31.8 --> 0:17:34.8
+you know, a lot of us kind of left or like maybe started
+
+0:17:34.8 --> 0:17:38.0
+thinking about kind of doing something else around crypto
+
+0:17:38.0 --> 0:17:41.4
+besides kind of Bitcoin around 2016 because of block size
+
+0:17:41.4 --> 0:17:41.8
+wars.
+
+0:17:41.8 --> 0:17:46.4
+And, you know, when idealists kind of won and the practical
+
+0:17:46.4 --> 0:17:50.4
+people were like, OK, well, yeah, we've got to do something
+
+0:17:50.4 --> 0:17:51.2
+with this.
+
+0:17:51.3 --> 0:17:53.0
+It's an interesting way to describe that.
+
+0:17:53.7 --> 0:17:55.1
+That's a choice of words.
+
+0:17:55.8 --> 0:17:58.1
+May have made a different word choice.
+
+0:17:58.8 --> 0:18:00.2
+Yeah, OK. I'm sorry, guys.
+
+0:18:02.0 --> 0:18:04.1
+It's not bad. Actually, it turned out to be great.
+
+0:18:04.3 --> 0:18:07.0
+You agree with the idealist these days. You're an ossify
+
+0:18:07.0 --> 0:18:07.8
+now person.
+
+0:18:08.1 --> 0:18:10.5
+You both are ossify now people now, officially.
+
+0:18:10.5 --> 0:18:12.7
+Absolutely. Okay, so we'll put that aside.
+
+0:18:12.7 --> 0:18:14.2
+It's a coming back story. I'm telling you, it's a coming
+
+0:18:14.2 --> 0:18:14.7
+back story.
+
+0:18:14.7 --> 0:18:16.5
+It's a coming back story. You're full in. You're back to
+
+0:18:16.5 --> 0:18:17.6
+Bitcoin, 100%.
+
+0:18:17.6 --> 0:18:18.2
+It's a coming back story.
+
+0:18:18.4 --> 0:18:21.1
+Okay, so why at this time, I mean, what was it?
+
+0:18:21.1 --> 0:18:23.3
+This was like, I mean, this was probably like Bitcoin
+
+0:18:23.3 --> 0:18:24.5
+season two vibes, right?
+
+0:18:24.6 --> 0:18:27.5
+Like this was like the ordinals, stuff was happening and
+
+0:18:27.5 --> 0:18:28.8
+people cared about Bitcoin.
+
+0:18:28.9 --> 0:18:31.8
+Again, if you lived in the Ethereum land or like what was
+
+0:18:31.8 --> 0:18:34.2
+the, what brought you back to Bitcoin?
+
+0:18:34.3 --> 0:18:34.9
+I won't guess.
+
+0:18:35.3 --> 0:18:37.6
+Actually, I wouldn't say that it was like really connected
+
+0:18:37.6 --> 0:18:40.3
+with what you call Bitcoin season, season two, right?
+
+0:18:40.3 --> 0:18:43.7
+It's more about it was more about it was more about like
+
+0:18:43.7 --> 0:18:46.7
+where like what what is the most high impactful thing we
+
+0:18:46.7 --> 0:18:49.3
+can do like with everything we've built around Ethereum.
+
+0:18:49.3 --> 0:18:52.0
+Like what is what is the only thing around crypto which
+
+0:18:52.0 --> 0:18:55.1
+effectively, you know, is still very much unaffected by all
+
+0:18:55.1 --> 0:18:57.3
+the recent stuff which has happened.
+
+0:18:57.3 --> 0:19:01.6
+And, you know, it's it's it's it's it's Bitcoin. And like,
+
+0:19:01.6 --> 0:19:03.5
+you know, thinking about this, you know, thinking to
+
+0:19:03.5 --> 0:19:05.9
+thinking about this, it turns out that actually you can do
+
+0:19:05.9 --> 0:19:07.3
+quite a lot of stuff valuable.
+
+0:19:07.3 --> 0:19:10.3
+When they're really honest with themselves, Bitcoin is the
+
+0:19:10.3 --> 0:19:11.6
+thing that matters.
+
+0:19:11.7 --> 0:19:12.0
+No, I'm kidding.
+
+0:19:14.0 --> 0:19:14.8
+Here we are.
+
+0:19:15.0 --> 0:19:15.8
+Here we are.
+
+0:19:15.9 --> 0:19:16.4
+Here we are.
+
+0:19:16.5 --> 0:19:17.1
+It's true.
+
+0:19:17.3 --> 0:19:17.7
+It's true.
+
+0:19:17.9 --> 0:19:18.2
+It's true.
+
+0:19:18.3 --> 0:19:18.6
+It's true.
+
+0:19:18.9 --> 0:19:21.5
+So you were like, okay, Bitcoin is the meaningful thing to
+
+0:19:21.5 --> 0:19:22.1
+work on.
+
+0:19:22.2 --> 0:19:24.2
+And maybe there are actually interesting problems to work
+
+0:19:24.2 --> 0:19:24.9
+on in Bitcoin.
+
+0:19:25.1 --> 0:19:27.6
+I mean, there is actually a lot of interesting problems to
+
+0:19:27.6 --> 0:19:28.6
+work on in Bitcoin.
+
+0:19:28.6 --> 0:19:31.3
+Because as I said, it's like, it turns out that by the time
+
+0:19:31.3 --> 0:19:34.5
+, by 2024, it turned out to be that Bitcoin is the most una
+
+0:19:34.5 --> 0:19:37.2
+ffected thing by, you know, by all of the recent kind of
+
+0:19:37.2 --> 0:19:39.4
+proof system development, etc, etc.
+
+0:19:40.1 --> 0:19:42.7
+Meaning like there was the farthest to go, like in terms of
+
+0:19:42.7 --> 0:19:46.3
+like what, like pushing Bitcoin forward, there was like the
+
+0:19:46.3 --> 0:19:48.4
+most movement to have happen?
+
+0:19:48.4 --> 0:19:52.5
+There was like, it's kind of there is kind of, it's kind of
+
+0:19:52.5 --> 0:19:55.3
+there is the most value you can, it's kind of the most
+
+0:19:55.3 --> 0:19:57.2
+value you can bring to the ecosystem.
+
+0:19:57.4 --> 0:19:58.6
+You can bring to the protocol.
+
+0:19:58.8 --> 0:20:00.8
+You can bring to, you know, to folks with.
+
+0:20:00.9 --> 0:20:01.0
+Right.
+
+0:20:01.0 --> 0:20:03.0
+Like if you can make covenants happen on Bitcoin, you've
+
+0:20:03.0 --> 0:20:04.2
+changed the world kind of thing.
+
+0:20:04.3 --> 0:20:05.6
+That would be interesting.
+
+0:20:06.1 --> 0:20:06.6
+I mean, yeah.
+
+0:20:07.6 --> 0:20:08.4
+That would be interesting.
+
+0:20:09.1 --> 0:20:10.2
+That would be interesting.
+
+0:20:11.7 --> 0:20:13.4
+It's not about like, you know, kind of change the world or
+
+0:20:13.4 --> 0:20:14.2
+whatever.
+
+0:20:14.5 --> 0:20:16.6
+It's just, it's just fun thing to do.
+
+0:20:16.6 --> 0:20:17.5
+Super fun.
+
+0:20:17.8 --> 0:20:19.5
+It's just Covenants without a soft fork.
+
+0:20:19.8 --> 0:20:20.7
+Let's figure it out.
+
+0:20:20.8 --> 0:20:21.3
+Super fun.
+
+0:20:21.8 --> 0:20:25.1
+There's kind of this whole separate thesis about like why,
+
+0:20:25.1 --> 0:20:27.0
+et cetera, et cetera, but maybe it's a topic for us.
+
+0:20:27.0 --> 0:20:29.4
+Were you looking for a use case for witness encryption or
+
+0:20:29.4 --> 0:20:32.0
+were you looking for a solution to Covenants on Bitcoin?
+
+0:20:32.0 --> 0:20:33.9
+I was looking for a solution for Covenants on Bitcoin.
+
+0:20:34.5 --> 0:20:36.5
+Witness encryption and functional encryption and like pipes
+
+0:20:36.5 --> 0:20:39.3
+V1, V2, et cetera, et cetera, is just kind of, you know,
+
+0:20:39.3 --> 0:20:39.8
+what fits.
+
+0:20:40.2 --> 0:20:40.6
+What fit.
+
+0:20:40.6 --> 0:20:43.5
+Okay, so then how did you come to this aha moment, that
+
+0:20:43.5 --> 0:20:45.7
+functional or witness encryption, which very few people
+
+0:20:45.7 --> 0:20:49.0
+were thinking about or like even like deeply analyzing it
+
+0:20:49.0 --> 0:20:50.5
+all, it sounds like.
+
+0:20:50.6 --> 0:20:53.0
+How did you come to this conclusion that this could be a
+
+0:20:53.0 --> 0:20:54.6
+fit for Bitcoin covenants?
+
+0:20:55.1 --> 0:20:57.9
+Well, actually, it's like because of all of our kind of
+
+0:20:57.9 --> 0:21:01.7
+Ethereum endeavors, like NIL, LIDA, all the other stuff,
+
+0:21:01.7 --> 0:21:02.4
+right?
+
+0:21:02.8 --> 0:21:05.1
+There was kind of this, you know, understanding that, all
+
+0:21:05.1 --> 0:21:07.6
+right, fine, we finally can, you know, we finally can
+
+0:21:07.6 --> 0:21:09.4
+compress compute into Ethereum.
+
+0:21:09.4 --> 0:21:12.5
+We can compress compute into like all the other kind of,
+
+0:21:12.5 --> 0:21:14.0
+you know, protocols that are on the market.
+
+0:21:15.3 --> 0:21:17.8
+The thing is, can we compress compute into Bitcoin?
+
+0:21:18.3 --> 0:21:19.4
+Turns out that not.
+
+0:21:19.6 --> 0:21:22.1
+And at a time, there was quite a lot of research about it.
+
+0:21:22.2 --> 0:21:24.4
+Like, can we actually implement a verifier in Bitcoin
+
+0:21:24.4 --> 0:21:24.9
+script?
+
+0:21:25.1 --> 0:21:27.8
+This was like the height of Vivian mania, basically, at
+
+0:21:27.8 --> 0:21:28.6
+this point.
+
+0:21:28.9 --> 0:21:29.6
+Effectively, yes.
+
+0:21:29.8 --> 0:21:33.2
+Like kind of Robin dedicated a lot of time and effort to it
+
+0:21:33.2 --> 0:21:33.6
+.
+
+0:21:33.6 --> 0:21:35.9
+And he made like a very significant progress towards that.
+
+0:21:35.9 --> 0:21:39.0
+Like we were given the opportunity to at least somehow do
+
+0:21:39.0 --> 0:21:39.6
+that.
+
+0:21:39.9 --> 0:21:42.2
+It's actually like, you know, a big, big thing.
+
+0:21:43.2 --> 0:21:46.8
+The, you know, the thing is, can we actually do this in
+
+0:21:46.8 --> 0:21:49.1
+like the way it's supposed to be done?
+
+0:21:49.5 --> 0:21:53.1
+Single transaction, pessimistic, you know, without challeng
+
+0:21:53.1 --> 0:21:55.9
+ers, without like capital lockups requirements.
+
+0:21:56.4 --> 0:21:59.2
+Yeah, like operator set, all of that stuff, stuff, stuff,
+
+0:21:59.2 --> 0:22:01.0
+you know, which is, it works.
+
+0:22:01.0 --> 0:22:03.4
+But like, it's a little bit, you know, maybe not the end
+
+0:22:03.4 --> 0:22:04.4
+game, you know.
+
+0:22:04.6 --> 0:22:06.0
+It doesn't feel like the end game.
+
+0:22:06.4 --> 0:22:08.6
+So can we do it somehow else, somehow better?
+
+0:22:09.6 --> 0:22:10.0
+Yes.
+
+0:22:10.4 --> 0:22:13.1
+I mean, turns out that yes, if we had functional encryption
+
+0:22:13.1 --> 0:22:14.2
+or witness encryption.
+
+0:22:15.1 --> 0:22:17.6
+So would you say that this sort of I'm going to just pull
+
+0:22:17.6 --> 0:22:20.0
+out this word because I think it's important to note.
+
+0:22:20.0 --> 0:22:22.9
+Would you say this distinction between having an optimistic
+
+0:22:22.9 --> 0:22:25.6
+kind of bridging mechanism versus a pessimistic bridging
+
+0:22:25.6 --> 0:22:28.6
+mechanism was like the key thing that you were trying to
+
+0:22:28.6 --> 0:22:29.9
+the key not to crack?
+
+0:22:30.1 --> 0:22:32.2
+Like, I want to figure out how to do bridging pessim
+
+0:22:32.2 --> 0:22:34.2
+istically instead of optimistically.
+
+0:22:34.6 --> 0:22:36.2
+It's not only about bridging.
+
+0:22:37.7 --> 0:22:39.1
+It's not only about bridging.
+
+0:22:39.2 --> 0:22:41.2
+Of course, bridging is like a good application of all of
+
+0:22:41.2 --> 0:22:41.6
+this.
+
+0:22:41.8 --> 0:22:44.1
+I mean, it's like, it's people, people think about this.
+
+0:22:44.1 --> 0:22:46.8
+People want to like see Bitcoin to like thrive within other
+
+0:22:46.8 --> 0:22:47.4
+ecosystems.
+
+0:22:47.6 --> 0:22:49.8
+People want to see Bitcoin used, collateralized, all that
+
+0:22:49.8 --> 0:22:50.6
+stuff, stuff, stuff, right?
+
+0:22:51.2 --> 0:22:53.3
+The thing is, it's not about bridging.
+
+0:22:53.4 --> 0:22:58.3
+It's about, it's about, are we like, it's about, is it
+
+0:22:58.3 --> 0:23:00.8
+really all Bitcoin L1 can do?
+
+0:23:01.0 --> 0:23:01.7
+Like, really?
+
+0:23:02.2 --> 0:23:02.9
+That's it?
+
+0:23:03.2 --> 0:23:05.7
+That's all what the great Bitcoin L1 can do?
+
+0:23:06.2 --> 0:23:07.9
+The great Bitcoin L1.
+
+0:23:08.0 --> 0:23:08.8
+Yeah, really?
+
+0:23:09.4 --> 0:23:11.2
+I mean, it does have a killer application.
+
+0:23:12.0 --> 0:23:12.9
+Yeah, absolutely.
+
+0:23:13.1 --> 0:23:14.9
+But like, is that really it?
+
+0:23:15.1 --> 0:23:17.0
+But it feels that it can do more.
+
+0:23:17.3 --> 0:23:17.5
+Yeah.
+
+0:23:18.1 --> 0:23:23.3
+And there is something about optimistic structures that it
+
+0:23:23.3 --> 0:23:26.6
+feels like almost there, but no cigar.
+
+0:23:26.6 --> 0:23:27.8
+You're just like...
+
+0:23:27.8 --> 0:23:29.2
+So close with the optimistic.
+
+0:23:29.9 --> 0:23:31.3
+So close, but...
+
+0:23:31.3 --> 0:23:33.3
+But like, let's see if we can close the gap.
+
+0:23:33.3 --> 0:23:36.2
+Yeah. Can we actually push it to the end game?
+
+0:23:36.2 --> 0:23:39.8
+Okay. So you have this deep, deep insight that either
+
+0:23:39.8 --> 0:23:42.4
+witness encryption or functional encryption could
+
+0:23:42.4 --> 0:23:46.2
+potentially close this gap and create not just pessimistic
+
+0:23:46.2 --> 0:23:49.0
+bridges, but covenants that could be used for various use
+
+0:23:49.0 --> 0:23:51.6
+cases, which we'll talk about, I think, in a little bit
+
+0:23:51.6 --> 0:23:52.4
+more depth.
+
+0:23:54.0 --> 0:23:56.9
+Pipes v1 used functional encryption and then were now using
+
+0:23:56.9 --> 0:23:58.7
+witness encryption.
+
+0:23:59.5 --> 0:24:01.5
+What's the difference between functional encryption and
+
+0:24:01.5 --> 0:24:02.2
+witness encryption?
+
+0:24:02.4 --> 0:24:05.2
+And why did you kind of switch from functional encryption
+
+0:24:05.2 --> 0:24:07.0
+and PIPES-V1 into witness encryption?
+
+0:24:07.4 --> 0:24:08.5
+Okay, let's talk about that.
+
+0:24:08.6 --> 0:24:10.7
+Like maybe a little bit of reminder, witness encryption is
+
+0:24:10.7 --> 0:24:14.2
+when you're able to decrypt some cipher text upon the
+
+0:24:14.2 --> 0:24:17.6
+completion of some computation and only upon the completion
+
+0:24:17.6 --> 0:24:18.6
+of some computation.
+
+0:24:18.6 --> 0:24:21.3
+It means like if you do basically some computation
+
+0:24:21.3 --> 0:24:24.1
+correctly, you are able to decrypt a private key.
+
+0:24:24.4 --> 0:24:26.6
+Only if you do some computation correctly, you're able to
+
+0:24:26.6 --> 0:24:27.8
+decrypt a private key.
+
+0:24:28.0 --> 0:24:30.5
+Functional encryption generalizes this a little bit, and it
+
+0:24:30.5 --> 0:24:33.2
+allows to decrypt not just like, you know, a private key or
+
+0:24:33.2 --> 0:24:36.9
+like a ciphertext or whatever, but a result of computation
+
+0:24:36.9 --> 0:24:40.1
+of some function over the ciphertext.
+
+0:24:40.3 --> 0:24:43.8
+Which means, speaking kind of in application terms, if you
+
+0:24:43.8 --> 0:24:47.5
+make this some function to embody, for example, a sign-in
+
+0:24:47.5 --> 0:24:50.6
+function, you can actually decrypt not just a private key,
+
+0:24:50.6 --> 0:24:53.2
+but a signature done with a private key, which you still
+
+0:24:53.2 --> 0:24:54.1
+never learn.
+
+0:24:54.8 --> 0:24:58.1
+Why is it so important to be able to decrypt a full
+
+0:24:58.1 --> 0:25:00.0
+signature versus a private key?
+
+0:25:00.1 --> 0:25:01.3
+Like, why does that matter?
+
+0:25:01.4 --> 0:25:03.6
+Like, what are the implications of that in terms of how
+
+0:25:03.6 --> 0:25:04.4
+Bitcoin is used?
+
+0:25:04.7 --> 0:25:04.8
+Yeah.
+
+0:25:05.1 --> 0:25:05.4
+Okay.
+
+0:25:05.6 --> 0:25:07.0
+So let's talk about that, right?
+
+0:25:07.5 --> 0:25:11.7
+There is, you know, kind of like this kind of separation
+
+0:25:11.7 --> 0:25:15.3
+between kind of pipes v1 and pipes v2 created actually a,
+
+0:25:15.3 --> 0:25:18.3
+you know, maybe like a distinction between what kind of co
+
+0:25:18.3 --> 0:25:21.6
+venants there are, what kind of upcodes there are, which
+
+0:25:21.6 --> 0:25:24.1
+effects, which side effects and which immediate primary
+
+0:25:24.1 --> 0:25:24.6
+effects.
+
+0:25:24.6 --> 0:25:28.0
+they have on the state or the transaction behavior or
+
+0:25:28.0 --> 0:25:28.4
+whatever.
+
+0:25:29.0 --> 0:25:30.9
+And it actually created two categories.
+
+0:25:31.1 --> 0:25:35.0
+It created categories of, as we call it, pre-covenants and
+
+0:25:35.0 --> 0:25:37.3
+post-covenants, which has
+
+0:25:37.3 --> 0:25:38.3
+not been a thing.
+
+0:25:38.8 --> 0:25:45.5
+And covenants are usually implied that you can fix the
+
+0:25:45.5 --> 0:25:50.3
+transaction structure or you can
+
+0:25:50.3 --> 0:25:53.5
+you know, kind of influence the transaction structure
+
+0:25:53.5 --> 0:25:57.4
+of whatever happens after you submit your transaction
+
+0:25:57.4 --> 0:25:59.2
+with like some Bitcoin script in it.
+
+0:26:00.0 --> 0:26:02.1
+Okay, so if you're able to execute,
+
+0:26:02.3 --> 0:26:04.3
+if you're able to decrypt a private key,
+
+0:26:04.4 --> 0:26:06.2
+then you can do pre-covenants.
+
+0:26:06.3 --> 0:26:06.5
+Yes.
+
+0:26:06.7 --> 0:26:10.5
+And if you're able to basically unveil a full signature
+
+0:26:10.5 --> 0:26:12.9
+and execute a full signature based on this magic
+
+0:26:12.9 --> 0:26:13.7
+computation,
+
+0:26:14.1 --> 0:26:16.7
+then you can execute post-covenants.
+
+0:26:16.7 --> 0:26:17.0
+Yes.
+
+0:26:17.6 --> 0:26:19.9
+For the Bitcoiners who may not be familiar,
+
+0:26:20.2 --> 0:26:22.6
+What is the difference between pre and post covenants?
+
+0:26:22.8 --> 0:26:24.2
+Yes, let's talk about that.
+
+0:26:24.7 --> 0:26:28.7
+Pre covenants allow you to condition upon some computation
+
+0:26:28.7 --> 0:26:31.4
+what's going to happen right now with the transaction you
+
+0:26:31.4 --> 0:26:32.0
+'re submitting.
+
+0:26:32.4 --> 0:26:33.8
+Can you give an example of that?
+
+0:26:34.9 --> 0:26:35.2
+OpVault.
+
+0:26:35.8 --> 0:26:36.2
+OpVault.
+
+0:26:36.4 --> 0:26:36.7
+Okay.
+
+0:26:36.7 --> 0:26:38.0
+OpVault is a good example of that.
+
+0:26:38.3 --> 0:26:41.8
+You can either withdraw from OpVault or you cannot.
+
+0:26:41.9 --> 0:26:43.0
+It's a binary outcome.
+
+0:26:43.2 --> 0:26:43.4
+Right.
+
+0:26:43.4 --> 0:26:45.9
+Like right now in this moment, I have the option to do it
+
+0:26:45.9 --> 0:26:46.4
+or not.
+
+0:26:46.4 --> 0:26:47.1
+Zero or one.
+
+0:26:47.3 --> 0:26:47.6
+Yes.
+
+0:26:47.8 --> 0:26:48.0
+Yes.
+
+0:26:48.0 --> 0:26:50.4
+And it's enforceable upon certain computation.
+
+0:26:50.8 --> 0:26:53.5
+Okay, binary outcome is a key term here, right?
+
+0:26:53.6 --> 0:26:56.5
+I think you taught me that in my homework session with you.
+
+0:26:56.7 --> 0:27:00.4
+Okay, zero or one, yes or true, true or false, that kind of
+
+0:27:00.4 --> 0:27:01.0
+covenant.
+
+0:27:01.0 --> 0:27:04.9
+Yeah, and the post-covenants, what we call post-covenants,
+
+0:27:04.9 --> 0:27:08.8
+is effectively what maybe many people imply what covenants
+
+0:27:08.8 --> 0:27:10.5
+are, but in fact it is a distinction.
+
+0:27:10.7 --> 0:27:13.9
+So post-covenants are, a good example of that is CTV.
+
+0:27:14.7 --> 0:27:17.1
+Like CTV is a good example of that because it allows you to
+
+0:27:17.1 --> 0:27:20.5
+enforce the transaction structure, enforce the script you
+
+0:27:20.5 --> 0:27:25.1
+want to execute after certain computation happened.
+
+0:27:25.1 --> 0:27:28.9
+Okay. And so would you give like an example of like, other
+
+0:27:28.9 --> 0:27:32.6
+than just CTV, like an example of like a use for that
+
+0:27:32.6 --> 0:27:33.4
+Bitcoin?
+
+0:27:33.8 --> 0:27:36.8
+Like when you would need to use that where like a pre-co
+
+0:27:36.8 --> 0:27:39.7
+venant yes or no situation wouldn't work?
+
+0:27:40.1 --> 0:27:40.5
+Okay.
+
+0:27:41.3 --> 0:27:49.4
+So like a very simple example, I think, is we have this and
+
+0:27:49.4 --> 0:27:53.8
+then if you show me the witness, I don't want to give you
+
+0:27:53.8 --> 0:27:55.0
+the private key.
+
+0:27:55.3 --> 0:27:59.4
+I just want to give you a signed transaction that you can
+
+0:27:59.4 --> 0:28:01.2
+send to Misha.
+
+0:28:01.6 --> 0:28:04.8
+So I don't want to give you the full power to do anything
+
+0:28:04.8 --> 0:28:06.9
+with the public key.
+
+0:28:07.0 --> 0:28:08.7
+I don't want to give you the full private key.
+
+0:28:08.8 --> 0:28:12.3
+I want to have some control over what you can do.
+
+0:28:12.3 --> 0:28:15.8
+And now we're circling back into why the distinction really
+
+0:28:15.8 --> 0:28:18.5
+does boil down to, is it revelation of a private key or
+
+0:28:18.5 --> 0:28:19.6
+revelation of a signature?
+
+0:28:19.8 --> 0:28:20.0
+Yes.
+
+0:28:20.4 --> 0:28:20.8
+Got it.
+
+0:28:21.0 --> 0:28:21.3
+Okay.
+
+0:28:21.4 --> 0:28:22.0
+Makes sense.
+
+0:28:22.6 --> 0:28:22.8
+Okay.
+
+0:28:23.0 --> 0:28:27.0
+So the original Pipes v1 paper, you were attempting to
+
+0:28:27.0 --> 0:28:31.0
+figure out how you could use pipes to reveal signatures,
+
+0:28:31.0 --> 0:28:32.6
+not private keys.
+
+0:28:33.5 --> 0:28:35.8
+And that required functional encryption, which is a little
+
+0:28:35.8 --> 0:28:37.0
+bit more elaborate.
+
+0:28:37.4 --> 0:28:39.1
+And it sounds like bigger size.
+
+0:28:39.2 --> 0:28:39.6
+Much more elaborate.
+
+0:28:39.8 --> 0:28:40.5
+Much more elaborate.
+
+0:28:40.5 --> 0:28:41.3
+Much more elaborate.
+
+0:28:42.3 --> 0:28:47.0
+Okay. Okay. So how, first of all, how was that paper
+
+0:28:47.0 --> 0:28:50.2
+received? Was that just like, I assume that was just a
+
+0:28:50.2 --> 0:28:53.0
+theoretical, like kind of like hypothetical, maybe this
+
+0:28:53.0 --> 0:28:53.8
+could work.
+
+0:28:53.8 --> 0:28:54.1
+It was a hip shot.
+
+0:28:54.4 --> 0:28:55.2
+It was a hip shot.
+
+0:28:55.2 --> 0:28:57.4
+It was an idea, basically, written down.
+
+0:28:57.5 --> 0:28:58.3
+It could work this way.
+
+0:28:58.7 --> 0:28:59.5
+It could work this way.
+
+0:28:59.6 --> 0:29:00.4
+Yeah, it could work this way.
+
+0:29:00.7 --> 0:29:03.0
+Like Vivian One paper. It was like, it could work, in
+
+0:29:03.0 --> 0:29:03.4
+theory.
+
+0:29:03.4 --> 0:29:07.6
+Yeah, like there were some drafts of like how you could
+
+0:29:07.6 --> 0:29:10.7
+induce like, you know, some functional encryption scheme
+
+0:29:10.7 --> 0:29:12.8
+like with different properties for different settings,
+
+0:29:12.8 --> 0:29:14.9
+which could allow you to do this kind of stuff.
+
+0:29:15.4 --> 0:29:18.0
+But, you know, kind of, you know, one of the reasons, one
+
+0:29:18.0 --> 0:29:21.0
+of the reasons when we, you know, one of the reasons why we
+
+0:29:21.0 --> 0:29:24.1
+realized that we would need a V2 is because, you know, when
+
+0:29:24.1 --> 0:29:26.7
+we published a V1, it was received well.
+
+0:29:26.9 --> 0:29:28.3
+I mean, kind of people loved it.
+
+0:29:28.3 --> 0:29:29.6
+I mean, who wouldn't love it?
+
+0:29:29.8 --> 0:29:32.4
+Like it's, you know, you're coming out of blue and you're
+
+0:29:32.4 --> 0:29:34.2
+like, oh, you can actually do this.
+
+0:29:34.3 --> 0:29:35.2
+Like, wow, okay, cool.
+
+0:29:36.1 --> 0:29:37.1
+Covenants without a software.
+
+0:29:37.3 --> 0:29:37.8
+Who doesn't love that?
+
+0:29:38.1 --> 0:29:39.3
+Yeah, yeah, yeah.
+
+0:29:40.2 --> 0:29:42.0
+Like people loved it.
+
+0:29:42.4 --> 0:29:45.7
+The thing is we were like, okay, well, we kind of, you know
+
+0:29:45.7 --> 0:29:47.9
+, publish stuff and like people loved it.
+
+0:29:47.9 --> 0:29:49.5
+So maybe we can actually try to do it.
+
+0:29:50.1 --> 0:29:52.7
+And that's, you know, kind of when caveats and like nuances
+
+0:29:52.7 --> 0:29:54.3
+started kind of appearing.
+
+0:29:54.3 --> 0:29:56.6
+We realized that kind of, you know, the approach with
+
+0:29:56.6 --> 0:30:00.0
+functional encryption kind of right now is possible for a
+
+0:30:00.0 --> 0:30:04.9
+fixed set of decryptors, which kind of diminishes the value
+
+0:30:04.9 --> 0:30:06.4
+of that a little bit.
+
+0:30:06.5 --> 0:30:10.1
+And it makes the covenant emulation mechanism similar to
+
+0:30:10.1 --> 0:30:13.6
+like just permission set something federations.
+
+0:30:14.0 --> 0:30:15.4
+I was going to say, let's break that down.
+
+0:30:15.5 --> 0:30:17.8
+Are you basically alluding to like some sort of trusted
+
+0:30:17.8 --> 0:30:19.7
+setup that would be required for this?
+
+0:30:19.8 --> 0:30:22.8
+Is that a good comp or what do you mean exactly?
+
+0:30:22.8 --> 0:30:26.0
+Not the trusted setup, but like a set of people which could
+
+0:30:26.0 --> 0:30:29.5
+have decrypted the ciphertext to reveal the signature would
+
+0:30:29.5 --> 0:30:33.4
+have been required to be predefined in the very beginning.
+
+0:30:33.7 --> 0:30:34.0
+Okay.
+
+0:30:34.2 --> 0:30:36.5
+So like not a trusted setup, but it's kind of a similar
+
+0:30:36.5 --> 0:30:39.2
+idea where like in advance of setting this thing up, you
+
+0:30:39.2 --> 0:30:41.9
+have like a bunch of people who basically could access this
+
+0:30:41.9 --> 0:30:42.6
+thing.
+
+0:30:42.7 --> 0:30:43.4
+Yes, yes, yes, yes.
+
+0:30:43.4 --> 0:30:46.1
+Which kind of diminishes the value of this a little bit.
+
+0:30:46.7 --> 0:30:46.9
+Totally.
+
+0:30:47.3 --> 0:30:47.7
+Yeah.
+
+0:30:47.9 --> 0:30:50.8
+So we were like, okay, well, can we do it for an indefinite
+
+0:30:50.8 --> 0:30:51.9
+set of decryptors?
+
+0:30:52.4 --> 0:30:54.0
+for just anybody who has the witness?
+
+0:30:54.6 --> 0:30:57.4
+And the answer was, well, maybe a little bit too early for
+
+0:30:57.4 --> 0:30:57.6
+that.
+
+0:30:57.9 --> 0:31:01.1
+And we got us thought, you know, it is too early for that.
+
+0:31:02.0 --> 0:31:04.0
+Because of the size of these? Why?
+
+0:31:04.2 --> 0:31:05.7
+What made it too early for that?
+
+0:31:05.7 --> 0:31:12.1
+I mean, it kind of was, you know, a known, maybe a fact,
+
+0:31:12.2 --> 0:31:14.3
+and maybe a pretty famous fact, right?
+
+0:31:14.4 --> 0:31:16.5
+Like, you know, kind of functional encryption is a very
+
+0:31:16.5 --> 0:31:18.2
+kind of complicated topic in general.
+
+0:31:18.4 --> 0:31:21.0
+There is actually a paper which says that functional
+
+0:31:21.0 --> 0:31:22.9
+encryption is equivalent to I/O.
+
+0:31:22.9 --> 0:31:27.5
+So having functional encryption means having I/O, which...
+
+0:31:27.5 --> 0:31:30.1
+There's a whole other ball of wax that we can get into that
+
+0:31:30.1 --> 0:31:31.8
+I bet you 95% of the people
+
+0:31:31.8 --> 0:31:34.6
+watching this don't really know how to define.
+
+0:31:34.6 --> 0:31:38.4
+So, and it's kind of, you know, both of these things, which
+
+0:31:38.4 --> 0:31:40.1
+means it puts both of these
+
+0:31:40.1 --> 0:31:45.7
+things in like the realm of, you know, like, you know, holy
+
+0:31:45.7 --> 0:31:47.0
+grail things.
+
+0:31:47.0 --> 0:31:50.6
+And for an indefinite set of decryptors, you actually
+
+0:31:50.6 --> 0:31:55.7
+needed to induce that kind of FE, which allowed for it and
+
+0:31:55.7 --> 0:31:57.8
+which was equivalent to IO.
+
+0:31:59.1 --> 0:32:01.9
+So we were like, okay, how can we actually make this work
+
+0:32:01.9 --> 0:32:06.2
+instead of trying to solve whatever the Holy Grail problems
+
+0:32:06.2 --> 0:32:06.6
+?
+
+0:32:07.2 --> 0:32:10.4
+And was the core issue of trying to solve the Holy Grail,
+
+0:32:10.4 --> 0:32:12.5
+what is the problem with IO?
+
+0:32:12.7 --> 0:32:15.0
+What is the problem with these core Holy Grail issues?
+
+0:32:15.0 --> 0:32:16.9
+Why is this so difficult?
+
+0:32:17.0 --> 0:32:19.2
+Why is this such an insane project?
+
+0:32:19.5 --> 0:32:20.8
+Okay, let's talk about that.
+
+0:32:21.0 --> 0:32:24.2
+So all this holy grail stuff, like indistinguishable obfusc
+
+0:32:24.2 --> 0:32:27.3
+ation, like functional encryption, it's all like for an inde
+
+0:32:27.3 --> 0:32:30.8
+finite set of decryptors, for like just, you know, arbitrary
+
+0:32:30.8 --> 0:32:32.2
+set of decryptors, right?
+
+0:32:32.2 --> 0:32:33.5
+Like not predefined one.
+
+0:32:33.5 --> 0:32:37.8
+It requires you to effectively hide the data you want to
+
+0:32:37.8 --> 0:32:40.7
+decrypt inside of a description of a computation, which
+
+0:32:40.7 --> 0:32:44.3
+means it's kind of you got to make it harder for a
+
+0:32:44.3 --> 0:32:48.3
+malicious attacker to go through all of the description of
+
+0:32:48.3 --> 0:32:52.0
+the computation than it would have been for him to just
+
+0:32:52.0 --> 0:32:55.8
+brute force the inputs and outputs of this kind of black
+
+0:32:55.8 --> 0:32:56.6
+box.
+
+0:32:56.8 --> 0:33:02.3
+which kind of intuitively results in kind of the idea that
+
+0:33:02.3 --> 0:33:04.2
+the size of this,
+
+0:33:04.3 --> 0:33:06.5
+you know, kind of ciphertext or the amount of computation
+
+0:33:06.5 --> 0:33:08.1
+you got to do to even decrypt it,
+
+0:33:08.1 --> 0:33:11.0
+honestly, is just too large for our age.
+
+0:33:11.3 --> 0:33:11.7
+Okay.
+
+0:33:12.6 --> 0:33:15.6
+Maybe in 100 years or like maybe in whatever, maybe 20
+
+0:33:15.6 --> 0:33:16.3
+years.
+
+0:33:16.3 --> 0:33:19.0
+Is it like an issue of just like computers and just not
+
+0:33:19.0 --> 0:33:20.4
+being able to handle it?
+
+0:33:20.6 --> 0:33:22.8
+Like what is the true limitation?
+
+0:33:23.4 --> 0:33:25.7
+the compute you need is too much,
+
+0:33:26.0 --> 0:33:29.0
+or the size of a ciphertext is like the realms of exabytes.
+
+0:33:29.9 --> 0:33:31.7
+So who, like, pointed this out to you,
+
+0:33:31.7 --> 0:33:33.1
+or did you just kind of figure out, like,
+
+0:33:33.1 --> 0:33:34.6
+okay, now that we're trying to make this practical,
+
+0:33:34.8 --> 0:33:36.6
+we realize that this is just not going to work?
+
+0:33:36.9 --> 0:33:38.2
+It's not about pointing out.
+
+0:33:38.4 --> 0:33:40.0
+It's like, it was known,
+
+0:33:40.0 --> 0:33:43.2
+but, like, we hoped that there was a way we could,
+
+0:33:43.2 --> 0:33:45.4
+there was a way we could make this work
+
+0:33:45.4 --> 0:33:48.3
+with a limited set of, with a limited set of decryptors,
+
+0:33:48.5 --> 0:33:51.4
+in terms of, like, if there is value,
+
+0:33:51.4 --> 0:33:53.7
+if there is a valuable thing to do with limited set of dec
+
+0:33:53.7 --> 0:33:54.1
+ryptors.
+
+0:33:54.7 --> 0:33:56.4
+And sure, there are things to do there.
+
+0:33:56.4 --> 0:34:00.0
+But like, it's not, again, it's, it's, it's, it again puts
+
+0:34:00.0 --> 0:34:02.4
+the whole thing into the category of like,
+
+0:34:02.6 --> 0:34:05.3
+almost but not there, which we have explicitly tried to
+
+0:34:05.3 --> 0:34:08.2
+like, you know, kind of to, to, to, to tackle.
+
+0:34:08.4 --> 0:34:10.9
+You came to the conclusion that the limited set of decrypt
+
+0:34:10.9 --> 0:34:11.6
+ors tradeoff,
+
+0:34:11.7 --> 0:34:14.0
+like wasn't really worth moving forward with.
+
+0:34:14.3 --> 0:34:14.7
+Okay.
+
+0:34:14.8 --> 0:34:17.9
+And so then from there was the sort of next obvious, like
+
+0:34:17.9 --> 0:34:19.1
+design choice.
+
+0:34:19.2 --> 0:34:21.2
+okay, I guess we move to witness encryption, which is less
+
+0:34:21.2 --> 0:34:22.0
+crazy math.
+
+0:34:22.3 --> 0:34:22.5
+Yes.
+
+0:34:22.7 --> 0:34:23.7
+Less crazy computation.
+
+0:34:24.0 --> 0:34:27.4
+It's still crazy because it's still pretty crazy because
+
+0:34:27.4 --> 0:34:30.1
+there is a paper which says that witness encryption is
+
+0:34:30.1 --> 0:34:31.5
+actually null IO.
+
+0:34:32.0 --> 0:34:35.3
+It's IO for binary functions, for functions with binary
+
+0:34:35.3 --> 0:34:36.3
+outcomes.
+
+0:34:36.7 --> 0:34:37.7
+And it's kind of equivalent.
+
+0:34:37.7 --> 0:34:41.5
+But this kind of, you know, the reduction of the size of
+
+0:34:41.5 --> 0:34:45.6
+the outcome of this thing is what makes it, you know, is
+
+0:34:45.6 --> 0:34:49.0
+what makes it at least, you know, kind of, at least is what
+
+0:34:49.0 --> 0:34:52.6
+makes the hope to, you know, to make witness encryption
+
+0:34:52.6 --> 0:34:56.0
+work, to not to disappear, I would say, which makes it kind
+
+0:34:56.0 --> 0:34:58.2
+of, which keeps it on the table.
+
+0:34:58.9 --> 0:34:59.0
+Okay.
+
+0:34:59.6 --> 0:35:02.3
+And so this was Pypesv2, essentially.
+
+0:35:02.4 --> 0:35:02.7
+Yes.
+
+0:35:02.7 --> 0:35:05.5
+Pypesv2 was essentially the move from functional encryption
+
+0:35:05.5 --> 0:35:07.4
+to witness encryption, ultimately.
+
+0:35:07.4 --> 0:35:10.5
+Were there other notable changes or was that the main thing
+
+0:35:10.5 --> 0:35:11.1
+with Pipes V2?
+
+0:35:11.1 --> 0:35:12.2
+That was the primary thing.
+
+0:35:12.3 --> 0:35:14.9
+Because we realized that for some kind of the most high
+
+0:35:14.9 --> 0:35:17.7
+impactful cases, which the most interesting cases I would
+
+0:35:17.7 --> 0:35:21.8
+say on Bitcoin, it's enough to have witness encryption.
+
+0:35:22.3 --> 0:35:25.0
+And it also allows us to cut the costs or cut the cost of
+
+0:35:25.0 --> 0:35:28.2
+computation or the size of our ciphertext you need to
+
+0:35:28.2 --> 0:35:31.9
+actually make this conditional decryption idea work.
+
+0:35:32.5 --> 0:35:35.3
+And why do you think you came to, I mean, why do you come
+
+0:35:35.3 --> 0:35:37.8
+to the conclusion that this is, quote, enough if you can
+
+0:35:37.8 --> 0:35:41.6
+only do pre-covenants with this type of encryption?
+
+0:35:42.1 --> 0:35:44.7
+The thing is, it's actually, the thing is, I mean, of
+
+0:35:44.7 --> 0:35:48.0
+course, ideally, you would like to have post-covenants as
+
+0:35:48.0 --> 0:35:48.6
+well.
+
+0:35:49.0 --> 0:35:51.4
+And, well, maybe in some amount of years, we will come to
+
+0:35:51.4 --> 0:35:51.8
+that.
+
+0:35:52.3 --> 0:35:55.4
+Like, let's not promise there, you know.
+
+0:35:55.4 --> 0:35:58.2
+There are developments on, like, different sides, you know,
+
+0:35:58.2 --> 0:36:00.2
+et cetera, but let's not promise anything.
+
+0:36:00.9 --> 0:36:01.7
+That's the thing.
+
+0:36:02.2 --> 0:36:06.8
+But in the same time, what, you know, what people usually
+
+0:36:06.8 --> 0:36:10.2
+end up doing with, like, what are those several kind of,
+
+0:36:10.2 --> 0:36:12.4
+you know, the most high impactful use cases people do with
+
+0:36:12.4 --> 0:36:13.2
+their Bitcoin?
+
+0:36:13.7 --> 0:36:15.6
+First of all, they collateralize their Bitcoin.
+
+0:36:16.2 --> 0:36:18.3
+What collateral, like, what does collateralization of their
+
+0:36:18.3 --> 0:36:20.0
+, like, of people's Bitcoin means?
+
+0:36:20.0 --> 0:36:22.5
+It means they're putting it somewhere, like, in the vault.
+
+0:36:23.4 --> 0:36:24.6
+Somewhere in the vault, effectively.
+
+0:36:25.1 --> 0:36:28.3
+Shared vault, isolated, like, one-to-one vault, whatever.
+
+0:36:28.6 --> 0:36:29.3
+Some kind of vault.
+
+0:36:30.0 --> 0:36:33.0
+Another thing is, for example, I mean, again, privacy,
+
+0:36:33.0 --> 0:36:33.5
+right?
+
+0:36:33.8 --> 0:36:37.3
+Like trying to get privacy on Bitcoin,
+
+0:36:37.3 --> 0:36:39.6
+there are designs which allow to do this,
+
+0:36:39.8 --> 0:36:44.6
+but all of them require for Bitcoin to have vaults
+
+0:36:44.6 --> 0:36:47.4
+to achieve some kind of decent privacy set.
+
+0:36:47.7 --> 0:36:49.9
+So you could kind of dissolve the knowledge
+
+0:36:49.9 --> 0:36:52.2
+about which Bitcoin belongs to whom
+
+0:36:52.2 --> 0:36:55.4
+in this kind of privacy set, which is defined over vault.
+
+0:36:55.8 --> 0:36:59.4
+Which means we realize that the most high impactful thing,
+
+0:36:59.6 --> 0:37:01.7
+you know, for most impact full use cases right now,
+
+0:37:02.3 --> 0:37:04.4
+I mean, what you need is effectively vaults.
+
+0:37:04.6 --> 0:37:06.8
+And can you induce vaults with witness encryption?
+
+0:37:07.2 --> 0:37:07.8
+Yes, you can.
+
+0:37:08.8 --> 0:37:09.1
+Fair point.
+
+0:37:09.8 --> 0:37:11.6
+So you basically looked at the use cases
+
+0:37:11.6 --> 0:37:13.0
+and kind of boiled down like,
+
+0:37:13.1 --> 0:37:14.7
+what do we really, really, really need
+
+0:37:14.7 --> 0:37:15.6
+at the most bare bones
+
+0:37:15.6 --> 0:37:18.6
+to get all these full use cases on Bitcoin Layer 1?
+
+0:37:19.0 --> 0:37:21.1
+All right, guys, taking a quick moment
+
+0:37:21.1 --> 0:37:23.1
+to thank my new sponsors of the show.
+
+0:37:23.4 --> 0:37:25.9
+First off, the one and only Layer 2 Labs,
+
+0:37:26.0 --> 0:37:28.6
+pushing forward research and development of Drive Chains.
+
+0:37:29.2 --> 0:37:31.8
+Drive chains were first introduced as a soft fork proposal
+
+0:37:31.8 --> 0:37:34.7
+to Bitcoin, aka BIP300, BIP301.
+
+0:37:35.4 --> 0:37:38.2
+These BIPs essentially propose a bridging mechanism between
+
+0:37:38.2 --> 0:37:41.5
+Bitcoin and Layer 2s that are incentive-aligned with miners
+
+0:37:41.5 --> 0:37:41.6
+,
+
+0:37:41.8 --> 0:37:44.4
+and they've gotten a ton of attention over the last couple
+
+0:37:44.4 --> 0:37:45.2
+of years.
+
+0:37:45.6 --> 0:37:47.9
+If you're curious about how drive chains could work in
+
+0:37:47.9 --> 0:37:48.8
+practice, though,
+
+0:37:49.3 --> 0:37:52.1
+check out Layer2Labs.com and download their alternative
+
+0:37:52.1 --> 0:37:53.6
+frontend to Bitcoin Core.
+
+0:37:54.1 --> 0:37:56.2
+It lets you play with drive chains and see how they
+
+0:37:56.2 --> 0:37:57.8
+actually work in real life.
+
+0:37:57.8 --> 0:38:02.2
+I'd also like to introduce Hashi, an alternative primitive
+
+0:38:02.2 --> 0:38:05.2
+to traditional L2s that allows users to execute a wide
+
+0:38:05.2 --> 0:38:08.8
+range of Bitcoin DeFi activities without having to trust a
+
+0:38:08.8 --> 0:38:10.1
+federated bridge.
+
+0:38:10.8 --> 0:38:13.8
+With Hashi, Bitcoin is controlled by an MPC wallet that
+
+0:38:13.8 --> 0:38:17.2
+requires a quorum of proof of stake validators on the SUI
+
+0:38:17.2 --> 0:38:20.5
+network to execute Bitcoin transactions based on the
+
+0:38:20.5 --> 0:38:22.7
+validity of smart contracts.
+
+0:38:22.7 --> 0:38:26.4
+At least a third of the staking power of the SUI validators
+
+0:38:26.4 --> 0:38:30.1
+network is required to execute these MPC mint and redeem
+
+0:38:30.1 --> 0:38:33.3
+transactions, which is a substantive improvement in trust
+
+0:38:33.3 --> 0:38:37.0
+assumptions relative to other L2s or sidechain bridges.
+
+0:38:38.1 --> 0:38:40.7
+Hashi's commercial team is also stacked, including a crew
+
+0:38:40.7 --> 0:38:43.8
+of former builders from the crypto division of Meta.
+
+0:38:43.8 --> 0:38:46.7
+I think we're going to see a suite of super competitive
+
+0:38:46.7 --> 0:38:49.5
+Bitcoin DeFi products built with this protocol, so
+
+0:38:49.5 --> 0:38:52.7
+definitely check out the Hashi page on SUI.io if you're
+
+0:38:52.7 --> 0:38:53.4
+curious.
+
+0:38:54.2 --> 0:38:57.2
+Last but not least, shout out to Bitbox.
+
+0:38:57.6 --> 0:39:00.4
+Bitbox is one of the easiest and most simple to use Bitcoin
+
+0:39:00.4 --> 0:39:02.8
+hardware wallets on the market right now.
+
+0:39:02.8 --> 0:39:06.1
+If you have friends or family members that you want to make
+
+0:39:06.1 --> 0:39:08.0
+sure stay safe and use cold storage,
+
+0:39:08.2 --> 0:39:11.3
+but maybe they're not the most Bitcoin native people in the
+
+0:39:11.3 --> 0:39:14.3
+world, I highly recommend checking out Bitbox.
+
+0:39:14.5 --> 0:39:18.5
+They're completely open source, no compromises on security,
+
+0:39:18.5 --> 0:39:22.4
+but they're also super easy to use, really intuitive UX.
+
+0:39:22.7 --> 0:39:25.8
+Plus, you can use them with concierge multi-sig services
+
+0:39:25.8 --> 0:39:28.5
+like Unchained, which I'm personally a big fan of.
+
+0:39:28.5 --> 0:39:32.0
+If you want to check out their hardware wallets, go to bit
+
+0:39:32.0 --> 0:39:35.5
+box.swiss and use code BITCOINRAILS to get a discount.
+
+0:39:35.8 --> 0:39:37.2
+All right, back to the show.
+
+0:39:38.2 --> 0:39:39.8
+Pipes V2 is not the end of the road, though.
+
+0:39:41.3 --> 0:39:43.8
+There was, I think that, I mean, I actually, by the time
+
+0:39:43.8 --> 0:39:47.7
+this comes out, there should be already information about
+
+0:39:47.7 --> 0:39:50.6
+sort of the next iteration post Pipes V2.
+
+0:39:51.9 --> 0:39:56.8
+Well, there is, you know, kind of, it's maybe a little bit
+
+0:39:56.8 --> 0:39:58.9
+more complicated than, you know, kind of just the version
+
+0:39:58.9 --> 0:40:00.2
+of like pipes themselves.
+
+0:40:00.5 --> 0:40:03.1
+Because like pipes themselves is actually a thing, is like
+
+0:40:03.1 --> 0:40:05.8
+a concept which describes the application of witness
+
+0:40:05.8 --> 0:40:08.7
+encryption and like the whole setup process which you need
+
+0:40:08.7 --> 0:40:10.3
+to do to like encrypt this key.
+
+0:40:10.7 --> 0:40:11.7
+Who should do what?
+
+0:40:11.8 --> 0:40:14.0
+Is it, should it be done in MPC?
+
+0:40:14.2 --> 0:40:16.5
+What are the trust assumptions of all of this?
+
+0:40:16.8 --> 0:40:18.4
+Which kind of confidence you can induce, et cetera, et
+
+0:40:18.4 --> 0:40:19.3
+cetera, et cetera.
+
+0:40:19.4 --> 0:40:22.3
+It's more like, you know, Pipes V2 is a description of a
+
+0:40:22.3 --> 0:40:26.0
+concept of how witness encryption is valuable to Bitcoin.
+
+0:40:26.2 --> 0:40:29.9
+But did the scheme that you're using for witness encryption
+
+0:40:29.9 --> 0:40:31.6
+change at some point?
+
+0:40:31.7 --> 0:40:32.1
+Or did I?
+
+0:40:32.7 --> 0:40:32.8
+Okay.
+
+0:40:33.0 --> 0:40:33.3
+Yes.
+
+0:40:33.3 --> 0:40:34.9
+Do you want to share a little bit about that?
+
+0:40:35.2 --> 0:40:35.4
+Yes.
+
+0:40:35.4 --> 0:40:37.1
+Or is that in current evolution?
+
+0:40:37.2 --> 0:40:39.5
+I don't know where we are in chronological time and space,
+
+0:40:39.5 --> 0:40:39.9
+but.
+
+0:40:40.4 --> 0:40:41.7
+Yes, it evolves.
+
+0:40:41.9 --> 0:40:42.9
+It evolves over time.
+
+0:40:42.9 --> 0:40:46.8
+I mean, like the scheme we're using, like the underlying
+
+0:40:46.8 --> 0:40:48.0
+scheme we're using for
+
+0:40:48.0 --> 0:40:52.1
+PIPES V2 is effectively, you know, what we call ADP, Arith
+
+0:40:52.1 --> 0:40:53.4
+metical Fine Deterministic Programs,
+
+0:40:53.9 --> 0:40:57.8
+based with the subscription. It's a scheme which is based
+
+0:40:57.8 --> 0:41:01.0
+on the pretty obscure old paper of
+
+0:41:01.0 --> 0:41:04.5
+Bartusiak, Ishai, and, you know, kind of a bunch of other
+
+0:41:04.5 --> 0:41:07.7
+prominent researchers from like 2020,
+
+0:41:08.3 --> 0:41:13.1
+when they introduced the way to induce IO or witness
+
+0:41:13.1 --> 0:41:18.5
+encryption from, well, something similar to minrank problem
+
+0:41:18.5 --> 0:41:18.8
+.
+
+0:41:19.9 --> 0:41:23.3
+So AADP is connected to the minrank problem specifically,
+
+0:41:23.3 --> 0:41:26.5
+which is a hardness assumption, a cryptographic hardness
+
+0:41:26.5 --> 0:41:27.1
+assumption?
+
+0:41:27.2 --> 0:41:30.4
+It's not the hardness assumption, at least not in the
+
+0:41:30.4 --> 0:41:34.2
+current version, but it smells like it might end up there.
+
+0:41:34.9 --> 0:41:35.5
+Oh, we're not sure.
+
+0:41:35.5 --> 0:41:38.8
+Yes, we're still working on it. And, you know, kind of the
+
+0:41:38.8 --> 0:41:41.5
+security, the security we have right now is heuristic. Like
+
+0:41:41.5 --> 0:41:44.4
+the best we can do for it is we can just do a ton of crypto
+
+0:41:44.4 --> 0:41:47.9
+analysis, try to attack it as much as possible. Go, go,
+
+0:41:47.9 --> 0:41:50.6
+like talk to all of the people who can actually attack us
+
+0:41:50.6 --> 0:41:53.8
+like in the world. How many of those people exist? 200, 300
+
+0:41:53.8 --> 0:41:55.6
+? We can totally talk to 300 people.
+
+0:41:55.6 --> 0:41:57.6
+That's a very small number of people who can try to break
+
+0:41:57.6 --> 0:41:58.4
+this, basically.
+
+0:41:58.5 --> 0:42:00.6
+Yeah, we can totally talk to like 300 people.
+
+0:42:01.0 --> 0:42:03.5
+We just got to put it through all the chatbots, all these,
+
+0:42:03.5 --> 0:42:06.0
+whatever, you know, all this stuff to try to break it as
+
+0:42:06.0 --> 0:42:06.3
+well.
+
+0:42:06.7 --> 0:42:08.0
+And we got to host open challenges.
+
+0:42:08.2 --> 0:42:11.0
+We got to host, you know, hey, break us, give it an award
+
+0:42:11.0 --> 0:42:11.6
+for that.
+
+0:42:11.6 --> 0:42:14.1
+But this is essentially how you're testing these schemes.
+
+0:42:14.2 --> 0:42:16.7
+Because you're literally just like sending them out to 300
+
+0:42:16.7 --> 0:42:18.9
+cryptographers and just seeing who can break them.
+
+0:42:19.0 --> 0:42:19.6
+Yeah, exactly.
+
+0:42:19.9 --> 0:42:20.2
+Exactly.
+
+0:42:20.4 --> 0:42:24.0
+Is there concern about that in terms of just like, oh, wow,
+
+0:42:24.0 --> 0:42:26.5
+like, OK, this seems very experimental.
+
+0:42:27.1 --> 0:42:29.8
+You know, like these are brand, brand, brand new.
+
+0:42:30.8 --> 0:42:34.6
+Well, cryptographic schemes, it sounds like the Pipes v1
+
+0:42:34.6 --> 0:42:37.7
+scheme and the Pipes v2 first scheme were broken.
+
+0:42:38.0 --> 0:42:40.5
+And then that's why we're moving to AADP. Is that right?
+
+0:42:41.2 --> 0:42:42.6
+No, it's not broken.
+
+0:42:42.6 --> 0:42:46.7
+It's like, it's more, I mean, again, like Pipes v1 was just
+
+0:42:46.7 --> 0:42:50.9
+, you know, it was more about that you could do it kind of
+
+0:42:50.9 --> 0:42:53.9
+securely for a limited set of decryptors, or you could do
+
+0:42:53.9 --> 0:42:57.6
+it in a very bad way, maybe unsecurely for like unlimited
+
+0:42:57.6 --> 0:43:01.3
+amount of decryptors, which obviously is not a case.
+
+0:43:01.5 --> 0:43:04.8
+You cannot do anything which doesn't have any security
+
+0:43:04.8 --> 0:43:05.8
+guarantees.
+
+0:43:05.8 --> 0:43:08.7
+So it's almost like doing research around like a parameter
+
+0:43:08.7 --> 0:43:10.2
+set or something, right?
+
+0:43:10.3 --> 0:43:11.8
+I mean, is that a fair comparison?
+
+0:43:12.6 --> 0:43:13.2
+Somewhat close.
+
+0:43:13.4 --> 0:43:16.6
+Yeah, you're like trying to figure out what's actually
+
+0:43:16.6 --> 0:43:19.2
+needed to make, you know how to make this secure, but you
+
+0:43:19.2 --> 0:43:21.6
+'re trying to figure out like what kind of trade-offs you
+
+0:43:21.6 --> 0:43:24.0
+can make in terms of efficiency without compromising on
+
+0:43:24.0 --> 0:43:24.7
+security.
+
+0:43:24.9 --> 0:43:25.3
+Yes, yes.
+
+0:43:25.4 --> 0:43:27.8
+But this, to be, I mean, to be fair, it does sound like a
+
+0:43:27.8 --> 0:43:29.4
+fairly active area of research.
+
+0:43:29.5 --> 0:43:29.9
+Yes, it is.
+
+0:43:29.9 --> 0:43:31.2
+Very new, very experimental.
+
+0:43:31.7 --> 0:43:32.4
+It is, it is.
+
+0:43:32.4 --> 0:43:33.0
+It is, absolutely.
+
+0:43:33.1 --> 0:43:33.2
+It is.
+
+0:43:33.2 --> 0:43:34.4
+That's fair to say.
+
+0:43:34.4 --> 0:43:37.3
+And like regarding the hardness assumption is, I mean, just
+
+0:43:37.3 --> 0:43:40.5
+to be fair, we're working with, you know, we're working
+
+0:43:40.5 --> 0:43:43.9
+with quite, quite some research labs. I don't know if we
+
+0:43:43.9 --> 0:43:47.2
+should talk about this, but like, we were like, for example
+
+0:43:47.2 --> 0:43:50.2
+, working with one of the labs of like Sanjam Garg's with,
+
+0:43:50.2 --> 0:43:53.6
+with ARCA with, you know, I mean, yeah, with different,
+
+0:43:53.6 --> 0:43:56.7
+with different research people in terms of trying to get to
+
+0:43:56.7 --> 0:43:59.6
+that point when we can, you know, when we can either get a
+
+0:43:59.6 --> 0:44:03.1
+reduction to some kind of, you know, formal reduction to,
+
+0:44:03.1 --> 0:44:04.3
+you know, to
+
+0:44:04.3 --> 0:44:10.1
+a known hardness assumption, or either we should get to
+
+0:44:10.1 --> 0:44:12.3
+that point when we kind of just
+
+0:44:12.3 --> 0:44:15.1
+tried all the attacks there is, or like tried all the
+
+0:44:15.1 --> 0:44:17.4
+attacks we could come up with, tried
+
+0:44:17.4 --> 0:44:20.0
+all the attacks anybody could come up with, and that kind
+
+0:44:20.0 --> 0:44:21.5
+of becomes, you know, then the
+
+0:44:21.5 --> 0:44:23.7
+scheme kind of becomes the assumption itself because we
+
+0:44:23.7 --> 0:44:25.3
+simply just iterated through everybody
+
+0:44:25.3 --> 0:44:26.5
+who could ever break it.
+
+0:44:27.1 --> 0:44:30.7
+So if you, I'm going to just repeat back this language and
+
+0:44:30.7 --> 0:44:33.0
+make sure I'm hearing this correctly,
+
+0:44:33.0 --> 0:44:36.1
+You're hoping that the sort of latest version, AADP, quote
+
+0:44:36.1 --> 0:44:39.5
+unquote, reduces down to the min-rake assumption, which is
+
+0:44:39.5 --> 0:44:43.2
+like a known, presumed to be conservative cryptographic
+
+0:44:43.2 --> 0:44:44.2
+assumption.
+
+0:44:44.3 --> 0:44:45.2
+Is that accurate?
+
+0:44:45.4 --> 0:44:48.5
+It's not conservative, but it is a known one.
+
+0:44:48.6 --> 0:44:51.6
+It is a known one, and there are schemes which are built
+
+0:44:51.6 --> 0:44:52.4
+upon that.
+
+0:44:53.3 --> 0:44:55.7
+Are we hoping, I mean, we're working towards that.
+
+0:44:55.8 --> 0:44:58.1
+You know, it might require us to change the scheme, you
+
+0:44:58.1 --> 0:44:59.7
+know, kind of over and over again.
+
+0:45:00.0 --> 0:45:02.8
+It might require us to maybe iterate on it more.
+
+0:45:03.0 --> 0:45:06.1
+So yeah, there might or might not be a reduction to that.
+
+0:45:06.1 --> 0:45:10.1
+But like in any of these outcomes, like we'll try to make
+
+0:45:10.1 --> 0:45:12.7
+sure that, you know, it's kind of secure.
+
+0:45:13.2 --> 0:45:15.4
+In the previous versions, you literally just kind of like
+
+0:45:15.4 --> 0:45:17.9
+threw it out to the wolves and like pray it doesn't get
+
+0:45:17.9 --> 0:45:20.7
+broken. But if this is possible, if it's possible to
+
+0:45:20.7 --> 0:45:23.8
+actually reduce down to this conservative assumption, you
+
+0:45:23.8 --> 0:45:26.4
+can have more confidence that this will not be broken
+
+0:45:26.4 --> 0:45:27.4
+anytime soon.
+
+0:45:27.4 --> 0:45:30.2
+Yes. And when you say, you know, it's not conservative,
+
+0:45:30.2 --> 0:45:34.2
+like, where would you throw it relative to other known
+
+0:45:34.2 --> 0:45:35.5
+assumptions?
+
+0:45:36.2 --> 0:45:37.9
+Well, where would you rank it?
+
+0:45:38.2 --> 0:45:40.7
+Yeah, it's like, it's definitely, it's definitely more
+
+0:45:40.7 --> 0:45:43.3
+novel. It's definitely more experimental than, for example,
+
+0:45:43.3 --> 0:45:45.0
+like, I don't know, the D log hardness.
+
+0:45:45.2 --> 0:45:46.9
+Sure. Like elliptic curves.
+
+0:45:47.3 --> 0:45:49.6
+Yeah, or like factorization problem, like hardness or
+
+0:45:49.6 --> 0:45:52.7
+something else, right? It's definitely more novel than that
+
+0:45:52.7 --> 0:45:52.9
+.
+
+0:45:53.0 --> 0:45:56.1
+But it is at least something which is kind of known in the
+
+0:45:56.1 --> 0:45:56.8
+wider literature.
+
+0:45:57.1 --> 0:45:59.7
+And there is quite a lot of schemes based upon that.
+
+0:46:00.3 --> 0:46:01.4
+And there is quite a lot.
+
+0:46:01.4 --> 0:46:04.5
+Do you actively in production used schemes are based on
+
+0:46:04.5 --> 0:46:05.5
+this problem?
+
+0:46:05.8 --> 0:46:06.4
+There are ones.
+
+0:46:06.5 --> 0:46:07.3
+Yes, there are ones.
+
+0:46:07.4 --> 0:46:08.2
+I think there are ones.
+
+0:46:08.4 --> 0:46:10.8
+With like money behind them or with like reason why people
+
+0:46:10.8 --> 0:46:12.0
+might try to break them?
+
+0:46:12.2 --> 0:46:12.3
+I think so.
+
+0:46:12.4 --> 0:46:12.9
+I think so.
+
+0:46:13.1 --> 0:46:13.5
+I think so.
+
+0:46:13.6 --> 0:46:14.1
+I think so.
+
+0:46:14.2 --> 0:46:15.4
+I think there are ones.
+
+0:46:16.1 --> 0:46:16.9
+So, yeah.
+
+0:46:17.0 --> 0:46:19.5
+And like, you know, that kind of stuff.
+
+0:46:19.5 --> 0:46:23.2
+and you know the reason why people seek the reduction to
+
+0:46:23.2 --> 0:46:24.4
+like known hardness assumptions
+
+0:46:24.4 --> 0:46:26.6
+hardness assumptions is because a lot of people are using
+
+0:46:26.6 --> 0:46:27.9
+it is because there is a lot of crypto
+
+0:46:27.9 --> 0:46:30.2
+analysis behind them is because there is a lot of usage
+
+0:46:30.2 --> 0:46:32.0
+there is a lot kind of proven out track
+
+0:46:32.0 --> 0:46:34.8
+work track record of a certain you know kind of problem
+
+0:46:34.8 --> 0:46:36.9
+being hard like you know not known how to
+
+0:46:36.9 --> 0:46:40.4
+you know how to crack it open faster than you know infinity
+
+0:46:40.4 --> 0:46:42.6
+time of infinity amount of time right
+
+0:46:42.6 --> 0:46:47.5
+But it all also comes down to the fact that, you know, if
+
+0:46:47.5 --> 0:46:51.1
+there is a heuristic assumption, if there is a heuristic
+
+0:46:51.1 --> 0:46:53.3
+security which introduces some modification of that
+
+0:46:53.3 --> 0:46:57.3
+assumption, like it happened with LWE and evasive LWE,
+
+0:46:57.3 --> 0:47:02.0
+which is, you know, effectively the same thing would happen
+
+0:47:02.0 --> 0:47:03.8
+with LWE, you think.
+
+0:47:05.3 --> 0:47:08.5
+So I want to just share this quote with you really quickly.
+
+0:47:08.6 --> 0:47:11.5
+I got special permission from Robin Linus to share this
+
+0:47:11.5 --> 0:47:12.0
+quote.
+
+0:47:12.0 --> 0:47:18.0
+He said if they are able to get witness encryption down,
+
+0:47:18.0 --> 0:47:21.8
+basically like proven to reduce down to this min-rank
+
+0:47:21.8 --> 0:47:24.8
+assumption, it will be the greatest breakthrough in crypt
+
+0:47:24.8 --> 0:47:27.1
+ography since the advent of zero-knowledge proofs.
+
+0:47:27.2 --> 0:47:27.8
+That's what he said.
+
+0:47:28.9 --> 0:47:29.2
+Well...
+
+0:47:29.2 --> 0:47:30.0
+Do you agree with that?
+
+0:47:30.3 --> 0:47:33.6
+I mean, it's true, but like, we will see.
+
+0:47:34.0 --> 0:47:34.5
+We will see.
+
+0:47:34.7 --> 0:47:35.3
+We'll work it on it.
+
+0:47:35.3 --> 0:47:36.4
+It's true and we'll see.
+
+0:47:36.6 --> 0:47:37.7
+It's true and we'll see.
+
+0:47:38.1 --> 0:47:39.0
+We're working on it.
+
+0:47:39.3 --> 0:47:42.8
+Well, I will say bravo to you for even attempting such a
+
+0:47:42.8 --> 0:47:46.7
+feat that was that really shifted my perception of this
+
+0:47:46.7 --> 0:47:47.2
+project.
+
+0:47:47.5 --> 0:47:50.4
+So, yeah, I mean, I think even the effort is pretty
+
+0:47:50.4 --> 0:47:51.2
+impressive.
+
+0:47:52.7 --> 0:47:56.6
+So when did you guys decide that you were going to move?
+
+0:47:56.6 --> 0:47:58.7
+I mean, it sounds like, again, what we're talking about, we
+
+0:47:58.7 --> 0:48:00.0
+'re getting so nerdy right now.
+
+0:48:00.0 --> 0:48:01.4
+We're being such nerds, right?
+
+0:48:01.4 --> 0:48:04.3
+We're going this deep research lab, Alec Hinnett, the
+
+0:48:04.3 --> 0:48:07.6
+absolute ultimate, you know, research lab on this sort of
+
+0:48:07.6 --> 0:48:09.8
+like moon math, deep cryptography.
+
+0:48:10.7 --> 0:48:12.8
+But more recently, and you've probably by the time this
+
+0:48:12.8 --> 0:48:15.8
+comes out, just announced that you're going to actually be
+
+0:48:15.8 --> 0:48:18.5
+moving into the protocol development side of things.
+
+0:48:18.6 --> 0:48:22.3
+As we mentioned earlier, I'll let you share more about that
+
+0:48:22.3 --> 0:48:22.6
+.
+
+0:48:22.7 --> 0:48:23.8
+I have a bunch of questions for you.
+
+0:48:23.9 --> 0:48:27.3
+But as CEO, how did you decide that this was important?
+
+0:48:27.3 --> 0:48:30.2
+Like, why did you guys decide that you wanted to actually
+
+0:48:30.2 --> 0:48:33.1
+build a protocol rather than just being a research lab,
+
+0:48:33.1 --> 0:48:34.4
+which obviously you do very well?
+
+0:48:34.4 --> 0:48:38.4
+Well, it's like being a research lab. It's like, just like
+
+0:48:38.4 --> 0:48:41.6
+we spoke with Clara today, there is, you know, there is and
+
+0:48:41.6 --> 0:48:45.2
+there was and there's like, you know, cool ideas pop up all
+
+0:48:45.2 --> 0:48:48.6
+the time. And there is always like a special drawer, like
+
+0:48:48.6 --> 0:48:51.7
+in everybody's whatever closet, which you have effectively
+
+0:48:51.7 --> 0:48:54.9
+just a stack of like cool ideas, which, you know, just stay
+
+0:48:54.9 --> 0:48:57.7
+there without actually, you know, kind of impacting
+
+0:48:57.7 --> 0:48:58.6
+anything.
+
+0:48:58.8 --> 0:49:03.0
+So effectively that and the question was, well, okay, if we
+
+0:49:03.0 --> 0:49:05.8
+'re like, you know, if we're about to kind of, you know, do
+
+0:49:05.8 --> 0:49:09.9
+this kind of effort to try to like, you know, crack witness
+
+0:49:09.9 --> 0:49:13.2
+encryption, then we'd better just make it impactful, not
+
+0:49:13.2 --> 0:49:16.1
+just on the research side of things, but like, let's just
+
+0:49:16.1 --> 0:49:19.0
+make it impactful for like, the actual for like the actual
+
+0:49:19.0 --> 0:49:19.8
+Bitcoin.
+
+0:49:20.2 --> 0:49:22.3
+If we're going to crack witness encryption, let's use it.
+
+0:49:22.5 --> 0:49:25.1
+Yeah, if we're going to crack it, then sure, let's just use
+
+0:49:25.1 --> 0:49:26.0
+it. Why not?
+
+0:49:26.0 --> 0:49:30.8
+you know um do you feel like i mean do you feel like in any
+
+0:49:30.8 --> 0:49:32.6
+way is that like cart before the horse
+
+0:49:32.6 --> 0:49:35.5
+or do you is your point of view that sort of developing a
+
+0:49:35.5 --> 0:49:37.4
+protocol will take enough time that
+
+0:49:37.4 --> 0:49:40.0
+you know these two areas of research can happen and cloud
+
+0:49:40.0 --> 0:49:42.8
+you know kind of in tandem uh well it's
+
+0:49:42.8 --> 0:49:46.0
+like it's like um let's say this way the like active
+
+0:49:46.0 --> 0:49:48.6
+development active development and like
+
+0:49:48.6 --> 0:49:51.0
+active kind of you know ideating on like what kind of
+
+0:49:51.0 --> 0:49:52.8
+protocol and whatever what make what
+
+0:49:52.8 --> 0:49:55.8
+makes sense most, etc. Like we had it in the very beginning
+
+0:49:55.8 --> 0:49:57.3
+in terms of why are we doing this,
+
+0:49:57.3 --> 0:50:00.3
+right? Because, you know, just like with a lot of kind of,
+
+0:50:00.3 --> 0:50:02.3
+you know, interesting and like important
+
+0:50:02.3 --> 0:50:04.5
+research happening, it's not happening until there is a
+
+0:50:04.5 --> 0:50:06.8
+very clear purpose for it. Like it's just
+
+0:50:06.8 --> 0:50:09.5
+there is, if there is no reason. Like having a protocol
+
+0:50:09.5 --> 0:50:11.1
+actually pushes the research forward
+
+0:50:11.1 --> 0:50:14.4
+more deeply. Yeah. If there is no reason to do something,
+
+0:50:14.4 --> 0:50:16.8
+people will not do it. Like even if
+
+0:50:16.8 --> 0:50:19.9
+it's really cool from like the theoretical point of view.
+
+0:50:19.9 --> 0:50:21.6
+You need like a use, a really like a
+
+0:50:21.6 --> 0:50:24.5
+like a specific use case, not a theoretical use case.
+
+0:50:24.7 --> 0:50:25.0
+Effectively.
+
+0:50:25.3 --> 0:50:28.0
+And so that's why you approached Clara.
+
+0:50:28.3 --> 0:50:29.2
+Is that fair?
+
+0:50:29.6 --> 0:50:31.7
+You went to Clara and you basically said, come join us.
+
+0:50:31.7 --> 0:50:31.9
+Yes.
+
+0:50:31.9 --> 0:50:34.0
+Did you guys have a relationship before that or no?
+
+0:50:35.1 --> 0:50:38.3
+We may have met like briefly at conferences, but like never
+
+0:50:38.3 --> 0:50:39.4
+, you know, never.
+
+0:50:40.0 --> 0:50:40.4
+What?
+
+0:50:40.7 --> 0:50:40.9
+What?
+
+0:50:41.1 --> 0:50:43.4
+Because you were at Chaincode before this, right?
+
+0:50:43.7 --> 0:50:46.0
+Which, by the way, many people I think find to be like a
+
+0:50:46.0 --> 0:50:47.8
+pretty significant signal of the
+
+0:50:47.8 --> 0:50:49.6
+importance of the work that you guys are doing.
+
+0:50:49.7 --> 0:50:52.7
+So again, congratulations for sniping the chain code
+
+0:50:52.7 --> 0:50:53.4
+researcher.
+
+0:50:54.1 --> 0:50:56.7
+But what was it about this project?
+
+0:50:56.8 --> 0:50:59.8
+I mean, that kind of convinced you to leave chain code.
+
+0:51:02.0 --> 0:51:08.0
+I think that what really caught my attention is really the
+
+0:51:08.0 --> 0:51:13.0
+opportunity to do something that is really needed, but done
+
+0:51:13.0 --> 0:51:14.5
+the right way.
+
+0:51:14.8 --> 0:51:18.6
+Because, like, maybe I'll get to chat a bit about the
+
+0:51:18.6 --> 0:51:22.0
+protocol we're developing and some other ideas we have.
+
+0:51:22.5 --> 0:51:24.6
+And these ideas were floating all the time.
+
+0:51:24.9 --> 0:51:29.5
+But there were always, like, all of the solutions were, I
+
+0:51:29.5 --> 0:51:34.2
+don't know, strange or weird or compromising or just doesn
+
+0:51:34.2 --> 0:51:36.4
+'t sound right.
+
+0:51:36.7 --> 0:51:38.0
+It's almost like music.
+
+0:51:38.2 --> 0:51:39.5
+It's just like you hear the note.
+
+0:51:39.5 --> 0:51:40.8
+The note is not in the right place.
+
+0:51:40.9 --> 0:51:42.2
+You don't want to be part of the party.
+
+0:51:42.5 --> 0:51:43.7
+Close, but no cigar.
+
+0:51:44.0 --> 0:51:44.4
+Exactly.
+
+0:51:44.6 --> 0:51:45.1
+That kind of thing.
+
+0:51:45.1 --> 0:51:47.2
+And then I heard it and I was like, yes.
+
+0:51:47.6 --> 0:51:50.0
+This is like it just it was like music to your ears.
+
+0:51:50.2 --> 0:51:52.0
+You were like, this could be the thing.
+
+0:51:52.2 --> 0:51:52.4
+Yeah.
+
+0:51:52.5 --> 0:51:56.4
+Like the way to think about Bitcoin, the way to think about
+
+0:51:56.4 --> 0:51:58.7
+people that use it, think about the protocol.
+
+0:51:58.7 --> 0:52:02.4
+I was like, OK, this is this is the correct mindset.
+
+0:52:02.9 --> 0:52:06.9
+And it seems like there's the tools and the theory and the
+
+0:52:06.9 --> 0:52:09.6
+practice to push this forward.
+
+0:52:09.8 --> 0:52:10.8
+So, yeah, let's do that.
+
+0:52:11.2 --> 0:52:11.9
+Super exciting.
+
+0:52:12.6 --> 0:52:16.2
+And so how far along was the architecture of the protocol
+
+0:52:16.2 --> 0:52:17.0
+when you came on?
+
+0:52:17.1 --> 0:52:19.4
+I mean, were you heavily involved in sort of the ideation
+
+0:52:19.4 --> 0:52:20.7
+of what this protocol could be?
+
+0:52:20.8 --> 0:52:22.9
+Because, I mean, there's a million ways to create a
+
+0:52:22.9 --> 0:52:24.1
+protocol using pipes.
+
+0:52:24.2 --> 0:52:24.6
+I mean, right?
+
+0:52:24.6 --> 0:52:26.7
+It could be there's eight million different things you
+
+0:52:26.7 --> 0:52:27.8
+could build with pipes.
+
+0:52:28.5 --> 0:52:31.6
+What did you guys end up choosing to build?
+
+0:52:31.6 --> 0:52:34.1
+I'll let you kind of share and why.
+
+0:52:34.2 --> 0:52:36.3
+And were you kind of deeply involved in that process from
+
+0:52:36.3 --> 0:52:37.1
+the beginning?
+
+0:52:37.9 --> 0:52:42.9
+So when I joined, there was already a draft of the Shielded
+
+0:52:42.9 --> 0:52:44.6
+Bitcoin protocol.
+
+0:52:45.2 --> 0:52:46.1
+Shielded Bitcoin.
+
+0:52:46.1 --> 0:52:46.6
+Yeah.
+
+0:52:46.9 --> 0:52:48.3
+Official name, you guys.
+
+0:52:48.6 --> 0:52:48.8
+Done.
+
+0:52:48.9 --> 0:52:50.3
+We've recorded it now.
+
+0:52:50.5 --> 0:52:51.5
+No changing it.
+
+0:52:51.5 --> 0:52:53.3
+Now it's done as of this moment.
+
+0:52:53.5 --> 0:52:53.7
+Okay.
+
+0:52:53.7 --> 0:52:58.6
+So maybe Misha can say a few words about what happened a
+
+0:52:58.6 --> 0:53:02.0
+couple of months before I joined or I think.
+
+0:53:03.6 --> 0:53:08.0
+The inspiration was, I think, a lot of the inspiration for
+
+0:53:08.0 --> 0:53:12.1
+this paper came from Zcash.
+
+0:53:12.1 --> 0:53:13.3
+Oh, yeah, absolutely.
+
+0:53:14.4 --> 0:53:14.6
+Yes.
+
+0:53:14.8 --> 0:53:17.3
+I mean, let's just be honest about this, right?
+
+0:53:17.6 --> 0:53:23.8
+There is a lot of projects around crypto just in general,
+
+0:53:23.8 --> 0:53:29.5
+which are actually done by very, very Bitcoin people.
+
+0:53:30.2 --> 0:53:31.2
+Like Zcashers.
+
+0:53:31.6 --> 0:53:33.8
+Initially, they were very, very Bitcoin people.
+
+0:53:34.1 --> 0:53:37.2
+They were forced out because they wanted to do something
+
+0:53:37.2 --> 0:53:38.7
+which, you know, kind of other people
+
+0:53:38.7 --> 0:53:40.8
+and like around Bitcoiners didn't want to do.
+
+0:53:41.2 --> 0:53:43.2
+So they were like, okay, we'll just go
+
+0:53:43.2 --> 0:53:45.2
+and we'll do our own thing and whatever, you know.
+
+0:53:45.7 --> 0:53:49.3
+So, and the thing is the design is actually still,
+
+0:53:49.5 --> 0:53:52.2
+like on the Zcash side, is still heavily influenced
+
+0:53:52.2 --> 0:53:54.1
+by how Bitcoin was built back in the day
+
+0:53:54.1 --> 0:53:55.4
+and how it is built anyway.
+
+0:53:56.0 --> 0:53:58.1
+So, you know, kind of, yeah,
+
+0:53:58.2 --> 0:54:00.0
+it was kind of the most obvious candidate
+
+0:54:00.0 --> 0:54:01.8
+to like take a look into in terms of,
+
+0:54:02.1 --> 0:54:04.5
+can we actually bring that back?
+
+0:54:04.6 --> 0:54:07.1
+Can we start bringing all of these scattered parts
+
+0:54:07.1 --> 0:54:09.2
+of like Bitcoiners, of like, you know,
+
+0:54:09.2 --> 0:54:12.3
+these core, core Bitcoiners, early Bitcoiners back together
+
+0:54:12.3 --> 0:54:12.4
+?
+
+0:54:12.5 --> 0:54:14.4
+Because now we can actually do stuff
+
+0:54:14.4 --> 0:54:16.1
+what they wanted to do back in the day,
+
+0:54:16.5 --> 0:54:17.7
+but they were not able to.
+
+0:54:18.4 --> 0:54:21.3
+So you're like, can we make like a real privacy protocol
+
+0:54:21.3 --> 0:54:22.0
+on top of Bitcoin?
+
+0:54:22.2 --> 0:54:23.7
+Basically, it was like the core idea.
+
+0:54:23.9 --> 0:54:26.1
+And the architecture was heavily influenced
+
+0:54:26.1 --> 0:54:27.2
+by Zcash itself.
+
+0:54:27.6 --> 0:54:28.0
+It is, yeah.
+
+0:54:28.1 --> 0:54:29.9
+But it's a bit of a, I don't know,
+
+0:54:30.0 --> 0:54:32.9
+Like what we talked about earlier, a bit like Misha coming
+
+0:54:32.9 --> 0:54:33.5
+home.
+
+0:54:33.5 --> 0:54:38.9
+I feel like a lot of this is what a lot of people wanted it
+
+0:54:38.9 --> 0:54:41.5
+to be, but there was a part missing.
+
+0:54:42.5 --> 0:54:45.5
+So this is when I joined.
+
+0:54:46.2 --> 0:54:50.1
+And then we worked a lot on the paper itself, on writing
+
+0:54:50.1 --> 0:54:51.5
+some proofs.
+
+0:54:51.6 --> 0:54:56.6
+There's lots of claims about the privacy and so on that you
+
+0:54:56.6 --> 0:54:58.5
+feel that it's right,
+
+0:54:58.7 --> 0:55:02.5
+but you sort of need to write it down and make it all there
+
+0:55:02.5 --> 0:55:02.7
+.
+
+0:55:03.8 --> 0:55:05.3
+Yeah, now we're...
+
+0:55:05.3 --> 0:55:06.7
+So you fleshed out the idea, basically.
+
+0:55:06.8 --> 0:55:09.3
+They had the idea in sort of a general framework,
+
+0:55:09.4 --> 0:55:10.7
+and you kind of dotted the eyes.
+
+0:55:10.7 --> 0:55:12.7
+Yeah, and together with my amazing team,
+
+0:55:12.9 --> 0:55:15.4
+shout out to Losha and Elena.
+
+0:55:15.4 --> 0:55:19.2
+So we fleshed it out, we wrote the thing,
+
+0:55:19.9 --> 0:55:23.0
+and now we're working on the second part
+
+0:55:23.0 --> 0:55:25.3
+that will have to do with the boundary events
+
+0:55:25.3 --> 0:55:28.7
+of how do Bitcoin enters the system
+
+0:55:28.7 --> 0:55:33.9
+and how it lives through pipes and how does this magical
+
+0:55:33.9 --> 0:55:36.8
+machines working sort of top to bottom.
+
+0:55:36.9 --> 0:55:39.8
+So in this context, pipes will be effectively used as a
+
+0:55:39.8 --> 0:55:41.2
+bridging mechanism.
+
+0:55:41.3 --> 0:55:43.5
+I mean, that's fair in this particular example.
+
+0:55:43.7 --> 0:55:44.9
+As a vaulting mechanism.
+
+0:55:45.0 --> 0:55:46.5
+Yeah, as a vaulting mechanism.
+
+0:55:46.5 --> 0:55:48.5
+Yeah, because there is a little bit of a difference, right?
+
+0:55:48.7 --> 0:55:51.3
+Like bridging is usually associated with bridging somewhere
+
+0:55:51.3 --> 0:55:51.6
+else,
+
+0:55:51.8 --> 0:55:54.7
+somewhere outside of Bitcoin, somewhere there, you know?
+
+0:55:54.9 --> 0:55:56.2
+It's like exporting Bitcoin.
+
+0:55:56.4 --> 0:55:58.7
+It's like we're not trying to export the Bitcoin.
+
+0:55:58.8 --> 0:56:04.1
+We're trying to actually make Bitcoin itself more capable.
+
+0:56:04.8 --> 0:56:07.9
+We're trying to like, why do we need to export our Bitcoin
+
+0:56:07.9 --> 0:56:09.9
+when we can do everything just right here?
+
+0:56:09.9 --> 0:56:12.3
+So, and the distinction here would be like, you're not pe
+
+0:56:12.3 --> 0:56:15.3
+gging, you're not creating new assets that represent the
+
+0:56:15.3 --> 0:56:17.5
+Bitcoin in some other execution environment.
+
+0:56:18.0 --> 0:56:20.6
+The Bitcoin, all of the movement of the Bitcoin in this
+
+0:56:20.6 --> 0:56:24.0
+protocol is actually happening on L1, essentially.
+
+0:56:24.4 --> 0:56:29.6
+The only thing that's changing is it's not as traceable as
+
+0:56:29.6 --> 0:56:30.7
+it is on L1.
+
+0:56:30.7 --> 0:56:36.1
+So you have a one-to-one matching between what happens in
+
+0:56:36.1 --> 0:56:37.6
+the meta protocol and Bitcoin.
+
+0:56:37.6 --> 0:56:40.6
+So there are the UTXOs, the Bitcoin is real Bitcoin.
+
+0:56:40.9 --> 0:56:42.2
+There's no other coin.
+
+0:56:42.4 --> 0:56:43.8
+There's no change in value.
+
+0:56:44.6 --> 0:56:50.0
+But unlike on Bitcoin, when something moves, you don't see
+
+0:56:50.0 --> 0:56:53.7
+who did it, what are the amounts that are moving, and so on
+
+0:56:53.7 --> 0:56:53.9
+.
+
+0:56:54.0 --> 0:56:56.7
+So it adds an extra layer of privacy.
+
+0:56:57.2 --> 0:56:59.6
+And this is the key term that I wanted to make sure we une
+
+0:56:59.6 --> 0:57:01.1
+arthed, which was meta protocol.
+
+0:57:01.4 --> 0:57:01.6
+Yeah.
+
+0:57:01.7 --> 0:57:02.8
+One of my favorite words.
+
+0:57:03.1 --> 0:57:04.6
+Anyone who knows me knows.
+
+0:57:05.5 --> 0:57:06.6
+Why did you choose?
+
+0:57:06.6 --> 0:57:08.1
+And was this sort of the key?
+
+0:57:08.1 --> 0:57:11.3
+You wanted to create a meta protocol instead of like a
+
+0:57:11.3 --> 0:57:14.8
+quote unquote L2 or sidechain for that matter because of
+
+0:57:14.8 --> 0:57:16.1
+this pegging issue.
+
+0:57:16.2 --> 0:57:18.0
+You didn't want to move the Bitcoin into some other
+
+0:57:18.0 --> 0:57:19.1
+execution environment.
+
+0:57:19.6 --> 0:57:21.9
+Well, it's like it all comes down actually to like one
+
+0:57:21.9 --> 0:57:22.7
+question.
+
+0:57:23.0 --> 0:57:25.9
+what kind of risks certain people are ready to take,
+
+0:57:26.0 --> 0:57:28.1
+what kind of risk profile people are ready to take.
+
+0:57:28.4 --> 0:57:31.4
+Like Bitcoiners are happy with risk profile
+
+0:57:31.4 --> 0:57:33.2
+and like with, you know, those risks
+
+0:57:33.2 --> 0:57:35.6
+or which Bitcoin L1 and Bitcoin itself
+
+0:57:35.6 --> 0:57:37.6
+as an asset provides them with, right?
+
+0:57:38.0 --> 0:57:40.3
+And when you kind of try to bridge it out
+
+0:57:40.3 --> 0:57:42.6
+somewhere to like L2 or like something else,
+
+0:57:42.9 --> 0:57:44.2
+you introduce more risks.
+
+0:57:44.3 --> 0:57:45.8
+You introduce new security assumptions.
+
+0:57:46.1 --> 0:57:48.2
+You introduce like the risks of bridging, breaking,
+
+0:57:48.7 --> 0:57:51.6
+different L1, like, you know, going out of whatever,
+
+0:57:52.2 --> 0:57:56.3
+going out of service, something happening on the external L
+
+0:57:56.3 --> 0:57:57.7
+1 or external sidechain,
+
+0:57:57.8 --> 0:58:02.0
+whatever there is, there is a lot of risk, which given the
+
+0:58:02.0 --> 0:58:05.5
+current size and current size of Bitcoin
+
+0:58:05.5 --> 0:58:09.3
+in general as a community, as a thing, in most cases, it's
+
+0:58:09.3 --> 0:58:11.2
+just not acceptable.
+
+0:58:11.5 --> 0:58:15.0
+Even with a pessimistic bridge that theoretically pipes
+
+0:58:15.0 --> 0:58:16.0
+would enable,
+
+0:58:16.4 --> 0:58:18.8
+there's still other trust assumptions, basically, if you
+
+0:58:18.8 --> 0:58:20.0
+have to move the Bitcoin
+
+0:58:20.0 --> 0:58:22.8
+into some other trust execution environment?
+
+0:58:22.9 --> 0:58:24.6
+Is that the claim?
+
+0:58:24.9 --> 0:58:27.5
+There's a lot of core ideas in Bitcoins.
+
+0:58:27.8 --> 0:58:32.2
+If you have the private key, this is your money.
+
+0:58:32.9 --> 0:58:33.8
+Nothing can happen.
+
+0:58:34.1 --> 0:58:35.6
+Nothing in the world can explode.
+
+0:58:35.8 --> 0:58:38.6
+If the blockchain is running, this is yours.
+
+0:58:39.3 --> 0:58:42.3
+And I think if you're going into a different protocol,
+
+0:58:42.5 --> 0:58:45.7
+different L1, suddenly it becomes fuzzier.
+
+0:58:45.8 --> 0:58:46.9
+You have to break this.
+
+0:58:46.9 --> 0:58:49.7
+And this is something we want to do is not to break this
+
+0:58:49.7 --> 0:58:50.4
+assumption.
+
+0:58:50.6 --> 0:58:55.2
+No matter what happens, your private key, your money.
+
+0:58:55.6 --> 0:58:56.0
+You got it.
+
+0:58:56.1 --> 0:58:56.7
+You got it.
+
+0:58:56.8 --> 0:58:59.0
+It's an interesting point because I think a lot of people
+
+0:58:59.0 --> 0:59:01.3
+are really obsessed with this idea of like once we have a
+
+0:59:01.3 --> 0:59:03.9
+quote unquote trustless bridge, then the money is safe.
+
+0:59:04.4 --> 0:59:06.9
+But that's actually not necessarily true.
+
+0:59:07.0 --> 0:59:09.7
+In that universe, you're just still assuming the trust
+
+0:59:09.7 --> 0:59:12.5
+assumptions of the layer two, not the layer one.
+
+0:59:12.5 --> 0:59:14.6
+And I think that's sort of a potentially a point of
+
+0:59:14.6 --> 0:59:15.8
+confusion for people.
+
+0:59:15.8 --> 0:59:18.3
+Yeah, you cross the bridge. Now you're in a different place
+
+0:59:18.3 --> 0:59:20.7
+. Who knows what happens there? Maybe there's wolves.
+
+0:59:21.0 --> 0:59:24.8
+Exactly. Yeah, exactly. Exactly. Exactly. So I think that
+
+0:59:24.8 --> 0:59:27.5
+that's an important point. So you right off the bat were
+
+0:59:27.5 --> 0:59:31.1
+like, we're going to do a meta protocol specifically. And
+
+0:59:31.1 --> 0:59:34.8
+in your point of view, meta protocols are essentially safer
+
+0:59:34.8 --> 0:59:35.0
+.
+
+0:59:36.0 --> 0:59:39.9
+Yeah, they provide the same kind of, you know, data
+
+0:59:39.9 --> 0:59:41.0
+availability guarantees.
+
+0:59:41.3 --> 0:59:44.1
+They provide the same, well, I mean, maybe except the peg-
+
+0:59:44.1 --> 0:59:45.7
+in-peg-out mechanism, of course,
+
+0:59:46.0 --> 0:59:47.4
+kind of the same risk profile.
+
+0:59:47.8 --> 0:59:50.4
+Sure, peg-in-peg-out mechanism for the sake of fairness
+
+0:59:50.4 --> 0:59:52.0
+introduces its own kind of, you
+
+0:59:52.0 --> 0:59:55.7
+know, maybe assumptions, but those are still lesser
+
+0:59:55.7 --> 0:59:56.9
+assumptions.
+
+0:59:56.9 --> 1:00:01.6
+Those are still smaller, like maybe less risky assumptions
+
+1:00:01.6 --> 1:00:03.8
+than, you know, than whatever
+
+1:00:03.8 --> 1:00:07.1
+can happen like the external one or whatever external one
+
+1:00:07.1 --> 1:00:09.7
+can also be hacked would you consider
+
+1:00:09.7 --> 1:00:13.2
+it safer even than like a roll-up where like maybe you are
+
+1:00:13.2 --> 1:00:15.6
+putting the data from the layer two
+
+1:00:15.6 --> 1:00:19.8
+somewhere on bitcoin somehow uh there is i mean there is a
+
+1:00:19.8 --> 1:00:22.3
+bunch of projects of course which kind
+
+1:00:22.3 --> 1:00:25.6
+of you know try out this roll-up mechanism on bitcoin you
+
+1:00:25.6 --> 1:00:27.8
+know there is a little bit of a thing
+
+1:00:27.8 --> 1:00:31.6
+that you know there is a little bit of a thing that this
+
+1:00:31.6 --> 1:00:35.1
+will like the rollup supposes for you to
+
+1:00:35.1 --> 1:00:37.5
+have you know kind of an external sequencer like an
+
+1:00:37.5 --> 1:00:39.9
+external place where like all the transactions
+
+1:00:39.9 --> 1:00:43.1
+you know whoever kind of bridge to that rollup is supposed
+
+1:00:43.1 --> 1:00:44.8
+to send and they're going to be ordered
+
+1:00:44.8 --> 1:00:47.6
+somewhere in here and they're going to be like submitted as
+
+1:00:47.6 --> 1:00:49.5
+a batch of like spam to bitcoin one
+
+1:00:49.5 --> 1:00:52.0
+right and it's going to be like just you know and bitcoin
+
+1:00:52.0 --> 1:00:53.7
+itself kind of becomes clunky because of
+
+1:00:53.7 --> 1:00:55.0
+of this full of like blobs
+
+1:00:55.0 --> 1:00:56.7
+of whatever the hell's going on there,
+
+1:00:56.8 --> 1:00:58.9
+which is like absolutely not parsable.
+
+1:00:59.4 --> 1:01:00.3
+And you're kind of, yeah,
+
+1:01:00.4 --> 1:01:02.3
+this is just not the thing.
+
+1:01:02.4 --> 1:01:03.6
+This is just not the end game.
+
+1:01:03.9 --> 1:01:05.0
+So it's inelegant.
+
+1:01:05.2 --> 1:01:06.2
+And also no matter what,
+
+1:01:06.3 --> 1:01:08.6
+you can't avoid the like centralized sequencer problem
+
+1:01:08.6 --> 1:01:09.4
+or not centralized,
+
+1:01:09.5 --> 1:01:10.9
+but just sequencer problem in general,
+
+1:01:11.0 --> 1:01:12.8
+the L2 sequencer problem in general.
+
+1:01:12.8 --> 1:01:14.8
+It might be, you know,
+
+1:01:14.9 --> 1:01:16.6
+it might be with like maybe even whatever,
+
+1:01:16.7 --> 1:01:18.0
+decent trust assumptions or whatever,
+
+1:01:18.4 --> 1:01:20.0
+but it's still an external sequencer.
+
+1:01:20.3 --> 1:01:22.5
+And it's still a thing which kind of, you know,
+
+1:01:22.5 --> 1:01:27.5
+which kind of, you know, which makes Bitcoin a blob storage
+
+1:01:27.5 --> 1:01:30.5
+instead of, like, you know, kind of the money ledger.
+
+1:01:30.9 --> 1:01:32.6
+I was going to say, this, you would say,
+
+1:01:32.6 --> 1:01:34.9
+how much blob storage are we doing with this protocol,
+
+1:01:35.4 --> 1:01:36.4
+with this meta protocol?
+
+1:01:36.7 --> 1:01:38.5
+We had these estimations.
+
+1:01:40.1 --> 1:01:44.6
+Was it like the single shielded transaction
+
+1:01:44.6 --> 1:01:46.9
+took, like, four times larger than the user transaction?
+
+1:01:46.9 --> 1:01:47.9
+Yeah, something like four or five times.
+
+1:01:48.0 --> 1:01:49.9
+It's four or five X a regular transaction.
+
+1:01:49.9 --> 1:01:52.8
+So it's really not that, it's negligibly, it's really not
+
+1:01:52.8 --> 1:01:53.7
+that much bigger.
+
+1:01:54.6 --> 1:01:56.5
+It's smaller than a post-quantum signature.
+
+1:01:58.0 --> 1:02:00.0
+That's the standard you want to see?
+
+1:02:00.2 --> 1:02:01.8
+That's the new standard, you guys.
+
+1:02:02.1 --> 1:02:03.4
+So absolutely, yeah.
+
+1:02:03.6 --> 1:02:07.3
+So it's like, just like Bitcoin L1 itself, it might not be
+
+1:02:07.3 --> 1:02:10.3
+a thing for like frequent or like micropayments.
+
+1:02:10.6 --> 1:02:13.0
+It's more like, you know, kind of the shielding mechanism
+
+1:02:13.0 --> 1:02:16.2
+for like large storages or like large whoever, big boys,
+
+1:02:16.2 --> 1:02:18.5
+you know, big Bitcoiners or whoever.
+
+1:02:18.5 --> 1:02:20.5
+whoever, or maybe even anyone, honestly.
+
+1:02:20.6 --> 1:02:23.2
+But it's not a thing for like frequent payments, of course.
+
+1:02:23.7 --> 1:02:26.5
+It's, you know, because there are some protocols which kind
+
+1:02:26.5 --> 1:02:28.0
+of target frequent kind of Bitcoin
+
+1:02:28.0 --> 1:02:31.0
+payments, frequent private Bitcoin payments, which have
+
+1:02:31.0 --> 1:02:32.7
+just different properties, but
+
+1:02:32.7 --> 1:02:34.4
+they're kind of built for a different purpose, you know.
+
+1:02:34.9 --> 1:02:36.8
+So this is, yeah, this is that.
+
+1:02:37.2 --> 1:02:40.2
+And you're maybe kind of touching on perhaps the sort of
+
+1:02:40.2 --> 1:02:42.4
+the use cases where meta protocols
+
+1:02:42.4 --> 1:02:43.8
+wouldn't be as useful, right?
+
+1:02:43.8 --> 1:02:46.6
+If you need speed, that would be an example where, you know
+
+1:02:46.6 --> 1:02:48.0
+, a meta protocol is not going
+
+1:02:48.0 --> 1:02:51.5
+to cut it, but for other use cases like lending or privacy
+
+1:02:51.5 --> 1:02:53.2
+where 10-minute blocks are fine,
+
+1:02:54.0 --> 1:02:56.8
+meta protocols, you know, work well.
+
+1:02:57.2 --> 1:02:59.9
+But by definition, the meta protocol can't be quicker than
+
+1:02:59.9 --> 1:03:01.2
+the protocol itself.
+
+1:03:02.0 --> 1:03:02.1
+Right.
+
+1:03:02.4 --> 1:03:02.5
+Yeah.
+
+1:03:02.6 --> 1:03:06.4
+It can only add the things on top of it, like privacy or
+
+1:03:06.4 --> 1:03:08.7
+some kind of security or so on.
+
+1:03:09.0 --> 1:03:09.2
+Yeah.
+
+1:03:09.3 --> 1:03:11.6
+You're adding something by definition, but you're dealing,
+
+1:03:11.6 --> 1:03:13.0
+this block settlement is always
+
+1:03:13.0 --> 1:03:13.6
+going to be the same.
+
+1:03:13.8 --> 1:03:13.8
+Yeah.
+
+1:03:14.2 --> 1:03:14.4
+Okay.
+
+1:03:14.4 --> 1:03:17.0
+So actually, so actually, like, you know, what I'm saying
+
+1:03:17.0 --> 1:03:18.7
+that, you know, actually kind of Bitcoin
+
+1:03:18.7 --> 1:03:22.6
+L1 can, you know, we hope that Bitcoin L1 can like, you
+
+1:03:22.6 --> 1:03:25.3
+know, go through a new renaissance,
+
+1:03:25.6 --> 1:03:29.2
+as they say, then, you know, it probably will happen, you
+
+1:03:29.2 --> 1:03:31.1
+know, with as we call them,
+
+1:03:31.9 --> 1:03:34.4
+like consensus verified metaprocals, if you want to call it
+
+1:03:34.4 --> 1:03:35.1
+this way.
+
+1:03:35.5 --> 1:03:37.5
+Not straightforward consensus verified.
+
+1:03:37.7 --> 1:03:39.7
+Okay, don't like, you know, throw cabbage at me in here.
+
+1:03:39.8 --> 1:03:42.6
+It's just, you know, it's just worth saying that if you
+
+1:03:42.6 --> 1:03:45.7
+have Bitcoin inside of your MetaProtocle, it actually makes
+
+1:03:45.7 --> 1:03:46.5
+it interesting.
+
+1:03:46.9 --> 1:03:48.8
+Because we had a ton of MetaProtocles before.
+
+1:03:49.2 --> 1:03:51.7
+We had, you know, we had OmniLayer, we had, you know, like
+
+1:03:51.7 --> 1:03:53.7
+this MasterCoin stuff, whatever.
+
+1:03:54.2 --> 1:03:56.2
+We had a lot of different people trying out different
+
+1:03:56.2 --> 1:03:56.8
+protocols.
+
+1:03:57.0 --> 1:04:00.8
+We had ordinals, runes, different whatever, even ordinal
+
+1:04:00.8 --> 1:04:04.8
+rune taxes or like all sorts of stuff was happening, right?
+
+1:04:04.8 --> 1:04:08.0
+it all was you know kind of considered a just you know i'm
+
+1:04:08.0 --> 1:04:10.4
+sorry to say that but like some sort of
+
+1:04:10.4 --> 1:04:12.9
+spam because you're effectively submitting to bitcoin and
+
+1:04:12.9 --> 1:04:14.5
+sure you're paying for it absolutely
+
+1:04:14.5 --> 1:04:17.6
+miners receive their fees and it's like not a bad thing but
+
+1:04:17.6 --> 1:04:19.6
+you're putting blobs of something
+
+1:04:19.6 --> 1:04:22.8
+which doesn't involve actual bitcoin because people do not
+
+1:04:22.8 --> 1:04:24.8
+put actual bitcoin in there because
+
+1:04:24.8 --> 1:04:28.0
+trust assumptions of like the vaulting pegging in and pe
+
+1:04:28.0 --> 1:04:30.5
+gging out mechanism are just unacceptable
+
+1:04:30.5 --> 1:04:34.0
+So we hope to see the renaissance of Bitcoin effectively
+
+1:04:34.0 --> 1:04:37.4
+via these metaprotocols because, well, now you can actually
+
+1:04:37.4 --> 1:04:39.3
+use your Bitcoin inside of metaprotocols.
+
+1:04:39.4 --> 1:04:40.1
+And that's kind of fun.
+
+1:04:40.5 --> 1:04:41.7
+Yeah, I was going to say, that's actually a really
+
+1:04:41.7 --> 1:04:42.5
+interesting point.
+
+1:04:42.6 --> 1:04:45.0
+This will be like the first metaprotocol that I've heard
+
+1:04:45.0 --> 1:04:47.4
+coming about in a long time where you're actually still
+
+1:04:47.4 --> 1:04:50.8
+transacting Bitcoin specifically, not just like some other
+
+1:04:50.8 --> 1:04:54.4
+expression of something around Bitcoin or like, you know,
+
+1:04:54.4 --> 1:04:56.1
+buried in a transaction.
+
+1:04:58.0 --> 1:04:58.5
+Interesting.
+
+1:04:58.5 --> 1:05:02.9
+So really quickly, do you have any concerns about, you know
+
+1:05:02.9 --> 1:05:07.2
+, like regulation or like legal stuff related to building a
+
+1:05:07.2 --> 1:05:08.1
+privacy protocol?
+
+1:05:08.2 --> 1:05:09.9
+I have to ask just because it's like.
+
+1:05:09.9 --> 1:05:10.2
+Absolutely.
+
+1:05:10.6 --> 1:05:11.0
+Absolutely.
+
+1:05:11.0 --> 1:05:13.8
+You know, it's like such a this is like privacy.
+
+1:05:14.0 --> 1:05:15.9
+You know, I remember it's like there are so many.
+
+1:05:15.9 --> 1:05:17.6
+I've had so many clients who are like, whatever you do, don
+
+1:05:17.6 --> 1:05:18.5
+'t say the word privacy.
+
+1:05:19.2 --> 1:05:22.2
+So I'm curious, like how you guys kind of view that and
+
+1:05:22.2 --> 1:05:25.9
+kind of how you are thinking about participating in the
+
+1:05:25.9 --> 1:05:28.5
+creation of a privacy protocol.
+
+1:05:28.6 --> 1:05:33.0
+We're very, very diligent about it. We're very careful. We
+
+1:05:33.0 --> 1:05:39.8
+'re talking with our own compliance team. We're
+
+1:05:39.8 --> 1:05:43.4
+communicating with compliance team in other companies to
+
+1:05:43.4 --> 1:05:47.1
+understand, to make sure that we're in the industry
+
+1:05:47.1 --> 1:05:52.2
+standard. So we're very, very careful with this. So we want
+
+1:05:52.2 --> 1:05:53.1
+to, yeah.
+
+1:05:53.4 --> 1:05:54.8
+Just be by the book.
+
+1:05:55.1 --> 1:05:56.7
+Yeah, just be by the book.
+
+1:05:57.0 --> 1:06:01.4
+And the book does allow a good amount of privacy.
+
+1:06:01.8 --> 1:06:02.2
+It does.
+
+1:06:02.4 --> 1:06:02.8
+It does.
+
+1:06:03.1 --> 1:06:05.8
+It's, you know, it's not, there's always, as always in
+
+1:06:05.8 --> 1:06:09.3
+compliance, the game is, you know, we don't want to give
+
+1:06:09.3 --> 1:06:11.6
+anything and they want to have everything.
+
+1:06:11.7 --> 1:06:12.0
+Right, right.
+
+1:06:13.1 --> 1:06:14.1
+You'll meet in the middle.
+
+1:06:14.1 --> 1:06:18.5
+Yeah, yeah. But there are very good spots in the middle
+
+1:06:18.5 --> 1:06:23.8
+that allow a lot of, yeah, that allow the privacy that
+
+1:06:23.8 --> 1:06:28.9
+people actually want without any legal risks or any
+
+1:06:28.9 --> 1:06:33.6
+problems going against like any standard.
+
+1:06:34.1 --> 1:06:36.8
+Are there specific concessions that you feel like you had
+
+1:06:36.8 --> 1:06:40.0
+to make with the architecture in order to, you know, be by
+
+1:06:40.0 --> 1:06:42.6
+the book from a regulation perspective?
+
+1:06:43.2 --> 1:06:46.9
+Not really. I think like one of the things that I really
+
+1:06:46.9 --> 1:06:50.9
+like that we can do, for example, is that we have viewing
+
+1:06:50.9 --> 1:06:51.7
+keys.
+
+1:06:51.8 --> 1:06:58.6
+So we had, let's say, I sent something to Misha in the Meta
+
+1:06:58.6 --> 1:07:00.2
+Protocol.
+
+1:07:00.9 --> 1:07:06.7
+Now, both me and Misha have the ability to show that this
+
+1:07:06.7 --> 1:07:08.1
+happened.
+
+1:07:08.2 --> 1:07:11.1
+I can say I had this and I sent it somewhere.
+
+1:07:11.4 --> 1:07:15.1
+And Misha can show someone sent me this.
+
+1:07:15.5 --> 1:07:16.8
+So it's selective privacy, basically.
+
+1:07:17.0 --> 1:07:17.6
+It's selective.
+
+1:07:17.8 --> 1:07:21.9
+You can choose to make your transactions known to whoever
+
+1:07:21.9 --> 1:07:24.5
+you want without actually giving them access to your wallet
+
+1:07:24.5 --> 1:07:24.6
+.
+
+1:07:24.8 --> 1:07:29.7
+Maybe somebody tells me, hey, maybe you can get something
+
+1:07:29.7 --> 1:07:30.9
+from this.
+
+1:07:31.0 --> 1:07:33.3
+Maybe I need to prove something to the bank or to the
+
+1:07:33.3 --> 1:07:34.2
+government.
+
+1:07:34.2 --> 1:07:34.8
+You're being audited.
+
+1:07:35.2 --> 1:07:36.4
+Yeah, I'm being audited.
+
+1:07:36.4 --> 1:07:41.5
+I can choose who I tell and who do I give this information
+
+1:07:41.5 --> 1:07:43.5
+and does it have to be public for everybody?
+
+1:07:44.5 --> 1:07:47.3
+So it's like optional compliant privacy, which I think is a
+
+1:07:47.3 --> 1:07:48.9
+key feature, right?
+
+1:07:49.0 --> 1:07:51.6
+Compared with compliant privacy, which I know a lot of
+
+1:07:51.6 --> 1:07:54.3
+other folks are kind of going straight through into the
+
+1:07:54.3 --> 1:07:55.5
+compliant protocol,
+
+1:07:55.8 --> 1:07:57.1
+compliant privacy direction.
+
+1:07:57.3 --> 1:07:59.9
+And that, you know, people have a lot of feelings about
+
+1:07:59.9 --> 1:08:00.3
+that.
+
+1:08:00.4 --> 1:08:02.6
+This is like if you want to, basically, it's completely
+
+1:08:02.6 --> 1:08:04.0
+optional compliant privacy.
+
+1:08:04.0 --> 1:08:09.3
+So to be completely honest, like we have a few options and
+
+1:08:09.3 --> 1:08:14.0
+we'll soon decide what is the correct direction.
+
+1:08:14.9 --> 1:08:17.0
+Okay. So there's some design choices still.
+
+1:08:17.1 --> 1:08:20.5
+Yeah. And because it's very, very important for us to be
+
+1:08:20.5 --> 1:08:23.2
+very, very careful when it comes to this.
+
+1:08:23.4 --> 1:08:26.6
+So we have a good map of what can we do.
+
+1:08:26.8 --> 1:08:30.2
+And then we want to make sure we're choosing exactly the
+
+1:08:30.2 --> 1:08:31.1
+sweet spot.
+
+1:08:32.1 --> 1:08:32.8
+Makes sense to me.
+
+1:08:32.8 --> 1:08:33.6
+Yeah, for both sides.
+
+1:08:33.6 --> 1:08:35.8
+I think everybody can be happy in this case.
+
+1:08:35.8 --> 1:08:37.1
+We're going to try to find a compromise.
+
+1:08:37.6 --> 1:08:37.9
+Yeah.
+
+1:08:39.2 --> 1:08:42.4
+The other question just that came up and that I think a lot
+
+1:08:42.4 --> 1:08:45.6
+of people have when they hear about privacy protocols
+
+1:08:45.6 --> 1:08:49.4
+generally is the sort of Zcash bug that came up, this sort
+
+1:08:49.4 --> 1:08:52.4
+of inflation bug and concerns that there's just some
+
+1:08:52.4 --> 1:08:54.6
+fundamental challenges around.
+
+1:08:54.6 --> 1:08:57.2
+You know, if you're if you're all your transactions are
+
+1:08:57.2 --> 1:09:00.5
+private, then, you know, something could go wrong and you
+
+1:09:00.5 --> 1:09:03.2
+can't it's not auditable or it's not easy to audit
+
+1:09:03.2 --> 1:09:04.4
+responses to that.
+
+1:09:04.6 --> 1:09:06.3
+How are you guys kind of thinking about that?
+
+1:09:06.6 --> 1:09:10.3
+I think because we have the one to one matching to Bitcoin,
+
+1:09:10.3 --> 1:09:14.1
+we know how much Bitcoin is in the system, how much left
+
+1:09:14.1 --> 1:09:15.0
+and so on.
+
+1:09:15.8 --> 1:09:19.5
+So it is trickier to do things like that.
+
+1:09:20.5 --> 1:09:24.3
+Basically because the actual Bitcoin lives in the Bitcoin
+
+1:09:24.3 --> 1:09:24.8
+wallet.
+
+1:09:24.8 --> 1:09:29.6
+Because there is an actual, let's say there are 10 shielded
+
+1:09:29.6 --> 1:09:30.5
+Bitcoin.
+
+1:09:30.7 --> 1:09:36.7
+There are UTXOs behind this 10 Bitcoins live in the UTXO
+
+1:09:36.7 --> 1:09:37.4
+set.
+
+1:09:37.5 --> 1:09:39.3
+They exist and they're there.
+
+1:09:40.2 --> 1:09:42.6
+So this is part of the design.
+
+1:09:44.1 --> 1:09:46.5
+And we are, maybe you want to talk a bit about like
+
+1:09:46.5 --> 1:09:47.5
+circuits,
+
+1:09:47.6 --> 1:09:52.1
+but we are careful in some engineering decisions.
+
+1:09:52.8 --> 1:09:54.7
+So let's talk about that a little bit.
+
+1:09:54.9 --> 1:09:56.7
+Like the Zcache bug, as far as I remember,
+
+1:09:56.8 --> 1:09:57.8
+like the recent one,
+
+1:09:58.1 --> 1:10:00.9
+was primarily because of the circuit bug.
+
+1:10:01.6 --> 1:10:03.0
+And, you know, it's actually something
+
+1:10:03.0 --> 1:10:04.6
+I was going off about,
+
+1:10:04.8 --> 1:10:07.4
+like for the last maybe three, four,
+
+1:10:07.6 --> 1:10:08.8
+maybe five years at this point.
+
+1:10:09.2 --> 1:10:13.9
+Like people don't do circuits manually, all right?
+
+1:10:14.1 --> 1:10:15.7
+Use some kind of compilers,
+
+1:10:15.7 --> 1:10:17.3
+use something more auditable,
+
+1:10:17.4 --> 1:10:20.7
+use something more like easier to easier to like just
+
+1:10:20.7 --> 1:10:23.2
+understand what's going on when you do circuits
+
+1:10:23.2 --> 1:10:26.2
+manually you really really gotta know what you're doing
+
+1:10:26.2 --> 1:10:29.0
+really really gotta know what you're doing
+
+1:10:29.0 --> 1:10:32.3
+and that's exactly what happened like no matter zcash team
+
+1:10:32.3 --> 1:10:34.7
+is actually one of the legendary teams
+
+1:10:34.7 --> 1:10:38.4
+in terms of like you know in the whole space no matter all
+
+1:10:38.4 --> 1:10:40.9
+that they still had a little bug which
+
+1:10:40.9 --> 1:10:44.3
+kind of you know got into the circuit and voila yes it kind
+
+1:10:44.3 --> 1:10:46.4
+of allowed to it kind of allowed to
+
+1:10:46.4 --> 1:10:48.8
+screw up a little bit with the shielded pool parameters and
+
+1:10:48.8 --> 1:10:49.8
+like with the general kind of
+
+1:10:49.8 --> 1:10:54.7
+parameters there and that was quite a complicated thing so
+
+1:10:54.7 --> 1:10:58.0
+we well we are i guess maybe uh you know
+
+1:10:58.0 --> 1:11:01.2
+more than more than others because of whatever i was doing
+
+1:11:01.2 --> 1:11:03.2
+like for the last six or eight years at
+
+1:11:03.2 --> 1:11:06.7
+this point already uh like aware of you know how careful
+
+1:11:06.7 --> 1:11:09.0
+you gotta be with like the circuit
+
+1:11:09.0 --> 1:11:13.4
+definition how careful you gotta be with like all of that
+
+1:11:13.4 --> 1:11:16.2
+and uh i mean yeah like it's it is the
+
+1:11:16.2 --> 1:11:18.5
+reason why we're hosting all of these challenges, all of
+
+1:11:18.5 --> 1:11:20.2
+these open challenges. It is the reason
+
+1:11:20.2 --> 1:11:24.3
+why we're like, you know, so careful and so thorough about
+
+1:11:24.3 --> 1:11:25.2
+the security, about the
+
+1:11:25.2 --> 1:11:28.4
+assumptions, about formal models, about idealistic models,
+
+1:11:28.4 --> 1:11:30.1
+about all that stuff, stuff, stuff.
+
+1:11:30.7 --> 1:11:34.0
+It's like, because once something's broken, I mean, that's
+
+1:11:34.0 --> 1:11:36.6
+it. It's over, you know, and there's
+
+1:11:36.6 --> 1:11:38.1
+going to be a lot of fuss. There's going to be a lot of
+
+1:11:38.1 --> 1:11:39.7
+trouble. There's going to be what? No,
+
+1:11:39.9 --> 1:11:42.6
+just no, you know, that's kind of stuff. Do you have a
+
+1:11:42.6 --> 1:11:45.1
+point of view? And another key term that
+
+1:11:45.1 --> 1:11:48.9
+I've learned recently is formal verification. Do you have a
+
+1:11:48.9 --> 1:11:50.9
+point of view about, you know,
+
+1:11:50.9 --> 1:11:53.3
+whether or not we'll be able to have formal verification of
+
+1:11:53.3 --> 1:11:54.5
+these types of things? So,
+
+1:11:54.5 --> 1:11:57.1
+like, we really, truly will be able to provably not worry
+
+1:11:57.1 --> 1:11:58.9
+about bugs like this in the future?
+
+1:12:00.1 --> 1:12:01.9
+You know, there is a little bit of a thing about formal
+
+1:12:01.9 --> 1:12:03.7
+verification, right? It's like,
+
+1:12:03.8 --> 1:12:06.5
+first of all, it's a very beautiful idea, actually, you
+
+1:12:06.5 --> 1:12:08.8
+know, and it allows, and it actually
+
+1:12:08.8 --> 1:12:14.9
+allows you to bypass and maybe prevent accidental bugs in
+
+1:12:14.9 --> 1:12:17.4
+the implementation. I think the actual
+
+1:12:17.4 --> 1:12:24.6
+problem often comes up when you're trying to define what
+
+1:12:24.6 --> 1:12:27.5
+you're verifying in the business logic.
+
+1:12:27.5 --> 1:12:30.7
+Because that's kind of, as you call it, quote unquote,
+
+1:12:30.7 --> 1:12:33.4
+right? Like in just the logic of whatever
+
+1:12:33.4 --> 1:12:36.9
+you're doing. It's like no formal verification will help
+
+1:12:36.9 --> 1:12:39.1
+you if the design of what you're doing
+
+1:12:39.1 --> 1:12:45.2
+initially is just bad. No technical, elegant, beautiful
+
+1:12:45.2 --> 1:12:48.5
+methods of matching kind of, you know,
+
+1:12:48.6 --> 1:12:52.8
+the code with the spec will help you if the spec itself is
+
+1:12:52.8 --> 1:12:53.8
+just bad.
+
+1:12:53.8 --> 1:12:56.4
+Just, yeah, just flawed and fundamentally.
+
+1:12:57.5 --> 1:13:00.0
+And it's unfortunately, fortunately or unfortunately, it
+
+1:13:00.0 --> 1:13:01.4
+still requires, you know,
+
+1:13:01.5 --> 1:13:04.8
+kind of humans to just, you know, think about it, like work
+
+1:13:04.8 --> 1:13:08.2
+on it, like be very thoughtful about that stuff.
+
+1:13:08.2 --> 1:13:14.0
+All right. Well, this has already been such a rich
+
+1:13:14.0 --> 1:13:16.9
+interview, but I have a couple kind of like speed round
+
+1:13:16.9 --> 1:13:18.0
+questions for you.
+
+1:13:18.6 --> 1:13:21.7
+Not to bring up BitVM again, but it just keeps coming up
+
+1:13:21.7 --> 1:13:23.0
+for comparison.
+
+1:13:23.4 --> 1:13:26.6
+Do you see a pipes as far as it's concerned for like for
+
+1:13:26.6 --> 1:13:30.5
+the sort of bridging mechanism or, you know, specifically?
+
+1:13:30.5 --> 1:13:33.8
+Do you see it as competitive or do you see it as
+
+1:13:33.8 --> 1:13:36.1
+complementary in some way to BitVM?
+
+1:13:36.3 --> 1:13:38.4
+Is there a relationship between pipes and BitVM?
+
+1:13:39.3 --> 1:13:41.7
+Yeah, I mean, I think we can talk about this a little bit.
+
+1:13:41.8 --> 1:13:43.9
+Like, of course, you can improve BitVM with pipes.
+
+1:13:44.2 --> 1:13:47.0
+You can, right, because it just removes the operator set.
+
+1:13:47.4 --> 1:13:49.6
+Yeah, I mean, of course, you can improve BitVM with pipes,
+
+1:13:49.6 --> 1:13:52.0
+just like you can improve Lightning with pipes, just like
+
+1:13:52.0 --> 1:13:54.8
+you can improve privacy on Bitcoin with pipes, just like
+
+1:13:54.8 --> 1:13:56.7
+you can do a ton of other stuff.
+
+1:13:56.7 --> 1:13:59.8
+Like, you can do better vaults on Bitcoin with pipes.
+
+1:14:00.4 --> 1:14:04.5
+So it's like among just a ton of things you can do,
+
+1:14:04.8 --> 1:14:06.9
+sure, there are benefits to like, you know,
+
+1:14:06.9 --> 1:14:09.6
+if you try to redesign BitVM using pipes.
+
+1:14:09.9 --> 1:14:11.2
+The question is all about,
+
+1:14:11.6 --> 1:14:14.8
+can there be a vaulting slash pegging in, pegging out
+
+1:14:14.8 --> 1:14:18.0
+or bridging mechanism better than BitVM based on pipes,
+
+1:14:18.1 --> 1:14:21.0
+just purely pipes-based thing, like without...
+
+1:14:21.0 --> 1:14:23.1
+Right, do you even need BitVM at that point is the question
+
+1:14:23.1 --> 1:14:23.2
+.
+
+1:14:23.8 --> 1:14:24.4
+Probably.
+
+1:14:24.9 --> 1:14:25.8
+You probably do.
+
+1:14:26.1 --> 1:14:26.5
+Probably.
+
+1:14:26.5 --> 1:14:28.8
+Like there probably is a mechanism like this.
+
+1:14:29.4 --> 1:14:32.4
+And why, I mean, yeah, what would be an example of when you
+
+1:14:32.4 --> 1:14:35.0
+might still use BitVM with like, you know, pipes
+
+1:14:35.0 --> 1:14:37.7
+improvement versus just using pipes alone?
+
+1:14:39.0 --> 1:14:42.1
+Well, it's like, let's say it this way.
+
+1:14:42.9 --> 1:14:45.2
+Like if you, for example, you're okay.
+
+1:14:45.3 --> 1:14:47.7
+Well, there are several kind of cases and several kind of
+
+1:14:47.7 --> 1:14:50.1
+improvements, which Robin talks about as well.
+
+1:14:50.1 --> 1:14:52.9
+There is like a very obvious and very straightforward
+
+1:14:52.9 --> 1:14:56.0
+improvement about the fact that you don't need any liveness
+
+1:14:56.0 --> 1:14:59.4
+assumption of the operation of the operators after that.
+
+1:14:59.8 --> 1:15:02.0
+Like if you apply pipes to like BitVM design,
+
+1:15:02.4 --> 1:15:03.6
+there are some, you know,
+
+1:15:03.6 --> 1:15:05.5
+kind of internal considerations of ours,
+
+1:15:05.5 --> 1:15:07.3
+which you can also find maybe some part of it
+
+1:15:07.3 --> 1:15:08.5
+in like the Pipes V2 paper
+
+1:15:08.5 --> 1:15:11.2
+that you can actually try to maybe reduce
+
+1:15:11.2 --> 1:15:13.3
+the on-chain footprint of BitVM this way.
+
+1:15:13.6 --> 1:15:16.0
+You can probably replace these operators
+
+1:15:16.0 --> 1:15:18.0
+like completely, like get rid of them.
+
+1:15:18.0 --> 1:15:19.2
+But like at that point,
+
+1:15:19.3 --> 1:15:20.3
+if you don't have operators,
+
+1:15:20.5 --> 1:15:21.6
+you know, like your on-chain footprint
+
+1:15:21.6 --> 1:15:23.3
+is just a signature or something else.
+
+1:15:23.6 --> 1:15:24.6
+Is it still BitVM?
+
+1:15:25.4 --> 1:15:27.5
+Maybe it is not, or maybe it still is.
+
+1:15:27.6 --> 1:15:29.6
+Like it's kind of interesting thing, you know.
+
+1:15:29.8 --> 1:15:35.9
+Okay, cool. I buy that. Ossification now, this is sort of
+
+1:15:35.9 --> 1:15:39.9
+like another kind of fire round question. It sounds like
+
+1:15:39.9 --> 1:15:43.3
+both of you are on team Ossify now. Even, I mean, would you
+
+1:15:43.3 --> 1:15:46.3
+stand by that even if this, you know, kind of proof of
+
+1:15:46.3 --> 1:15:49.6
+making witness encryption works takes a little bit longer
+
+1:15:49.6 --> 1:15:50.9
+than you thought?
+
+1:15:50.9 --> 1:15:55.8
+So maybe we want to be careful. What do we mean by oss
+
+1:15:55.8 --> 1:16:00.2
+ifying? So should Bitcoin change to make security better? Of
+
+1:16:00.2 --> 1:16:01.0
+course.
+
+1:16:01.3 --> 1:16:03.0
+Okay. Yeah. Distinctions.
+
+1:16:03.3 --> 1:16:06.5
+Yeah. Distinctions. So yeah, I'm not telling like all of
+
+1:16:06.5 --> 1:16:10.2
+the, yeah, of the core developers just, yeah, go home,
+
+1:16:10.2 --> 1:16:11.7
+enjoy your life.
+
+1:16:11.7 --> 1:16:15.8
+Yeah, no, this is definitely not how any of this works, but
+
+1:16:15.8 --> 1:16:22.6
+big changes need to happen outside of horror.
+
+1:16:23.2 --> 1:16:28.6
+This is my view of things, and this is also pretty much the
+
+1:16:28.6 --> 1:16:32.8
+reality of it, whether we like it or not.
+
+1:16:33.2 --> 1:16:36.4
+Do you see this as potentially making, you know, several b
+
+1:16:36.4 --> 1:16:37.8
+ips irrelevant?
+
+1:16:38.7 --> 1:16:42.9
+In terms of can pipes make several bips irrelevant?
+
+1:16:43.4 --> 1:16:46.2
+Yeah, absolutely. There is a BIP which, for example, prop
+
+1:16:46.2 --> 1:16:51.4
+oses to add an opcode called CSFS. It's quite a famous one.
+
+1:16:51.4 --> 1:16:55.3
+All these covenants proposals basically might become unnot
+
+1:16:55.3 --> 1:16:56.3
+ed.
+
+1:16:56.3 --> 1:16:59.9
+And effectively, there is even maybe a little bit of an
+
+1:16:59.9 --> 1:17:04.3
+internal write-up of ours about how do you make this BIP.
+
+1:17:04.3 --> 1:17:08.9
+Well, not obsolete, but maybe you do not need to push it
+
+1:17:08.9 --> 1:17:12.5
+through right now, even if you really, really want it.
+
+1:17:12.5 --> 1:17:15.6
+because you can actually do all the same stuff, you know,
+
+1:17:15.6 --> 1:17:18.0
+without touching the Bitcoin core itself.
+
+1:17:18.8 --> 1:17:21.7
+Because, I mean, you can absolutely emulate CSFS with pipes
+
+1:17:21.7 --> 1:17:21.9
+.
+
+1:17:22.5 --> 1:17:25.8
+You can absolutely emulate upvolt BIP, like, for example,
+
+1:17:25.8 --> 1:17:28.6
+with pipes without, you know, kind of BIP itself.
+
+1:17:28.9 --> 1:17:31.6
+We were actually kind of, you know, going around like
+
+1:17:31.6 --> 1:17:33.6
+recently and telling people that
+
+1:17:33.6 --> 1:17:36.2
+if you have, you know, ideas in terms of which BIPs can be,
+
+1:17:36.2 --> 1:17:37.6
+you know, taken off the table
+
+1:17:37.6 --> 1:17:39.5
+because we have pipes,
+
+1:17:39.6 --> 1:17:42.7
+or at least which BIPs can be maybe encouraged
+
+1:17:42.7 --> 1:17:44.7
+by the fact that, oh, sure, there is this logic.
+
+1:17:44.8 --> 1:17:45.8
+It's implemented by a pipe.
+
+1:17:46.0 --> 1:17:46.8
+Take a look. It's harmless.
+
+1:17:47.1 --> 1:17:48.7
+So maybe we can actually push that through.
+
+1:17:48.8 --> 1:17:51.1
+Depends on which camp you're in.
+
+1:17:52.1 --> 1:17:54.8
+It's like, that is also beneficial.
+
+1:17:55.7 --> 1:18:01.1
+How much kind of evidence of the hardness of these schemes
+
+1:18:01.1 --> 1:18:02.7
+do you think people will want to see
+
+1:18:02.7 --> 1:18:04.3
+before they're going to feel comfortable
+
+1:18:04.3 --> 1:18:07.7
+using pipes in lieu of, you know,
+
+1:18:07.9 --> 1:18:09.7
+just like a Covenant's opcode, for instance.
+
+1:18:10.0 --> 1:18:13.4
+Like, when do you feel like this is going to be fully
+
+1:18:13.4 --> 1:18:13.7
+cooked,
+
+1:18:13.8 --> 1:18:14.7
+maybe is the question.
+
+1:18:14.9 --> 1:18:16.5
+Like, at what point are you like,
+
+1:18:16.5 --> 1:18:20.7
+okay, we've got this, this, you know, cryptography works,
+
+1:18:20.8 --> 1:18:23.8
+and we can trust this to execute on these functions
+
+1:18:23.8 --> 1:18:27.8
+in a way that meets some standard of excellence
+
+1:18:27.8 --> 1:18:29.6
+where we don't need other things.
+
+1:18:29.9 --> 1:18:30.1
+Yeah.
+
+1:18:30.4 --> 1:18:32.0
+I mean, I think, first of all,
+
+1:18:32.2 --> 1:18:34.4
+There should be a ton of crypto analysis
+
+1:18:34.4 --> 1:18:35.4
+no matter what.
+
+1:18:35.9 --> 1:18:37.2
+No matter if there is a reduction
+
+1:18:37.2 --> 1:18:38.9
+to some known problem
+
+1:18:38.9 --> 1:18:40.1
+or there is no reduction
+
+1:18:40.1 --> 1:18:41.0
+to some known problem,
+
+1:18:41.1 --> 1:18:41.6
+it doesn't matter.
+
+1:18:41.9 --> 1:18:43.7
+There should be a ton of crypto analysis
+
+1:18:43.7 --> 1:18:44.9
+as much as possible.
+
+1:18:45.5 --> 1:18:46.9
+There should be kind of, you know,
+
+1:18:46.9 --> 1:18:48.8
+this open challenges thing.
+
+1:18:49.0 --> 1:18:50.3
+There should be theoretical challenges,
+
+1:18:50.4 --> 1:18:51.4
+on-chain challenges,
+
+1:18:51.8 --> 1:18:54.0
+as much challenges as we can.
+
+1:18:54.2 --> 1:18:55.5
+There should be as much reach out
+
+1:18:55.5 --> 1:18:56.7
+to just basically anybody
+
+1:18:56.7 --> 1:18:58.7
+who can even attempt to break this.
+
+1:18:58.9 --> 1:18:59.9
+How much would you want to see?
+
+1:19:00.0 --> 1:19:01.4
+Like how long could that take, right?
+
+1:19:01.4 --> 1:19:02.2
+Because like enough,
+
+1:19:02.2 --> 1:19:05.1
+cryptanalysis, that's like an infinite, how do you even
+
+1:19:05.1 --> 1:19:07.1
+define enough cryptanalysis to feel
+
+1:19:07.1 --> 1:19:10.3
+confident for Bitcoin using something, using this crypto? I
+
+1:19:10.3 --> 1:19:12.7
+mean, it's quite an often practice,
+
+1:19:12.9 --> 1:19:15.6
+I mean, it's quite an often practice to run theoretical
+
+1:19:15.6 --> 1:19:17.1
+challenges for like a year,
+
+1:19:17.6 --> 1:19:21.4
+maybe, maybe, maybe a year and a half. That's like common
+
+1:19:21.4 --> 1:19:22.9
+in cryptography.
+
+1:19:23.0 --> 1:19:25.4
+Yeah, it's quite common. Is there like an amount of money
+
+1:19:25.4 --> 1:19:26.4
+where it's like, well,
+
+1:19:26.4 --> 1:19:29.0
+a year of cryptanalysis is okay for this amount of money,
+
+1:19:29.0 --> 1:19:30.7
+but like, we're not gonna, you know,
+
+1:19:30.7 --> 1:19:34.4
+put this into consensus for, you know, like, what, how do,
+
+1:19:34.4 --> 1:19:36.7
+how do cryptographers normally
+
+1:19:36.7 --> 1:19:41.1
+weigh these kinds of decisions about what is hard enough to
+
+1:19:41.1 --> 1:19:43.4
+use for different use cases?
+
+1:19:43.9 --> 1:19:46.3
+First of all, enough of attempts, enough of different
+
+1:19:46.3 --> 1:19:48.2
+attempts on different vectors of
+
+1:19:48.2 --> 1:19:51.8
+attacks just described very formally and very clearly why
+
+1:19:51.8 --> 1:19:52.6
+they fail.
+
+1:19:53.3 --> 1:19:55.5
+You know, it's kind of one of the maybe criteria is for
+
+1:19:55.5 --> 1:19:57.6
+when you're like, okay, enough with
+
+1:19:57.6 --> 1:19:59.4
+cryptanalysis, like enough with open challenges.
+
+1:19:59.4 --> 1:20:02.8
+Though, of course, it all never ends because there are
+
+1:20:02.8 --> 1:20:05.8
+still people who are trying to break a CDSA with quantum
+
+1:20:05.8 --> 1:20:06.7
+computers.
+
+1:20:07.6 --> 1:20:08.9
+It never ends.
+
+1:20:09.3 --> 1:20:10.3
+It never ends.
+
+1:20:10.5 --> 1:20:12.6
+It's an infinite process.
+
+1:20:13.2 --> 1:20:15.0
+It's all just about when you're like, okay, there was
+
+1:20:15.0 --> 1:20:16.1
+enough of attempts.
+
+1:20:16.3 --> 1:20:19.5
+This is probably all we can come up with, just collectively
+
+1:20:19.5 --> 1:20:21.3
+as whatever, just humankind.
+
+1:20:22.4 --> 1:20:23.7
+This is the best we have right now.
+
+1:20:23.8 --> 1:20:25.0
+It's the best we have right now.
+
+1:20:25.1 --> 1:20:26.1
+We can't break it.
+
+1:20:26.3 --> 1:20:27.7
+We don't know how to break it.
+
+1:20:27.7 --> 1:20:30.4
+So maybe if it's actually beneficial, we can use it.
+
+1:20:31.1 --> 1:20:35.8
+And, you know, it's been quite a while already, you know,
+
+1:20:35.8 --> 1:20:39.9
+effectively, you know, because the original paper, like it
+
+1:20:39.9 --> 1:20:41.3
+came out in 2020.
+
+1:20:41.7 --> 1:20:44.2
+And there is a different paper which actually, you know,
+
+1:20:44.2 --> 1:20:46.9
+kind of breaks a part of it, the I.O. part of it.
+
+1:20:47.2 --> 1:20:49.8
+But it doesn't touch the witness encryption part of it.
+
+1:20:50.0 --> 1:20:52.4
+And that kind of what made people overlook this paper a
+
+1:20:52.4 --> 1:20:53.1
+little bit.
+
+1:20:53.1 --> 1:20:56.4
+And so witness encryption effectively stands untouched
+
+1:20:56.4 --> 1:20:59.8
+already for like six years almost already, right?
+
+1:20:59.8 --> 1:21:01.8
+Like almost seven at this point.
+
+1:21:02.1 --> 1:21:04.7
+Sure, there are nuances and developments which we have on
+
+1:21:04.7 --> 1:21:06.5
+our own internal side as well.
+
+1:21:06.6 --> 1:21:08.3
+Like we know, for example, its weaknesses.
+
+1:21:08.7 --> 1:21:11.6
+We know how to like whatever tweak it and screw with it so
+
+1:21:11.6 --> 1:21:14.2
+it makes it like unsecure and we know how to fix it.
+
+1:21:14.2 --> 1:21:16.3
+So we're introducing it like more and more and more and
+
+1:21:16.3 --> 1:21:16.7
+more.
+
+1:21:17.0 --> 1:21:20.9
+It's all just about time and the amount of effort and the
+
+1:21:20.9 --> 1:21:25.6
+amount of knowledge you know about a certain approach.
+
+1:21:25.8 --> 1:21:27.3
+Just like it happened with multilinear maps.
+
+1:21:27.7 --> 1:21:32.1
+Multilinear maps is another way of constructing I.O. style
+
+1:21:32.1 --> 1:21:33.6
+constructions.
+
+1:21:33.7 --> 1:21:35.9
+I.O. or a few of good inscriptions style constructions.
+
+1:21:36.6 --> 1:21:41.4
+And it also doesn't rely on any standard assumption.
+
+1:21:42.0 --> 1:21:43.4
+It's just an assumption of itself.
+
+1:21:43.6 --> 1:21:46.7
+And people kind of, you know, got comfortable with it over
+
+1:21:46.7 --> 1:21:48.1
+time because there was just enough
+
+1:21:48.1 --> 1:21:49.5
+of effort spent on it.
+
+1:21:50.1 --> 1:21:53.3
+Like, you know, you recently had an interview with them,
+
+1:21:53.3 --> 1:21:55.3
+then personally spent a ton of
+
+1:21:55.3 --> 1:21:59.5
+effort and like in terms of trying to make them A, secure,
+
+1:21:59.5 --> 1:22:02.2
+B, efficient, which, you know,
+
+1:22:02.5 --> 1:22:04.5
+some of these things, you know, some of these things were
+
+1:22:04.5 --> 1:22:05.1
+achieved.
+
+1:22:05.2 --> 1:22:07.2
+Some of them, some of those things were not achieved.
+
+1:22:07.3 --> 1:22:09.4
+It's kind of, there are reasons why we never picked multid
+
+1:22:09.4 --> 1:22:11.0
+imensional maps for the foundation
+
+1:22:11.0 --> 1:22:11.8
+of everything, right?
+
+1:22:12.2 --> 1:22:13.6
+So that's like the thing.
+
+1:22:13.7 --> 1:22:17.4
+Any last minute additions before I ask my final question?
+
+1:22:17.4 --> 1:22:21.7
+I think like just my only comment is like, my background is
+
+1:22:21.7 --> 1:22:23.4
+in theoretical math.
+
+1:22:24.2 --> 1:22:28.3
+So it's like cryptography is a leap of faith.
+
+1:22:28.7 --> 1:22:30.7
+No matter what you do.
+
+1:22:30.8 --> 1:22:31.5
+Right, there's no proof.
+
+1:22:31.8 --> 1:22:34.9
+Yeah, it's like, it's a leap of faith.
+
+1:22:35.4 --> 1:22:38.5
+And we hope that we did everything okay and that quantum
+
+1:22:38.5 --> 1:22:40.2
+computers won't change.
+
+1:22:40.4 --> 1:22:42.0
+So there is this element there.
+
+1:22:42.0 --> 1:22:48.3
+And then, but it's not the first time somebody presents a
+
+1:22:48.3 --> 1:22:51.8
+cryptographic scheme and then it becomes a standard and so
+
+1:22:51.8 --> 1:22:52.3
+on.
+
+1:22:52.4 --> 1:22:56.2
+So there's, we already have like dense moves or katas to
+
+1:22:56.2 --> 1:22:58.3
+how do you do these things?
+
+1:22:58.5 --> 1:23:02.5
+And yeah, and we're going to follow, following the path of,
+
+1:23:02.5 --> 1:23:06.7
+yeah, the previous schemes that did these things.
+
+1:23:07.0 --> 1:23:08.9
+Fair enough. All right. So my final question.
+
+1:23:08.9 --> 1:23:13.0
+So multiple times we've kind of talked about that like this
+
+1:23:13.0 --> 1:23:16.6
+scheme, ultimately, the kind of like true confidence in the
+
+1:23:16.6 --> 1:23:20.3
+scheme will depend on potentially the ability to get reduci
+
+1:23:20.3 --> 1:23:23.0
+bility down to the min rank assumption.
+
+1:23:23.2 --> 1:23:26.1
+I mean, is that a fair characterization?
+
+1:23:27.0 --> 1:23:30.1
+If there is, okay, well, again, if there is one, it's good.
+
+1:23:30.3 --> 1:23:32.7
+If there is no one, let's just do as much cryptanalysis as
+
+1:23:32.7 --> 1:23:33.4
+possible.
+
+1:23:33.8 --> 1:23:34.2
+I see.
+
+1:23:34.8 --> 1:23:38.5
+It's pretty much the same situation as LWE and evasive LWE
+
+1:23:38.5 --> 1:23:39.4
+assumptions.
+
+1:23:39.6 --> 1:23:42.0
+So you'll move forward regardless of whether or not you can
+
+1:23:42.0 --> 1:23:45.2
+reduce down to this assumption just using cryptanalysis.
+
+1:23:45.4 --> 1:23:47.5
+But if you can prove that it reduces to the min-rank
+
+1:23:47.5 --> 1:23:49.8
+assumption, then that's like the breakthrough of all
+
+1:23:49.8 --> 1:23:50.6
+breakthroughs.
+
+1:23:50.6 --> 1:23:53.5
+It's perfect if it can, but if it cannot, we'll just do as
+
+1:23:53.5 --> 1:23:55.4
+much cryptanalysis as possible.
+
+1:23:55.6 --> 1:23:57.9
+We'll just try to attack it as much as possible.
+
+1:23:58.2 --> 1:24:01.0
+How confident are you on a scale from 1 to 10 that you can
+
+1:24:01.0 --> 1:24:03.7
+get this reduced down to the min-rank assumption?
+
+1:24:04.7 --> 1:24:08.8
+Oh, like if you had to guess probabilities.
+
+1:24:09.1 --> 1:24:10.2
+It's a coin flip right now.
+
+1:24:10.5 --> 1:24:12.1
+Just honestly, it's a coin flip right now.
+
+1:24:12.4 --> 1:24:12.8
+Wow.
+
+1:24:12.9 --> 1:24:15.2
+Because, yeah, it's, you know.
+
+1:24:15.4 --> 1:24:17.3
+We just don't know if the coin is balanced.
+
+1:24:18.4 --> 1:24:20.5
+Yeah, it's a coin flip.
+
+1:24:21.1 --> 1:24:23.5
+It's like, we're working with a lot of,
+
+1:24:23.5 --> 1:24:25.0
+we're working with a lot of kind of, you know,
+
+1:24:25.1 --> 1:24:28.0
+people and we're working with some particular research labs
+
+1:24:28.0 --> 1:24:31.5
+to help us to get to that point.
+
+1:24:31.6 --> 1:24:32.8
+But if we cannot,
+
+1:24:34.0 --> 1:24:35.4
+we'll just try to make it as much as possible.
+
+1:24:35.7 --> 1:24:36.3
+Yeah, if not,
+
+1:24:36.4 --> 1:24:38.3
+and cryptanalysis, here we go.
+
+1:24:38.9 --> 1:24:40.3
+Let the bug bounties begin.
+
+1:24:40.9 --> 1:24:43.1
+I don't know if they're called bug bounties in cryptography
+
+1:24:43.1 --> 1:24:43.2
+.
+
+1:24:43.5 --> 1:24:44.1
+What are the...
+
+1:24:44.1 --> 1:24:44.5
+Challenges.
+
+1:24:44.8 --> 1:24:45.2
+Challenges.
+
+1:24:45.9 --> 1:24:46.3
+Challenges.
+
+1:24:46.5 --> 1:24:47.8
+Let the crypto challenges begin.
+
+1:24:48.0 --> 1:24:48.9
+It's already happening.
+
+1:24:49.2 --> 1:24:53.0
+Like, we already have a special kind of, you know,
+
+1:24:53.0 --> 1:24:54.1
+cryptanalysis paper.
+
+1:24:54.5 --> 1:24:56.7
+It's what is like 60 or 70 page paper,
+
+1:24:56.8 --> 1:24:59.5
+the whole book about cryptanalysis on this whole thing
+
+1:24:59.5 --> 1:25:02.4
+coming out, well, maybe in a couple of months.
+
+1:25:02.7 --> 1:25:04.8
+So that's like, you know, kind of first part
+
+1:25:04.8 --> 1:25:08.3
+just about what we tried ourselves, what worked, what didn
+
+1:25:08.3 --> 1:25:10.6
+'t, and like why most of stuff like, you
+
+1:25:10.6 --> 1:25:13.8
+know, you know, just didn't or like, whatever, this kind of
+
+1:25:13.8 --> 1:25:15.7
+stuff. So cryptanalysis happens
+
+1:25:15.7 --> 1:25:18.6
+regardless of if there is a reduction or like there is no
+
+1:25:18.6 --> 1:25:20.7
+reduction. It's, you know,
+
+1:25:21.8 --> 1:25:23.7
+But that would just be like a nice to have basically that
+
+1:25:23.7 --> 1:25:25.0
+would be like the cherry on top.
+
+1:25:25.0 --> 1:25:27.8
+That would be, you know, that would that would make the
+
+1:25:27.8 --> 1:25:29.0
+blockchain Nobel Prize.
+
+1:25:31.5 --> 1:25:34.0
+Thank you guys so much for coming. This was really
+
+1:25:34.0 --> 1:25:37.6
+fascinating. And yeah, I think anyone who watched this who
+
+1:25:37.6 --> 1:25:40.5
+'s like maybe remotely, you know, kind of familiar with what
+
+1:25:40.5 --> 1:25:43.3
+you're doing, probably learned a ton more from this
+
+1:25:43.3 --> 1:25:46.4
+conversation. So it was really an honor to have you guys
+
+1:25:46.4 --> 1:25:49.7
+here. And I'm so glad we got to do this. Thank you so much.
+
+1:25:50.0 --> 1:25:51.9
+Yeah, this was really fun. Yeah. Good.
+
+1:25:52.3 --> 1:25:53.0
+Thanks for inviting me.
